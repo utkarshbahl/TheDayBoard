@@ -8,10 +8,10 @@
 import * as React from "react";
 
 const VARIANT_FILL = {
-  card: "bg-[var(--nav-glass-fill)]",
-  nav: "bg-[var(--nav-glass-fill)] backdrop-filter-[var(--glass-blur)]",
-  rail: "bg-[var(--rail-glass-fill)] backdrop-filter-[var(--glass-blur)]",
-  popup: "bg-[var(--nav-glass-fill)]",
+  card: "bg-[image:var(--nav-glass-fill)]",
+  nav: "bg-[image:var(--nav-glass-fill)] backdrop-filter-[var(--glass-blur)]",
+  rail: "bg-[image:var(--rail-glass-fill)] backdrop-filter-[var(--glass-blur)]",
+  popup: "bg-[image:var(--nav-glass-fill)]",
 } as const;
 
 export type FrostGlassVariant = keyof typeof VARIANT_FILL;

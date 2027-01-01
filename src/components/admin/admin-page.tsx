@@ -1,16 +1,17 @@
 "use client";
 
-// Admin console shell (legacy admin.html + createSectionNav): grouped
-// section dropdowns (one open at a time), hash + saved-section sync,
+// Admin console shell: one native browser dropdown (optgroups)
+// for sections, hash + saved-section sync,
 // and one panel per section. The server page has already verified the
 // admin role before this renders the console; a non-admin only ever
 // sees the blocked card below — never the panels, never signed out.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NativeSelect } from "@/components/ui/select";
 import { ROUTES } from "@/lib/config/routes";
 import {
   ADMIN_SECTION_GROUPS,
@@ -19,7 +20,6 @@ import {
   resolveAdminSection,
 } from "@/lib/data/admin";
 import { signOut } from "@/lib/data/profile";
-import { cn } from "@/lib/utils";
 import { CurriculumPanel, DatesPanel } from "./panels-academics";
 import { BusPanel, LaundryPanel, LostFoundPanel, MessPanel } from "./panels-campus";
 import { ClubNotesPanel } from "./panels-clubs";
@@ -92,9 +92,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
   // Visited panels stay mounted (hidden), like the legacy DOM: form
   // edits, search text and loaded rows survive section switches.
   const [visited, setVisited] = useState<ReadonlySet<AdminSectionId>>(new Set(["traffic"]));
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
 
   // Saved section: hash first, then the legacy localStorage key.
   useEffect(() => {
@@ -110,28 +108,11 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
     }
   }, []);
 
-  // Close the group dropdown on outside click (legacy behaviour).
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenGroup(null);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenGroup(null);
-    };
-    document.addEventListener("click", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("click", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
-
   if (gate.status !== "admin") return <BlockedCard gate={gate} />;
 
   const setSection = (next: AdminSectionId) => {
     setSectionState(next);
     setVisited((previous) => new Set(previous).add(next));
-    setOpenGroup(null);
     try {
       localStorage.setItem(ADMIN_STORAGE_KEYS.adminSection, next);
     } catch {
@@ -238,54 +219,25 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
         </div>
       </header>
 
-      <nav
-        ref={navRef}
-        aria-label="Admin sections"
-        className="glass relative z-[var(--z-nav)] mb-5 flex flex-wrap gap-2 rounded-[var(--radius)] p-3"
-      >
-        {ADMIN_SECTION_GROUPS.map((group, groupIndex) => {
-          const groupActive = group.sections.some((item) => item.id === section);
-          const open = openGroup === group.label;
-          return (
-            <div key={group.label} className="relative">
-              <Button
-                type="button"
-                variant="secondary"
-                className={groupActive ? "h-11 border-cobalt-badge text-cobalt-cta" : "h-11"}
-                aria-expanded={open}
-                aria-haspopup="true"
-                onClick={() => setOpenGroup(open ? null : group.label)}
-              >
-                {group.label}
-                <span aria-hidden>{open ? "▴" : "▾"}</span>
-              </Button>
-              {open ? (
-                <div
-                  className={cn(
-                    "absolute rounded-[var(--radius)] border border-border bg-[var(--nav-glass-fill)] shadow-depth-nav top-[calc(100%+var(--space-sm))] grid min-w-[var(--dimension-panel-sm)] gap-1 p-2",
-                    // Last groups align right so the menu never leaves the screen.
-                    groupIndex >= ADMIN_SECTION_GROUPS.length - 2 ? "right-0" : "left-0",
-                  )}
-                >
-                  {group.sections.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-current={item.id === section ? "page" : undefined}
-                      onClick={() => setSection(item.id)}
-                      className={cn(
-                        "rounded-full px-4 py-2 text-left text-sm font-bold whitespace-nowrap text-cobalt-text transition-colors outline-none hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta",
-                        item.id === section && "bg-cobalt-badge text-cobalt-badge-ink hover:bg-cobalt-badge",
-                      )}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
+      <nav aria-label="Admin sections" className="glass mb-5 rounded-[var(--radius)] p-3">
+        <label className="sr-only" htmlFor="admin-section-picker">
+          Admin section
+        </label>
+        <NativeSelect
+          id="admin-section-picker"
+          value={section}
+          onValueChange={(value) => setSection(value as AdminSectionId)}
+        >
+          {ADMIN_SECTION_GROUPS.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.sections.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </NativeSelect>
       </nav>
 
       {ADMIN_SECTION_GROUPS.flatMap((group) => group.sections)

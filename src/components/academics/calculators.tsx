@@ -329,7 +329,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                     ) : null}
                     <label
                       htmlFor={`cgpa-sgpa-${branch}-${semesterIndex}`}
-                      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] p-3 text-sm font-bold"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-inner)] border border-border bg-[image:var(--glass-fill)] p-3 text-sm font-bold"
                     >
                       Or enter this semester&apos;s SGPA
                       <span className="min-w-0 flex-1 text-[length:var(--type-small)] font-medium text-cobalt-muted">
@@ -357,7 +357,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                       {semester.courses.map((course, courseIndex) => (
                         <div
                           key={`${course.code}-${course.course}-${course.credits}`}
-                          className="flex min-h-14 items-center gap-3 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] px-3 py-2.5"
+                          className="flex min-h-14 items-center gap-3 rounded-[var(--radius-inner)] border border-border bg-[image:var(--glass-fill)] px-3 py-2.5"
                         >
                           <span className="min-w-0 flex-1">
                             <strong className="block text-[length:var(--type-body)] font-bold break-words">

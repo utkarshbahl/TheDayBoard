@@ -351,7 +351,6 @@ export function MessPage() {
         </div>
       </section>
 
-
       {ratingNote ? (
         <p aria-live="polite" className="text-[length:var(--type-small)] text-cobalt-muted">
           {ratingNote}

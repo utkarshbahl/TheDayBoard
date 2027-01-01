@@ -30,7 +30,7 @@ export function StateLine({
             event.stopPropagation();
             onRetry();
           }}
-          className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] px-[var(--space-lg)] py-[var(--space-sm)] font-extrabold text-cobalt-cta shadow-depth-control transition-colors hover:border-cobalt-cta"
+          className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[image:var(--glass-fill)] px-[var(--space-lg)] py-[var(--space-sm)] font-extrabold text-cobalt-cta shadow-depth-control transition-colors hover:border-cobalt-cta"
         >
           Retry
         </button>

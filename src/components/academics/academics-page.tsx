@@ -58,7 +58,7 @@ function PillRow<T extends string | number>({
             "min-h-[var(--control-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
               ? "pill-active"
-              : "glass-frost border-border text-cobalt-text hover:border-cobalt-cta",
+              : "glass-frost border-border text-[color:var(--button-ink)] hover:border-cobalt-cta hover:text-[color:var(--button-hover-ink)]",
           )}
         >
           {option.label}
@@ -122,7 +122,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
   const shared = sharedCourseNames(semA.courses, semB.courses);
 
   const side = (branch: string, semester: number, data: typeof semA) => (
-    <article className="min-w-0 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)]">
+    <article className="min-w-0 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[image:var(--glass-fill)]">
       <header className="flex flex-wrap items-center justify-between gap-2 bg-cobalt-inner px-3 py-3 medium:px-4">
         <h3 className="text-sm font-extrabold tracking-tight">
           {branch} · Semester {semester}

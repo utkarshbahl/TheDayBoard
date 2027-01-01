@@ -57,7 +57,7 @@ export function SiteFooter() {
           <Link
             key={link.href}
             href={link.href}
-            className="inline-flex min-h-11 items-center rounded-full border border-border bg-[var(--glass-fill)] px-5 py-2 text-[length:var(--type-label)] font-extrabold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max900:col-start-1 max900:row-start-2 max900:justify-self-start"
+            className="inline-flex min-h-11 items-center rounded-full border border-border bg-[image:var(--glass-fill)] px-5 py-2 text-[length:var(--type-label)] font-extrabold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max900:col-start-1 max900:row-start-2 max900:justify-self-start"
           >
             {link.label}
           </Link>
@@ -70,7 +70,7 @@ export function SiteFooter() {
             rel="noopener noreferrer"
             aria-label={social.label}
             title={social.title}
-            className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:text-cobalt-cta max900:col-start-3 max900:row-start-2 max900:size-11 max900:justify-self-end"
+            className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:text-cobalt-cta max900:col-start-3 max900:row-start-2 max900:size-11 max900:justify-self-end"
           >
             <span className="sr-only">{social.label}</span>
             <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-current">

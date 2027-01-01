@@ -6,7 +6,7 @@
  * backend details. Admin surfaces keep detailed errors on purpose.
  */
 const INTERNAL =
-  /supabase|postgres|postgrest|\brpc\b|\bsql\b|relation|column|constraint|violates|duplicate key|jwt|token expired|fetch failed|networkerror|failed to fetch|load failed|syntaxerror|typeerror|referenceerror|undefined is not|cannot read|econn|enotfound|status code \d|http \d{3}|internal server|stack/i;
+  /supabase|postgres|postgrest|\brpc\b|\bsql\b|relation|column|constraint|schema cache|could not find the table|does not exist|violates|duplicate key|jwt|token expired|fetch failed|networkerror|failed to fetch|load failed|syntaxerror|typeerror|referenceerror|undefined is not|cannot read|econn|enotfound|status code \d|http \d{3}|internal server|stack/i;
 
 export function plainError(error: unknown, fallback: string): string {
   const message =

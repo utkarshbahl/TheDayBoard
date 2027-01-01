@@ -315,68 +315,17 @@ export function sanitizeRichText(node: RichTextNode): RichTextNode | null {
   return clean(node)[0] ?? null;
 }
 
-/** Case-insensitive search across name, focus, description, category. */
-export function clubMatchesQuery(club: Club, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return true;
-  const haystack =
-    `${club.name} ${club.focus} ${club.description} ${clubCategoryLabel(club.category)}`.toLowerCase();
-  return needle.split(/\s+/).every((word) => haystack.includes(word));
-}
-
 /**
  * Groups in legacy label order; a single-category filter keeps one
- * group. Empty groups (after search) are dropped so the directory
+ * group. Empty groups are dropped so the directory
  * never shows a heading with nothing under it.
  */
-export function groupClubs(
-  filter: ClubFilter,
-  query = "",
-): { id: ClubCategoryId; label: string; clubs: Club[] }[] {
+export function groupClubs(filter: ClubFilter): { id: ClubCategoryId; label: string; clubs: Club[] }[] {
   return CLUB_CATEGORIES.filter((category) => filter === "all" || category.id === filter)
     .map((category) => ({
       id: category.id,
       label: category.label,
-      clubs: CLUBS.filter((club) => club.category === category.id && clubMatchesQuery(club, query)),
+      clubs: CLUBS.filter((club) => club.category === category.id),
     }))
     .filter((group) => group.clubs.length > 0);
-}
-
-// --- Event reminders (opt-in, this device only) --------------------
-// There is no club-events table, so a reminder opt-in is stored
-// locally and labelled as such; it never claims a push will arrive.
-export const CLUB_REMINDERS_STORAGE_KEY = "dayboard-club-event-reminders-v1";
-
-export function parseClubReminders(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const known = new Set(CLUBS.map((club) => club.name));
-    return [...new Set(parsed.filter((name): name is string => typeof name === "string" && known.has(name)))];
-  } catch {
-    return [];
-  }
-}
-
-export function toggleClubReminder(reminders: readonly string[], clubName: string): string[] {
-  return reminders.includes(clubName)
-    ? reminders.filter((name) => name !== clubName)
-    : [...reminders, clubName];
-}
-
-export function loadClubReminders(): string[] {
-  try {
-    return parseClubReminders(localStorage.getItem(CLUB_REMINDERS_STORAGE_KEY));
-  } catch {
-    return [];
-  }
-}
-
-export function saveClubReminders(reminders: readonly string[]): void {
-  try {
-    localStorage.setItem(CLUB_REMINDERS_STORAGE_KEY, JSON.stringify(reminders));
-  } catch {
-    // Device-local opt-in is best-effort.
-  }
 }

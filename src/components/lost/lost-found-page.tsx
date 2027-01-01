@@ -132,7 +132,7 @@ function ItemCard({
       )}
       data-lf-id={item.id}
     >
-      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)]">
+      <div className="flex aspect-video items-center justify-center bg-[image:var(--glass-fill)]">
         {item.photo_url ? (
           <Dialog>
             <DialogTrigger asChild>
@@ -149,7 +149,7 @@ function ItemCard({
                   unoptimized
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text">
+                <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text">
                   <Expand aria-hidden className="size-5" />
                 </span>
               </button>
@@ -322,7 +322,7 @@ function ReportForm() {
           ).map(([value, label]) => (
             <label
               key={value}
-              className="flex min-h-[var(--control-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:text-cobalt-text hover:bg-cobalt-cta hover:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
+              className="flex min-h-[var(--control-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[image:var(--glass-fill)] px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:text-cobalt-text hover:bg-cobalt-cta hover:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
             >
               <input type="radio" value={value} className="sr-only" {...register("item_type")} />
               {label}

@@ -6,13 +6,7 @@ import {
   sortAdminUsers,
   sortContentReports,
 } from "@/lib/data/admin";
-import {
-  groupClubs,
-  parseClubNotes,
-  parseClubReminders,
-  sanitizeRichText,
-  toggleClubReminder,
-} from "@/lib/data/clubs";
+import { groupClubs, parseClubNotes, sanitizeRichText } from "@/lib/data/clubs";
 import { mergeRatingHistories, parseRatingHistory } from "@/lib/data/coding";
 import {
   deriveAchievements,
@@ -30,19 +24,14 @@ import {
   suggestedMatches,
 } from "@/lib/data/lost";
 
-describe("clubs search + filter chips", () => {
-  it("searches name, focus and description within the category filter", () => {
-    const robotics = groupClubs("all", "robotics");
-    expect(robotics.flatMap((group) => group.clubs.map((club) => club.name))).toContain("Phoenix");
-    expect(groupClubs("sports", "robotics")).toEqual([]);
-    expect(groupClubs("cultural", "dance")[0].clubs.map((club) => club.name)).toContain("Insignia");
-  });
-
-  it("drops empty groups and requires every search word", () => {
-    expect(groupClubs("all", "zzz-no-match")).toEqual([]);
-    const names = groupClubs("all", "team sport").flatMap((g) => g.clubs.map((c) => c.name));
-    expect(names).toContain("Basketball");
-    expect(names).not.toContain("Chess");
+describe("clubs filter chips", () => {
+  it("groups by category; a single filter keeps one group", () => {
+    const all = groupClubs("all");
+    expect(all.length).toBeGreaterThan(1);
+    expect(all.flatMap((group) => group.clubs.map((club) => club.name))).toContain("Phoenix");
+    const sports = groupClubs("sports");
+    expect(sports).toHaveLength(1);
+    expect(sports[0].clubs.every((club) => club.category === "sports")).toBe(true);
   });
 });
 
@@ -90,13 +79,6 @@ describe("club announcement sanitising", () => {
       }),
     );
     expect(Object.keys(notes)).toEqual(["Phoenix"]);
-  });
-
-  it("reminder opt-ins round-trip and ignore unknown clubs", () => {
-    expect(parseClubReminders('["Phoenix","Nope","Phoenix"]')).toEqual(["Phoenix"]);
-    expect(toggleClubReminder(["Phoenix"], "Phoenix")).toEqual([]);
-    expect(toggleClubReminder([], "Chess")).toEqual(["Chess"]);
-    expect(parseClubReminders("not json")).toEqual([]);
   });
 });
 

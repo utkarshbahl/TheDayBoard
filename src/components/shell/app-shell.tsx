@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
 import * as React from "react";
 
 // Jam player/bar lazy: YouTube + room logic must not weigh down
@@ -41,7 +40,6 @@ export function AppShell({
   children: React.ReactNode;
   initialIdentity?: ProfileIdentity | null;
 }) {
-  const pathname = usePathname();
   // Admin site customisation (wallpaper + all groups) from the same
   // DB live reads; cached values painted pre-hydration by bootstrap.
   React.useEffect(() => {
@@ -122,9 +120,7 @@ export function AppShell({
     <ProfileIdentityProvider initialIdentity={initialIdentity}>
       <div className="flex min-h-dvh flex-col">
         <TopBar />
-        <div key={pathname} className="animate-fade w-full flex-1 motion-reduce:animate-none">
-          {children}
-        </div>
+        <div className="w-full flex-1">{children}</div>
         <SiteFooter />
         <QuickNav />
         <PullToRefresh />

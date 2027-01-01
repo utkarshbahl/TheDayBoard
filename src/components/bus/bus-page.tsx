@@ -43,13 +43,11 @@ import {
   BUS_REPORT_KINDS,
   BUS_REPORTS_KEY,
   type BusReportKind,
-  busIcs,
   makeBusReport,
   type PinnedRoute,
   parsePinnedRoute,
   todayTimeline,
 } from "@/lib/data/bus";
-import { todayInIndia } from "@/lib/data/date-format";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -150,16 +148,6 @@ export function BusPage() {
       if (next) localStorage.setItem(BUS_PIN_KEY, JSON.stringify(next));
       else localStorage.removeItem(BUS_PIN_KEY);
     } catch {}
-  }
-  function downloadIcs() {
-    if (!nextFromCampus) return;
-    const blob = new Blob([busIcs(nextFromCampus, todayInIndia())], { type: "text/calendar" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "next-bus.ics";
-    a.click();
-    URL.revokeObjectURL(url);
   }
   async function submitReport() {
     if (!nextFromCampus) return;
@@ -327,18 +315,8 @@ export function BusPage() {
       )}
 
       {nextFromCampus ? (
-        <Card className="glass" aria-label="Calendar and report">
+        <Card className="glass" aria-label="Report a bus">
           <CardContent className="grid gap-3">
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                className="min-h-[var(--control-height)] flex-1 px-[var(--button-pad-x)]"
-                onClick={downloadIcs}
-              >
-                Add next bus to calendar (.ics)
-              </Button>
-            </div>
             <div className="flex flex-wrap items-center gap-2">
               <label className="flex items-center gap-2 text-[length:var(--type-small)] font-bold">
                 Report
@@ -408,7 +386,7 @@ export function BusPage() {
             const firstWeekend = group.entries.findIndex(isWeekendEntry);
             return (
               <Card key={`${group.from}::${group.to}`} className="glass overflow-hidden">
-                <h2 className="flex items-center gap-[var(--space-lg)] bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-[var(--space-lg)] text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
+                <h2 className="flex items-center gap-[var(--space-lg)] bg-[image:var(--glass-fill)] px-[var(--corner-clearance)] py-[var(--space-lg)] text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
                   {group.from}
                   <ArrowRight className="size-4 shrink-0" aria-hidden />
                   {group.to}

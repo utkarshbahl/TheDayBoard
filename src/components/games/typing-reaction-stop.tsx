@@ -248,7 +248,7 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
           </p>
         </div>
         {!focused && !finished ? (
-          <span className="pointer-events-none absolute top-1/2 left-1/2 z-[var(--z-raised-lg)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-[var(--glass-fill)] px-4 py-2 text-sm font-extrabold whitespace-nowrap shadow-depth-control">
+          <span className="pointer-events-none absolute top-1/2 left-1/2 z-[var(--z-raised-lg)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-[image:var(--glass-fill)] px-4 py-2 text-sm font-extrabold whitespace-nowrap shadow-depth-control">
             Tap here and start typing
           </span>
         ) : null}
@@ -416,7 +416,7 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
           phase === "waiting" && "border-cobalt-error/50 bg-cobalt-error/15 ",
           phase === "ready" && "border-cobalt-success/60 bg-cobalt-success/20 ",
           phase === "foul" && "border-danger-border bg-danger-bg",
-          (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)]",
+          (phase === "idle" || phase === "result") && "border-border bg-[image:var(--glass-fill)]",
         )}
       >
         <span>

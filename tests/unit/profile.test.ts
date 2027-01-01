@@ -7,6 +7,7 @@ import {
   normalizeCodeforcesInput,
   profileFormSchema,
 } from "@/lib/data/profile";
+import { getBatchYears } from "@/lib/supabase/profile";
 
 describe("profile identity", () => {
   it("single label is @username only, never the display name", () => {
@@ -53,7 +54,7 @@ describe("codeforces handle", () => {
 describe("profile form schema", () => {
   const valid = {
     displayName: "  Arjun   Sharma ",
-    batchYear: String(new Date().getFullYear()),
+    batchYear: String(getBatchYears()[0]),
     branch: "CSE",
     codeforces: "",
   };

@@ -7,7 +7,7 @@ import {
   inQuietHours,
   parseAlertPrefs,
 } from "@/lib/data/alerts";
-import { busIcs, makeBusReport, parsePinnedRoute, todayTimeline } from "@/lib/data/bus";
+import { makeBusReport, parsePinnedRoute, todayTimeline } from "@/lib/data/bus";
 import { type AcademicDate, todayTimeline as datesToday, listView, weekView } from "@/lib/data/dates";
 import { DEFAULT_BUS_SCHEDULE } from "@/lib/data/defaults";
 import { appendLaundrySample, busyByHour, laundryQrValue } from "@/lib/data/laundry";
@@ -45,7 +45,7 @@ describe("mess swipe + ratings", () => {
   });
 });
 
-describe("bus pin/timeline/ics/report", () => {
+describe("bus pin/timeline/report", () => {
   it("pin parse rejects junk", () => {
     expect(parsePinnedRoute({ from: "A", to: "B" })).toEqual({ from: "A", to: "B" });
     expect(parsePinnedRoute({ from: "" })).toBeNull();
@@ -67,14 +67,7 @@ describe("bus pin/timeline/ics/report", () => {
     );
     expect(late.every((e) => e.state === "past")).toBe(true);
   });
-  it("ics is valid-shaped IST event; report trims note", () => {
-    const ics = busIcs(
-      { time: "09:30", from: "A", to: "B", days: [1], dayOffset: 0, waitMinutes: 5 },
-      "2027-01-04",
-      new Date("2027-01-01T00:00:00Z"),
-    );
-    expect(ics).toContain("DTSTART;TZID=Asia/Kolkata:20270104T093000");
-    expect(ics).toContain("SUMMARY:Bus A → B");
+  it("report trims note", () => {
     expect(makeBusReport("late", { from: "A", to: "B", time: "09:30" }, "  x  ", 1).note).toBe("x");
   });
 });

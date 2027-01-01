@@ -59,7 +59,7 @@ export function GradeTracker() {
         <p role="status" aria-live="polite" className="text-sm font-semibold text-cobalt-muted">
           {status}
         </p>
-        <div className="overflow-x-auto rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)]">
+        <div className="overflow-x-auto rounded-[var(--radius-inner)] border border-border bg-[image:var(--glass-fill)]">
           <table className="w-full min-w-[var(--dimension-content)] border-collapse text-sm">
             <caption className="sr-only">Minimum reported marks by subject and grade</caption>
             <thead>

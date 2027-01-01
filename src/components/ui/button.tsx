@@ -16,18 +16,18 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "glass-frost border border-border text-cobalt-text shadow-depth-control hover:border-cobalt-cta hover:text-cobalt-cta-ink",
+          "glass-frost border border-border text-[color:var(--button-ink)] shadow-depth-control hover:border-cobalt-cta hover:text-[color:var(--button-hover-ink)]",
         secondary:
-          "glass-frost border border-border text-cobalt-text shadow-depth-control hover:border-cobalt-cta hover:text-cobalt-cta-ink",
+          "glass-frost border border-border text-[color:var(--button-ink)] shadow-depth-control hover:border-cobalt-cta hover:text-[color:var(--button-hover-ink)]",
         ghost:
           "border border-transparent bg-transparent text-cobalt-text hover:border-cobalt-cta hover:bg-cobalt-cta hover:text-cobalt-cta-ink",
         danger:
           "border border-danger-border bg-danger-bg text-cobalt-error shadow-depth-control hover:border-cobalt-error",
       },
       size: {
-        compact: "min-h-[var(--control-height)] px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)]",
-        default: "min-h-[var(--control-height)] px-[var(--button-pad-x)] py-[var(--button-pad-y)]",
-        wide: "min-h-[calc(var(--control-height)+var(--space-sm))] px-[var(--space-7xl)] py-[var(--space-lg)] text-[length:var(--type-body)]",
+        compact: "min-h-[calc(var(--control-height)-var(--space-sm))] px-[var(--button-pad-x-sm)]",
+        default: "min-h-[var(--control-height)] px-[var(--button-pad-x)]",
+        wide: "min-h-[calc(var(--control-height)+var(--space-sm))] px-[var(--space-7xl)] text-[length:var(--type-body)]",
         icon: "size-[var(--icon-button-size)]",
       },
     },

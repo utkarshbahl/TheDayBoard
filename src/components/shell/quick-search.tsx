@@ -175,7 +175,7 @@ export function QuickSearch() {
               aria-label="Search"
               aria-keyshortcuts="Control+K Meta+K"
               onClick={() => setOpen(true)}
-              className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta hover:text-cobalt-cta motion-reduce:transform-none"
+              className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta hover:text-cobalt-cta motion-reduce:transform-none"
             >
               <Search aria-hidden className="size-[var(--dimension-icon-sm)]" strokeWidth={1.8} />
             </button>
@@ -190,7 +190,7 @@ export function QuickSearch() {
           <DialogDescription className="sr-only">
             Search pages and jump straight to one. Use the arrow keys and Enter.
           </DialogDescription>
-          <label className="flex min-h-[var(--control-height)] items-center gap-3 rounded-full border border-border bg-[var(--glass-fill)] px-5 shadow-depth-inner focus-within:border-cobalt-cta">
+          <label className="flex min-h-[var(--control-height)] items-center gap-3 rounded-full border border-border bg-[image:var(--glass-fill)] px-5 shadow-depth-inner focus-within:border-cobalt-cta">
             <Search aria-hidden className="size-[var(--dimension-icon-sm)] shrink-0 text-cobalt-muted" />
             <span className="sr-only">Search pages</span>
             <input
@@ -234,13 +234,13 @@ export function QuickSearch() {
                       className={cn(
                         "flex w-full items-center gap-3 rounded-[var(--radius-inner)] border px-4 py-2.5 text-left transition-colors duration-[var(--motion-fast)]",
                         index === active
-                          ? "border-cobalt-cta bg-[var(--glass-fill)]"
+                          ? "border-cobalt-cta bg-[image:var(--glass-fill)]"
                           : "border-transparent hover:border-border",
                       )}
                     >
                       <span
                         aria-hidden
-                        className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-cta"
+                        className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-cta"
                       >
                         <Icon className="size-[var(--dimension-icon-md)]" strokeWidth={1.8} />
                       </span>

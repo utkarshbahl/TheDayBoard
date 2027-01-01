@@ -260,7 +260,7 @@ export function GameOverlay({
         initial={reduced ? false : { opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reduced ? 0 : 0.28 }}
-        className="animate-games-pop motion-reduce:animate-none relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] p-6 text-center shadow-depth-overlay compact:p-8"
+        className="animate-games-pop motion-reduce:animate-none relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] p-6 text-center shadow-depth-overlay compact:p-8"
       >
         <span aria-hidden="true" className="block text-6xl leading-none">
           {overlay.icon}
@@ -296,6 +296,6 @@ export function GameOverlay({
 }
 
 export const stageClassName =
-  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] shadow-depth-inner";
+  "rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] shadow-depth-inner";
 
 export { cn };

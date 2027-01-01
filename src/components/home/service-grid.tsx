@@ -99,7 +99,7 @@ export function ServiceGrid() {
             <button
               type="button"
               onClick={clearPinned}
-              className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] px-[var(--space-2xl)] py-[var(--space-sm)] text-[length:var(--type-meta)] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
+              className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[image:var(--glass-fill)] px-[var(--space-2xl)] py-[var(--space-sm)] text-[length:var(--type-meta)] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
@@ -109,7 +109,7 @@ export function ServiceGrid() {
               <Link
                 key={card.path}
                 href={card.path}
-                className="flex min-h-[var(--control-height)] items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[max(var(--corner-clearance),var(--space-xl))] py-[var(--space-sm)] text-[length:var(--type-small)] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="flex min-h-[var(--control-height)] items-center rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] px-[max(var(--corner-clearance),var(--space-xl))] py-[var(--space-sm)] text-[length:var(--type-small)] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>

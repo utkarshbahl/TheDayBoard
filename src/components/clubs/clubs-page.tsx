@@ -1,6 +1,5 @@
 "use client";
 
-import { Bell, BellRing, Search } from "lucide-react";
 // Campus Clubs (legacy clubs.html + scripts/clubs.js): pulse band
 // layout restored per screenshot (2027-01-01) — stat cards + banner
 // row, equal filter pills, shown/group counts derived from data,
@@ -9,8 +8,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ReportButton } from "@/components/lost/content-report";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RichTextView } from "@/components/ui/rich-text-view";
 import {
   CLUB_CATEGORIES,
@@ -19,10 +16,7 @@ import {
   type ClubNotes,
   clubCategoryLabel,
   groupClubs,
-  loadClubReminders,
   parseClubNotes,
-  saveClubReminders,
-  toggleClubReminder,
 } from "@/lib/data/clubs";
 import { useAuthUserId } from "@/lib/data/lost";
 import { fetchSiteSetting, SITE_SETTING_KEYS } from "@/lib/data/settings";
@@ -35,25 +29,8 @@ const FILTERS: { id: ClubFilter; label: string }[] = [
 export function ClubsPage() {
   const userId = useAuthUserId();
   const [filter, setFilter] = useState<ClubFilter>("all");
-  const [query, setQuery] = useState("");
   const [notes, setNotes] = useState<ClubNotes>({});
-  // Event-reminder opt-ins live on this device only (no events
-  // backend); the button copy says so instead of promising a push.
-  const [reminders, setReminders] = useState<string[]>([]);
-  const groups = useMemo(() => groupClubs(filter, query), [filter, query]);
-
-  useEffect(() => {
-    setReminders(loadClubReminders());
-  }, []);
-
-  const onToggleReminder = (clubName: string) => {
-    setReminders((previous) => {
-      const next = toggleClubReminder(previous, clubName);
-      saveClubReminders(next);
-      return next;
-    });
-  };
-
+  const groups = useMemo(() => groupClubs(filter), [filter]);
   // Admin club notes (site_settings club_notes); a failed load simply
   // leaves the directory as it is, with no notes shown.
   useEffect(() => {
@@ -102,24 +79,6 @@ export function ClubsPage() {
         </p>
       </div>
 
-      <div className="grid gap-1.5">
-        <Label htmlFor="clubSearch">Search clubs</Label>
-        <div className="relative">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-cobalt-muted"
-          />
-          <Input
-            id="clubSearch"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name, focus, or activity — e.g. robotics, dance, chess"
-            className="pl-11"
-          />
-        </div>
-      </div>
-
       <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-2 border-0 p-0 min901:grid-cols-4">
         <legend className="sr-only">Club category</legend>
         {FILTERS.map((option) => (
@@ -150,16 +109,8 @@ export function ClubsPage() {
       {groups.length === 0 ? (
         <Card className="glass">
           <CardContent className="flex flex-col items-start gap-3">
-            <p className="font-medium text-cobalt-muted">
-              {query.trim() ? `No clubs match “${query.trim()}”.` : "No clubs in this category."}
-            </p>
-            <Button
-              type="button"
-              onClick={() => {
-                setFilter("all");
-                setQuery("");
-              }}
-            >
+            <p className="font-medium text-cobalt-muted">{"No clubs in this category."}</p>
+            <Button type="button" onClick={() => setFilter("all")}>
               Show all clubs
             </Button>
           </CardContent>
@@ -211,19 +162,6 @@ export function ClubsPage() {
                     <p className="mt-auto pt-4 font-mono text-[length:var(--type-caption)] font-bold tracking-wide uppercase">
                       {club.focus}
                     </p>
-                    <Button
-                      type="button"
-                      variant={reminders.includes(club.name) ? "primary" : "secondary"}
-                      size="compact"
-                      className="w-full"
-                      aria-pressed={reminders.includes(club.name)}
-                      onClick={() => onToggleReminder(club.name)}
-                    >
-                      {reminders.includes(club.name) ? <BellRing aria-hidden /> : <Bell aria-hidden />}
-                      {reminders.includes(club.name)
-                        ? "Event reminders on (this device)"
-                        : "Remind me about events"}
-                    </Button>
                   </CardContent>
                 </Card>
               ))}

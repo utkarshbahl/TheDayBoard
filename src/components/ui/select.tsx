@@ -26,7 +26,7 @@ export function NativeSelect({
       value={value ?? ""}
       onChange={(event) => onValueChange?.(event.target.value)}
       className={cn(
-        "h-11 w-full rounded-full border border-border bg-cobalt-inner px-5 text-[length:var(--type-body-lg)] font-semibold text-cobalt-text shadow-depth-inner outline-none focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max700:text-base",
+        "h-[var(--control-height)] w-full rounded-full border border-border bg-cobalt-inner px-[var(--button-pad-x)] text-[length:var(--type-body-lg)] font-semibold text-cobalt-text shadow-depth-inner outline-none focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max700:text-base",
         value ? null : "text-cobalt-muted/70",
         className,
       )}

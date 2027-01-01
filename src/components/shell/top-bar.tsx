@@ -30,6 +30,7 @@ export function TopBar() {
   const navItems = useNavItems();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const headerRef = React.useRef<HTMLElement>(null);
+  const toggleRef = React.useRef<HTMLButtonElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: close menu on route change
   React.useEffect(() => {
@@ -48,7 +49,10 @@ export function TopBar() {
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -77,7 +81,7 @@ export function TopBar() {
           aria-label="Home"
           title="Home"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max700:grid"
+          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max700:grid"
         >
           <Home aria-hidden className="size-[var(--dimension-icon-sm)]" strokeWidth={1.8} />
         </Link>
@@ -87,14 +91,15 @@ export function TopBar() {
           <Brand showName={false} boxed />
         </span>
         <button
+          ref={toggleRef}
           type="button"
           aria-label="Campus menu"
-          aria-haspopup="true"
+          aria-haspopup="menu"
           aria-expanded={menuOpen}
           aria-controls="campusMenu"
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "hidden min-h-[var(--dimension-pill)] shrink-0 items-center gap-[var(--space-md)] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-cobalt-text shadow-depth transition-colors hover:border-cobalt-cta max900:inline-flex max700:gap-[var(--space-xs)] max700:pr-[var(--space-sm)]",
+            "hidden min-h-[var(--dimension-pill)] shrink-0 items-center gap-[var(--space-md)] rounded-full border border-border bg-[image:var(--glass-fill)] py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-cobalt-text shadow-depth transition-colors hover:border-cobalt-cta max900:inline-flex max700:gap-[var(--space-xs)] max700:pr-[var(--space-sm)]",
             menuOpen && "border-cobalt-cta",
           )}
         >
@@ -102,7 +107,7 @@ export function TopBar() {
           <span
             aria-hidden
             className={cn(
-              "grid size-[var(--dimension-icon-xl)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] max700:size-[var(--dimension-icon-md)]",
+              "grid size-[var(--dimension-icon-xl)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] max700:size-[var(--dimension-icon-md)]",
               menuOpen && "border-transparent bg-cobalt-badge text-cobalt-badge-ink",
             )}
           >
@@ -145,11 +150,11 @@ export function TopBar() {
               aria-label={`Profile for ${identity.label}`}
               title={`Edit profile (${identity.label})`}
               aria-current={isActivePath(pathname, ROUTES.profile) ? "page" : undefined}
-              className="group grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta motion-reduce:transform-none max700:size-[var(--dimension-control)]"
+              className="group grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta motion-reduce:transform-none max700:size-[var(--dimension-control)]"
             >
               <span
                 aria-hidden
-                className="grid size-[var(--dimension-avatar-sm)] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-[var(--glass-fill)] text-[length:var(--type-micro)] leading-none font-bold transition-transform duration-[var(--motion-base)] group-hover:scale-110 motion-reduce:transform-none max700:size-[var(--dimension-avatar-sm)]"
+                className="grid size-[var(--dimension-avatar-sm)] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-[image:var(--glass-fill)] text-[length:var(--type-micro)] leading-none font-bold transition-transform duration-[var(--motion-base)] group-hover:scale-110 motion-reduce:transform-none max700:size-[var(--dimension-avatar-sm)]"
               >
                 {identity.avatarUrl ? (
                   // biome-ignore lint/performance/noImgElement: Google/Supabase avatar URLs
@@ -169,7 +174,7 @@ export function TopBar() {
       {menuOpen ? (
         <div
           id="campusMenu"
-          className="fixed inset-x-3 top-[calc(var(--safe-top)+var(--topbar-offset)+var(--topbar-height)+var(--dimension-inset-sm))] z-[var(--z-overlay)] mx-auto max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset)-var(--topbar-height)-var(--dimension-inset-xl))] w-auto max-w-[var(--dimension-container)] overflow-y-auto overscroll-contain min901:hidden max700:top-[calc(var(--safe-top)+var(--topbar-offset-mobile)+var(--topbar-height-mobile)+var(--dimension-inset-sm))] max700:max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset-mobile)-var(--topbar-height-mobile)-var(--dock-height)-var(--dock-offset)-env(safe-area-inset-bottom)-var(--dimension-inset-lg))]"
+          className="fixed inset-x-3 top-[calc(var(--safe-top)+var(--topbar-offset)+var(--topbar-height)+var(--dimension-inset-sm))] z-[var(--z-overlay)] mx-auto max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset)-var(--topbar-height)-var(--dimension-inset-xl))] w-auto max-w-[var(--dimension-container)] overflow-y-auto overscroll-contain min901:hidden max900:max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset)-var(--topbar-height)-var(--dock-height)-var(--dock-offset)-env(safe-area-inset-bottom)-var(--dimension-inset-lg))] max700:top-[calc(var(--safe-top)+var(--topbar-offset-mobile)+var(--topbar-height-mobile)+var(--dimension-inset-sm))] max700:max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset-mobile)-var(--topbar-height-mobile)-var(--dock-height)-var(--dock-offset)-env(safe-area-inset-bottom)-var(--dimension-inset-lg))]"
         >
           <nav
             aria-label="Navigation"
@@ -189,13 +194,13 @@ export function TopBar() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
-                    "flex min-h-[var(--dimension-logo-lg)] items-center gap-[var(--space-md)] rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[var(--space-md)] py-2 text-[length:var(--type-small)] font-bold whitespace-nowrap transition-colors hover:border-cobalt-cta",
+                    "flex min-h-[var(--dimension-logo-lg)] items-center gap-[var(--space-md)] rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] px-[var(--space-md)] py-2 text-[length:var(--type-small)] font-bold whitespace-nowrap transition-colors hover:border-cobalt-cta",
                     active ? "border-transparent text-cobalt-cta" : "text-cobalt-text",
                   )}
                 >
                   <span
                     aria-hidden
-                    className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-cta"
+                    className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-cta"
                   >
                     <Icon className="size-[var(--dimension-icon-md)]" strokeWidth={1.8} />
                   </span>

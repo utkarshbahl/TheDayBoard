@@ -34,7 +34,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "glass-frost inline-flex h-[var(--filter-pill-height)] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-cobalt-text transition-[color,border-color,transform] duration-[var(--motion-fast)] outline-none hover:-translate-y-px hover:border-cobalt-cta active:translate-y-0 motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-55 data-[state=active]:border-cobalt-cta data-[state=active]:[background:var(--pill-active-bg)] data-[state=active]:text-[var(--pill-active-ink)] data-[state=active]:before:hidden [&_svg]:size-4 [&_svg]:shrink-0",
+      "glass-frost inline-flex h-[var(--filter-pill-height)] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-[color:var(--button-ink)] transition-[color,border-color,transform] duration-[var(--motion-fast)] outline-none hover:-translate-y-px hover:border-cobalt-cta active:translate-y-0 motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-55 data-[state=active]:border-cobalt-cta data-[state=active]:[background:var(--pill-active-bg)] data-[state=active]:text-[var(--pill-active-ink)] data-[state=active]:before:hidden [&_svg]:size-4 [&_svg]:shrink-0",
       className,
     )}
     {...props}

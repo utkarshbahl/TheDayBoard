@@ -110,7 +110,7 @@ export function filterPlacements(
     (item) =>
       (!query || `${item.companyName} ${item.role}`.toLowerCase().includes(query)) &&
       (!status || item.status === status) &&
-      (!branch || (item.eligibleBranches?.includes(branch) ?? false)),
+      (!branch || !item.eligibleBranches?.length || item.eligibleBranches.includes(branch)),
   );
 }
 

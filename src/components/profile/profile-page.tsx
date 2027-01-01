@@ -420,7 +420,7 @@ export function ProfilePage() {
                       <p className="mb-1.5 text-[length:var(--type-micro)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted">
                         NAVBAR BADGE
                       </p>
-                      <span className="inline-flex min-h-[var(--filter-pill-height-sm)] max-w-full items-center gap-[var(--space-sm)] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-[length:var(--type-caption)] font-bold">
+                      <span className="inline-flex min-h-[var(--filter-pill-height-sm)] max-w-full items-center gap-[var(--space-sm)] rounded-full border border-border bg-[image:var(--glass-fill)] py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-[length:var(--type-caption)] font-bold">
                         <Avatar
                           avatarUrl={avatarUrl}
                           initials={initials}

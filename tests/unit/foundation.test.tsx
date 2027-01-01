@@ -116,7 +116,7 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toHaveAttribute("data-variant", "primary");
     expect(button.className).toContain("glass-frost");
-    expect(button.className).toContain("hover:text-cobalt-cta-ink");
+    expect(button.className).toContain("hover:text-[color:var(--button-hover-ink)]");
     expect(button.className).not.toContain("bg-cobalt-cta ");
     expect(button.className).toContain("min-h-[var(--control-height)]");
     expect(button.className).not.toContain("gradient");

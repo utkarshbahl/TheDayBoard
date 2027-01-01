@@ -241,33 +241,6 @@ export function todayTimeline(
     return { ...e, state, waitMinutes };
   });
 }
-const icsEscape = (s: string) =>
-  s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-/** One departure as an .ics event (IST wall time, Asia/Kolkata TZID). */
-export function busIcs(next: NextBus, dateIso: string, stamp = new Date()): string {
-  const [h, m] = next.time.split(":").map(Number);
-  const endTotal = h * 60 + m + 30;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = dateIso.replace(/-/g, "");
-  const dt = (total: number) => `${day}T${pad(Math.floor(total / 60) % 24)}${pad(total % 60)}00`;
-  const stampStr = stamp
-    .toISOString()
-    .replace(/[-:]/g, "")
-    .replace(/\.\d{3}/, "");
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//TheDayBoard//Bus//EN",
-    "BEGIN:VEVENT",
-    `UID:bus-${day}-${next.time.replace(":", "")}-${icsEscape(next.from)}-${icsEscape(next.to)}@thedayboard`,
-    `DTSTAMP:${stampStr}`,
-    `DTSTART;TZID=Asia/Kolkata:${dt(h * 60 + m)}`,
-    `DTEND;TZID=Asia/Kolkata:${dt(endTotal)}`,
-    `SUMMARY:${icsEscape(`Bus ${next.from} → ${next.to}`)}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
-}
 export const BUS_REPORT_KINDS = ["late", "missed", "crowded", "wrong-time"] as const;
 export type BusReportKind = (typeof BUS_REPORT_KINDS)[number];
 export interface BusReport {

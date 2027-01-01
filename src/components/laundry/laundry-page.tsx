@@ -125,6 +125,18 @@ export function LaundryPage() {
     return saved === null ? "" : String(saved);
   });
   const [alertsHint, setAlertsHint] = useState(false);
+  const [tokenError, setTokenError] = useState("");
+  // QR share link carries ?token=N: scanning it sets the watcher.
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("token");
+    if (!raw) return;
+    const value = Number(raw);
+    if (isValidToken(value)) {
+      writeMyToken(value);
+      setMyToken(value);
+      setInput(String(value));
+    }
+  }, []);
   const [showQr, setShowQr] = useState(false);
   const [samples, setSamples] = useState<LaundrySample[]>([]);
   useEffect(() => {
@@ -160,9 +172,12 @@ export function LaundryPage() {
 
   function saveToken(event: React.FormEvent) {
     event.preventDefault();
-    if (input.trim() === "") return;
     const value = Number(input);
-    if (!isValidToken(value)) return;
+    if (input.trim() === "" || !isValidToken(value)) {
+      setTokenError(`Enter a token number between 1 and ${MAX_LAUNDRY_TOKEN}.`);
+      return;
+    }
+    setTokenError("");
     writeMyToken(value);
     setMyToken(value);
     setFormOpen(false);
@@ -262,7 +277,7 @@ export function LaundryPage() {
                 "rounded-full border px-2.5 py-1 text-[length:var(--type-caption)] font-bold whitespace-nowrap tabular-nums",
                 mine.state === "ready"
                   ? "border-cobalt-success/40 bg-cobalt-success/15 text-cobalt-success"
-                  : "border-border bg-[var(--glass-fill)] text-cobalt-muted",
+                  : "border-border bg-[image:var(--glass-fill)] text-cobalt-muted",
               )}
             >
               {mine.state === "unset"
@@ -311,6 +326,11 @@ export function LaundryPage() {
                 </Button>
               ) : null}
             </form>
+          ) : null}
+          {tokenError ? (
+            <p role="alert" className="text-[length:var(--type-small)] font-bold text-cobalt-error">
+              {tokenError}
+            </p>
           ) : null}
 
           {mine.state !== "unset" ? (

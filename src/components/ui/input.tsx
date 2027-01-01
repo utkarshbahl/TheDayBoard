@@ -13,7 +13,7 @@ const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLI
       ref={ref}
       type={type}
       className={cn(
-        "flex h-[var(--control-height)] w-full min-w-0 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[var(--button-pad-x-sm)] py-[var(--space-sm)] text-[length:var(--type-body-lg)] text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-[var(--motion-fast)] outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 aria-[invalid=true]:border-cobalt-error",
+        "flex h-[var(--control-height)] w-full min-w-0 rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] px-[var(--button-pad-x-sm)] py-[var(--space-sm)] text-[length:var(--type-body-lg)] text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-[var(--motion-fast)] outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 aria-[invalid=true]:border-cobalt-error",
         className,
       )}
       {...props}

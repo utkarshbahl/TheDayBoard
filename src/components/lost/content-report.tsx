@@ -24,6 +24,7 @@ import {
   type ReportTargetKind,
   submitContentReport,
 } from "@/lib/data/lost";
+import { plainError } from "@/lib/data/plain-error";
 import { cn } from "@/lib/utils";
 
 export function ReportButton({
@@ -55,7 +56,7 @@ export function ReportButton({
       setSent(true);
       setStatus("Thanks — a moderator will take a look.");
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Report could not be sent. Please try again.");
+      setStatus(plainError(error, "Report could not be sent. Please try again."));
     } finally {
       setSending(false);
     }
@@ -100,7 +101,7 @@ export function ReportButton({
                 {REPORT_REASONS.map((option) => (
                   <label
                     key={option.id}
-                    className="flex min-h-[var(--control-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:text-cobalt-text hover:bg-cobalt-cta hover:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
+                    className="flex min-h-[var(--control-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[image:var(--glass-fill)] px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:text-cobalt-text hover:bg-cobalt-cta hover:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
                   >
                     <input
                       type="radio"

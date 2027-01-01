@@ -57,6 +57,11 @@
   --hairline-subtle: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
   --pill-active-bg: var(--nav-frosted-fill);
   --pill-active-ink: var(--cobalt-text);
+  /* All buttons dark grey, hover light blue (2027-01-01), both themes. */
+  --button-bg: #434655;
+  --button-ink: #ffffff;
+  --button-hover-bg: #b4c5ff;
+  --button-hover-ink: #002a78;
   --danger-bg: color-mix(in srgb, var(--cobalt-error) 16%, transparent);
   --danger-border: color-mix(in srgb, var(--cobalt-error) 55%, transparent);
   --alert-bg: color-mix(in srgb, var(--cobalt-alert) 14%, var(--cobalt-card));
@@ -405,6 +410,10 @@ html[data-theme="dusk"] {
   --cobalt-success: #3dd68c;
   --pill-active-bg: var(--nav-frosted-fill);
   --pill-active-ink: var(--cobalt-text);
+  --button-bg: #2a2a2d;
+  --button-ink: #e4e1e6;
+  --button-hover-bg: #b4c5ff;
+  --button-hover-ink: #002a78;
   /* Balanced dusk = solid cobalt-card panels (legacy final
      cascade line: data-theme=dusk:not([data-glass])); frosted
      translucency comes from Admin glass=clear/solid/prism below.
@@ -787,6 +796,7 @@ html[data-contrast="high"] :focus-visible {
       padding-bottom: env(safe-area-inset-bottom);
     }
     html.keyboard-open .app-dock,
+    html.keyboard-open .jam-handy-bar,
     html.keyboard-open .site-footer {
       display: none;
     }
@@ -813,6 +823,9 @@ html[data-contrast="high"] :focus-visible {
      whenever a popup/menu opened while scrolled (2027-01-01).
      Keep body overflow clip (sticky-safe, beats the inline style)
      and lock scrolling on <html> instead. */
+  html {
+    scrollbar-gutter: stable;
+  }
   body[data-scroll-locked],
   body.scroll-locked {
     overflow: clip !important;
@@ -849,7 +862,7 @@ html[data-contrast="high"] :focus-visible {
     padding-bottom: calc(84px * var(--spacing-scale));
   }
   @media (max-width: 900px) {
-    .wrap {
+    body .wrap {
       padding-inline: calc(21px * var(--spacing-scale));
     }
   }
@@ -860,7 +873,7 @@ html[data-contrast="high"] :focus-visible {
     }
   }
   @media (max-width: 700px) {
-    .wrap {
+    body .wrap {
       padding-inline: var(--mobile-gutter);
     }
   }
@@ -963,17 +976,17 @@ html[data-contrast="high"] :focus-visible {
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--nav-frosted-fill);
+    background: var(--button-bg);
     pointer-events: none;
   }
   /* All buttons dark grey like everything; hover light blue
      (2027-01-01). Central: every glass-frost button/pill/tab. */
   @media (hover: hover) and (pointer: fine) {
     .glass-frost:hover {
-      color: var(--cobalt-cta-ink);
+      color: var(--button-hover-ink);
     }
     .glass-frost:hover::before {
-      background: var(--cobalt-cta);
+      background: var(--button-hover-bg);
     }
   }
   .pill-active {
@@ -984,8 +997,8 @@ html[data-contrast="high"] :focus-visible {
   @media (hover: hover) and (pointer: fine) {
     .pill-active:hover,
     [data-state="active"].glass-frost:hover {
-      background: var(--cobalt-cta) !important;
-      color: var(--cobalt-cta-ink) !important;
+      background: var(--button-hover-bg) !important;
+      color: var(--button-hover-ink) !important;
     }
   }
   /* Active pill is a solid fill: no frost layer over/under it. */
@@ -1232,9 +1245,9 @@ html[data-docklabels="hide"] .dock-label {
    (cells need their fill), frosted pills and solid CTAs keep
    theirs. */
 :is(.glass, .glass-card):not([data-keep-inner])
-  :is(.glass, .glass-card, .bg-cobalt-inner, [class~="bg-[var(--glass-fill)]"]) {
+  :is(.glass, .glass-card, .bg-cobalt-inner, [class~="bg-[image:var(--glass-fill)]"]) {
   background-color: transparent;
-  border-color: transparent;
+  background-image: none;
   box-shadow: none;
 }
 

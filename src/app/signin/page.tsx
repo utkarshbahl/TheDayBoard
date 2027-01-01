@@ -80,7 +80,7 @@ export default async function SignInPage({
 
         <Card className="glass order-1 w-full justify-self-end px-[max(var(--corner-clearance),var(--space-4xl))] py-[var(--space-4xl)] min901:order-2">
           <div className="mb-3.5">
-            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[var(--space-lg)] py-[var(--space-control-y)] font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
+            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] px-[var(--space-lg)] py-[var(--space-control-y)] font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
               DAYBOARD ACCOUNT
             </span>
           </div>

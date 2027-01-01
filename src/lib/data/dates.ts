@@ -79,10 +79,13 @@ export function rowsForYear(rows: AcademicDate[], year: number): AcademicDate[] 
 export function createDateMap(yearRows: AcademicDate[], year: number): Map<string, AcademicDate[]> {
   const map = new Map<string, AcademicDate[]>();
   for (const row of yearRows) {
-    const start = dateByISO(row.starts_on);
-    const end = row.ends_on ? dateByISO(row.ends_on) : start;
+    const yearStart = dateByISO(`${year}-01-01`);
+    const yearEnd = dateByISO(`${year}-12-31`);
+    const rawStart = dateByISO(row.starts_on);
+    const rawEnd = row.ends_on ? dateByISO(row.ends_on) : rawStart;
+    const start = rawStart < yearStart ? yearStart : rawStart;
+    const end = rawEnd > yearEnd ? yearEnd : rawEnd;
     for (let day = new Date(start); day <= end; day = plusDays(day, 1)) {
-      if (day.getUTCFullYear() !== year) continue;
       const key = isoDate(day);
       const dayEvents = map.get(key) ?? [];
       if (!dayEvents.some((event) => event.title === row.title && event.date_type === row.date_type)) {
@@ -117,7 +120,7 @@ export interface UpcomingHoliday {
 /** Legacy upcoming-holidays.js: holidays from today (IST) onward. */
 export function upcomingHolidays(rows: AcademicDate[], todayIso: string): UpcomingHoliday[] {
   return rows
-    .filter((row) => row.date_type === "holiday" && row.starts_on >= todayIso)
+    .filter((row) => row.date_type === "holiday" && (row.ends_on ?? row.starts_on) >= todayIso)
     .sort((a, b) => a.starts_on.localeCompare(b.starts_on))
     .map((row) => ({ date: row.starts_on, name: row.title, note: row.details }));
 }

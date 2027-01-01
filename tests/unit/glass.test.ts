@@ -17,7 +17,11 @@ describe("frosted glass translucency", () => {
     // removed for speed (2027-01-01).
     expect(frostGlass).not.toContain("@creativoma/liquid-glass");
     expect(frostGlass).toContain("backdrop-filter-[var(--glass-blur)]");
-    expect(frostGlass).toContain('card: "bg-[var(--nav-glass-fill)]"');
+    expect(frostGlass).toContain('card: "bg-[image:var(--nav-glass-fill)]"');
+    // Gradient fill tokens must use bg-[image:...]: bg-[var(--…-fill)]
+    // compiles to background-color:<gradient>, which is invalid and
+    // renders transparent (nav/cards lost their fill, 2027-01-01).
+    expect(frostGlass).not.toContain("bg-[var(--");
     expect(globals).not.toContain(".glass-nav");
     expect(globals).not.toContain(".glass-rail");
     // -webkit- only inside the @supports fallback, never paired inline.

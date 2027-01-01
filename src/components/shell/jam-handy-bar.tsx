@@ -447,7 +447,7 @@ export function JamHandyBar() {
       variant="rail"
       aria-label="Jam controls"
       className={cn(
-        "fixed z-[var(--z-nav)] w-[var(--rail-width)] rounded-[var(--radius)] border border-border shadow-depth-nav",
+        "jam-handy-bar fixed z-[var(--z-nav)] w-[var(--rail-width)] rounded-[var(--radius)] border border-border shadow-depth-nav",
         "top-1/2 right-[var(--rail-offset)] -translate-y-1/2",
         "max900:top-auto max900:right-4 max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--dimension-inset-sm)+env(safe-area-inset-bottom))] max900:left-4 max900:h-16 max900:w-auto max900:translate-y-0",
       )}

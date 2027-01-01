@@ -689,7 +689,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                       return (
                         <li
                           key={device.deviceId}
-                          className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-3 py-2"
+                          className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] px-3 py-2"
                         >
                           <div className="flex items-center gap-3">
                             <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
@@ -782,7 +782,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                   <p className="text-sm font-medium text-cobalt-muted">{MS.noSpeakers}</p>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[var(--glass-fill)] px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
+                  <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[image:var(--glass-fill)] px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
                     Play an audio file
                     <input
                       type="file"
