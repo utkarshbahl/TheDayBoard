@@ -13,6 +13,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import {
   fmtTime,
@@ -691,19 +693,17 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                           >
                             <div className="flex items-center gap-3">
                               <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
-                                <input
-                                  type="checkbox"
+                                <Checkbox
                                   checked={selected.has(device.deviceId)}
-                                  onChange={(e) =>
+                                  onCheckedChange={(checked) =>
                                     setSelected((prev) => {
                                       const next = new Set(prev);
-                                      if (e.target.checked) next.add(device.deviceId);
+                                      if (checked) next.add(device.deviceId);
                                       else next.delete(device.deviceId);
                                       return next;
                                     })
                                   }
-                                  className="size-4 shrink-0 accent-[var(--cobalt-cta)]"
-                                />
+                                  />
                                 <span className="truncate">{device.label}</span>
                               </label>
                               <Button
@@ -716,16 +716,14 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                             </div>
                             <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                               <span className="w-12 shrink-0">Volume</span>
-                              <input
-                                type="range"
+                              <Slider
                                 min={0}
                                 max={1}
                                 step={0.01}
-                                value={prefs.volume}
+                                value={[prefs.volume]}
                                 aria-label={`Volume ${device.label}`}
-                                className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
-                                onChange={(e) => {
-                                  const volume = Number(e.target.value);
+                                className="min-w-0 flex-1"
+                                onValueChange={([volume]) => {
                                   setPerDevice((prev) =>
                                     new Map(prev).set(device.deviceId, { ...prefs, volume }),
                                   );
@@ -736,16 +734,14 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                             </label>
                             <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                               <span className="w-12 shrink-0">Delay</span>
-                              <input
-                                type="range"
+                              <Slider
                                 min={0}
                                 max={MS.maxDelayMs}
                                 step={10}
-                                value={prefs.delayMs}
+                                value={[prefs.delayMs]}
                                 aria-label={`Delay ${device.label}`}
-                                className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
-                                onChange={(e) => {
-                                  const delayMs = Number(e.target.value);
+                                className="min-w-0 flex-1"
+                                onValueChange={([delayMs]) => {
                                   setPerDevice((prev) =>
                                     new Map(prev).set(device.deviceId, { ...prefs, delayMs }),
                                   );
@@ -758,16 +754,14 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                             <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                               <span className="w-12 shrink-0">{MS.panLabel}</span>
                               <span aria-hidden>{MS.panLeft}</span>
-                              <input
-                                type="range"
+                              <Slider
                                 min={MS.panMin}
                                 max={MS.panMax}
                                 step={MS.panStep}
-                                value={prefs.pan}
+                                value={[prefs.pan]}
                                 aria-label={`${MS.panLabel} ${device.label}`}
-                                className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
-                                onChange={(e) => {
-                                  const pan = Number(e.target.value);
+                                className="min-w-0 flex-1"
+                                onValueChange={([pan]) => {
                                   setPerDevice((prev) =>
                                     new Map(prev).set(device.deviceId, { ...prefs, pan }),
                                   );
@@ -804,15 +798,14 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                       />
                     </label>
                     <label className="flex items-center gap-2 text-sm font-bold">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={loop}
-                        onChange={(e) => {
-                          setLoop(e.target.checked);
-                          if (audioRef.current.fileEl) audioRef.current.fileEl.loop = e.target.checked;
+                        onCheckedChange={(checked) => {
+                          const next = checked === true;
+                          setLoop(next);
+                          if (audioRef.current.fileEl) audioRef.current.fileEl.loop = next;
                         }}
-                        className="size-4 accent-[var(--cobalt-cta)]"
-                      />
+                        />
                       Loop file
                     </label>
                     {captureSupported() && (
@@ -859,17 +852,16 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted compact:flex-col compact:items-stretch"
                       >
                         <span>{band.label}</span>
-                        <input
-                          type="range"
+                        <Slider
                           min={MS.eqMinDb}
                           max={MS.eqMaxDb}
                           step={1}
-                          value={eqGains[i]}
+                          value={[eqGains[i]]}
                           aria-label={`EQ ${band.label}`}
-                          className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
-                          onChange={(e) => {
+                          className="min-w-0 flex-1"
+                          onValueChange={([value]) => {
                             const gains = [...eqGains];
-                            gains[i] = Number(e.target.value);
+                            gains[i] = value;
                             setEqGains(gains);
                             setPreset("");
                             applyEq(gains);
@@ -882,16 +874,14 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                   </div>
                   <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                     <span className="shrink-0">Master volume</span>
-                    <input
-                      type="range"
+                    <Slider
                       min={0}
                       max={1}
                       step={0.01}
-                      value={masterVolume}
+                      value={[masterVolume]}
                       aria-label="Master volume"
-                      className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
-                      onChange={(e) => {
-                        const value = Number(e.target.value);
+                      className="min-w-0 flex-1"
+                      onValueChange={([value]) => {
                         setMasterVolume(value);
                         if (audioRef.current.master) audioRef.current.master.gain.value = value;
                         savePrefs(eqGains, value, preset);

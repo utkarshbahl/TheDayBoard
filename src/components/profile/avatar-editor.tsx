@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { PROFILE_LIMITS } from "@/lib/data/profile";
 
@@ -176,19 +177,17 @@ export function AvatarEditor({ file, onClose, onApply, onError }: AvatarEditorPr
 
         <div className="grid gap-1.5">
           <Label htmlFor="profile-crop-zoom">Zoom</Label>
-          <input
+          <Slider
             id="profile-crop-zoom"
-            type="range"
             min={1}
             max={3}
             step={0.02}
-            value={zoom}
-            onChange={(event) => {
-              const nextZoom = Number(event.target.value) || 1;
+            value={[zoom]}
+            onValueChange={([value]) => {
+              const nextZoom = value || 1;
               setZoom(nextZoom);
               setOffset((prev) => clamp(prev, nextZoom));
             }}
-            className="w-full accent-[var(--cobalt-cta)]"
           />
         </div>
 

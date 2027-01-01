@@ -37,6 +37,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { SortableList } from "@/components/ui/sortable-list";
 import { ROUTES } from "@/lib/config/routes";
 import { formatEnInTime } from "@/lib/data/date-format";
@@ -1692,16 +1693,15 @@ export function JamPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-bold tabular-nums">{fmtTime(position)}</span>
-                    <input
-                      type="range"
+                    <Slider
                       min={0}
                       max={100}
-                      value={
-                        seekDraft ?? (knownDuration ? Math.min(100, (position / knownDuration) * 100) : 0)
-                      }
+                      value={[
+                        seekDraft ?? (knownDuration ? Math.min(100, (position / knownDuration) * 100) : 0),
+                      ]}
                       aria-label="Seek"
-                      className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
-                      onChange={(e) => setSeekDraft(Number(e.target.value))}
+                      className="min-w-0 flex-1"
+                      onValueChange={([value]) => setSeekDraft(value)}
                       onPointerUp={() => {
                         if (seekDraft !== null && knownDuration)
                           void setState({ position_seconds: (seekDraft / 100) * knownDuration });

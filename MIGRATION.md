@@ -137,3 +137,16 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   mobile/desktop vs live, Google redirect returning to preview,
   Jam two-client/persistent player, PWA/push on device. Utkarsh's
   signed-in screen remains the proof; do not cut over before it.
+
+## Cutover prep checkpoint (2027-01-01)
+
+- Preview READY at `074cfa9` (nav-to-greeting spacing increased via
+  central `--space-home-top` tokens, 88/64 base).
+- Libraries: Radix Slider + Checkbox installed and centralised
+  (`ui/slider.tsx`, `ui/checkbox.tsx`); zero native range/checkbox
+  inputs remain. MapLibre removed (Map rejected) — no unused
+  runtime dependency remains.
+- Cutover gates unchanged: Utkarsh signed-in visual proof, Google
+  return-to-preview, Jam two-client/persistent player, PWA/push on
+  device, then legacy deletion via local git, one final main
+  commit, audit branch deletion directly after rebuild.

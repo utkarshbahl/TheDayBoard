@@ -11,6 +11,7 @@ import { CHART } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   ACADEMICS_STORAGE_KEYS,
@@ -147,15 +148,13 @@ export function SgpaCalculator({
             </label>
             <strong className="text-2xl font-extrabold tabular-nums">{target.toFixed(1)}</strong>
           </div>
-          <input
+          <Slider
             id="sgpa-target"
-            type="range"
             min={0}
             max={10}
             step={0.1}
-            value={target}
-            onChange={(event) => setTarget(Number(event.target.value))}
-            className="min-h-11 w-full accent-cobalt-cta"
+            value={[target]}
+            onValueChange={([value]) => setTarget(value)}
             aria-describedby="sgpa-target-plan"
           />
           <p
