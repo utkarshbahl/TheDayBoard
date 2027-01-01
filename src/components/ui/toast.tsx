@@ -21,7 +21,7 @@ export function ToastViewport() {
         <div
           key={toast.id}
           role="status"
-          className="glass animate-fade pointer-events-auto flex w-full max-w-[var(--dimension-modal)] items-center gap-3 rounded-[var(--radius)] border border-border px-5 py-3 shadow-depth-overlay motion-reduce:animate-none"
+          className="glass animate-rise pointer-events-auto flex w-full max-w-[var(--dimension-modal)] items-center gap-3 rounded-[var(--radius)] border border-border px-5 py-3 shadow-depth-overlay motion-reduce:animate-none"
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[length:var(--type-small)] font-extrabold">

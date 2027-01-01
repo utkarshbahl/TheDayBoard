@@ -2,6 +2,7 @@
 
 // Home (legacy index.html): centred greeting hero, weather + alerts
 // meta line, answer-biggest dashboard, shortcuts, service grid.
+import { Reveal } from "@/components/ui/motion";
 import { useProfileIdentity } from "@/lib/data/profile-identity";
 import { AlertsButton } from "./alerts-button";
 import { DashboardCards, DashboardStatus } from "./dashboard-cards";
@@ -28,9 +29,15 @@ export function HomePage() {
           <DashboardStatus />
         </div>
       </header>
-      <NextUpCard />
-      <DashboardCards />
-      <ServiceGrid />
+      <Reveal>
+        <NextUpCard />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <DashboardCards />
+      </Reveal>
+      <Reveal delay={0.1}>
+        <ServiceGrid />
+      </Reveal>
     </section>
   );
 }

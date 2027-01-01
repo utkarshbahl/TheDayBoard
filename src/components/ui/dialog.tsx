@@ -46,7 +46,7 @@ const DialogContent = React.forwardRef<
         ref={ref}
         variant="popup"
         className={cn(
-          "glass-card animate-fade motion-reduce:animate-none fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none max700:top-auto max700:right-0 max700:bottom-0 max700:left-0 max700:max-h-[92dvh] max700:w-full max700:max-w-none max700:translate-x-0 max700:translate-y-0 max700:rounded-b-none max700:pt-3 max700:pb-[calc(var(--space-5xl)+env(safe-area-inset-bottom))]",
+          "glass-card animate-pop motion-reduce:animate-none fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none max700:top-auto max700:right-0 max700:bottom-0 max700:left-0 max700:max-h-[92dvh] max700:w-full max700:max-w-none max700:translate-x-0 max700:translate-y-0 max700:rounded-b-none max700:pt-3 max700:pb-[calc(var(--space-5xl)+env(safe-area-inset-bottom))]",
           className,
         )}
         contentClassName="grid gap-4"

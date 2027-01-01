@@ -23,15 +23,17 @@ const PullToRefresh = dynamic(
   () => import("@/components/shell/pull-to-refresh").then((m) => m.PullToRefresh),
   { ssr: false },
 );
+
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
+import { MotionProvider, PageTransition } from "@/components/ui/motion";
 import { UI_CONSTANTS } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data/central-keys";
-import { useJamPlayerStore } from "@/lib/store/jam-player";
 import { loadSiteCustomisation } from "@/lib/data/customisation";
 import { ProfileIdentityProvider } from "@/lib/data/profile-identity";
 import type { ProfileIdentity } from "@/lib/data/profile-identity-core";
+import { useJamPlayerStore } from "@/lib/store/jam-player";
 
 /**
  * App shell: glass top bar, page content, footer pinned to the bottom
@@ -140,21 +142,23 @@ export function AppShell({
   }, []);
 
   return (
-    <ProfileIdentityProvider initialIdentity={initialIdentity}>
-      <div className="flex min-h-dvh flex-col">
-        <TopBar />
-        <div className="w-full flex-1">{children}</div>
-        <SiteFooter />
-        <QuickNav />
-        <PullToRefresh />
-        <InstallPrompt />
-        {jamActive ? (
-          <>
-            <JamHandyBar />
-            <JamPlayerHost />
-          </>
-        ) : null}
-      </div>
-    </ProfileIdentityProvider>
+    <MotionProvider>
+      <ProfileIdentityProvider initialIdentity={initialIdentity}>
+        <div className="flex min-h-dvh flex-col">
+          <TopBar />
+          <PageTransition className="w-full flex-1">{children}</PageTransition>
+          <SiteFooter />
+          <QuickNav />
+          <PullToRefresh />
+          <InstallPrompt />
+          {jamActive ? (
+            <>
+              <JamHandyBar />
+              <JamPlayerHost />
+            </>
+          ) : null}
+        </div>
+      </ProfileIdentityProvider>
+    </MotionProvider>
   );
 }
