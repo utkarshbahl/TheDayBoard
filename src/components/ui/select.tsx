@@ -4,7 +4,7 @@
 // listbox. The browser owns opening/closing, so nothing scroll-locks
 // or hides the rail/nav while a dropdown is open. Central styling
 // only; the option list itself is the default browser UI.
-import * as React from "react";
+import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 

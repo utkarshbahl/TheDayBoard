@@ -11,9 +11,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { CHART } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/lib/config/routes";
 import {
@@ -203,11 +203,11 @@ export function LaundryPage() {
         <span>
           If your token is{" "}
           <b>
-          {readyThrough !== null
-            ? `${formatToken(readyThrough)} or lower`
-            : laundry.isError
-              ? "temporarily unavailable"
-              : "Loading..."}
+            {readyThrough !== null
+              ? `${formatToken(readyThrough)} or lower`
+              : laundry.isError
+                ? "temporarily unavailable"
+                : "Loading..."}
           </b>
           , please collect your laundry.
         </span>
@@ -337,12 +337,7 @@ export function LaundryPage() {
                   margin={CHART.margin}
                   barCategoryGap="35%"
                 >
-                  <XAxis
-                    dataKey="label"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={CHART.tick}
-                  />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART.tick} />
                   <YAxis hide domain={[0, "dataMax"]} />
                   <Bar
                     dataKey="token"
@@ -351,11 +346,7 @@ export function LaundryPage() {
                     radius={CHART.barRadiusTop}
                     isAnimationActive={false}
                   >
-                    <LabelList
-                      dataKey="token"
-                      position="top"
-                      style={CHART.labelStyle}
-                    />
+                    <LabelList dataKey="token" position="top" style={CHART.labelStyle} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

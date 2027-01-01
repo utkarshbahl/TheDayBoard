@@ -51,6 +51,7 @@ describe("profile page frame", () => {
 
   it("has no old Create-your-profile gate; signed-out redirects to sign-in", () => {
     expect(profile).not.toContain("Create your profile");
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: asserting literal source text
     expect(profile).toContain("window.location.replace(`${ROUTES.signin}?next=${ROUTES.profile}`)");
   });
 });

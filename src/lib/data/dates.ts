@@ -65,9 +65,7 @@ const plusDays = (date: Date, count: number) => {
 
 /** Displayed year: current calendar year (IST). */
 export const displayedCalendarYear = (now = new Date()) =>
-  Number(
-    new Intl.DateTimeFormat("en-CA", { timeZone: IST_TIME_ZONE, year: "numeric" }).format(now),
-  );
+  Number(new Intl.DateTimeFormat("en-CA", { timeZone: IST_TIME_ZONE, year: "numeric" }).format(now));
 
 export function rowsForYear(rows: AcademicDate[], year: number): AcademicDate[] {
   return rows.filter(
@@ -222,7 +220,8 @@ export async function fetchAcademicDates(): Promise<AcademicDate[]> {
   };
   return Promise.race([
     load(),
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Date request timed out")), UI_CONSTANTS.datesRequestTimeoutMs)),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Date request timed out")), UI_CONSTANTS.datesRequestTimeoutMs),
+    ),
   ]);
 }
-

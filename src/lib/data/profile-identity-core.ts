@@ -24,8 +24,7 @@ export interface GreetingCandidates {
   email?: string | null;
 }
 
-export const cleanIdentityValue = (value: string | null | undefined): string =>
-  String(value || "").trim();
+export const cleanIdentityValue = (value: string | null | undefined): string => String(value || "").trim();
 
 const handle = (value: string | null | undefined): string => {
   const username = cleanIdentityValue(value).replace(/^@+/, "");
@@ -60,8 +59,7 @@ export function buildProfileIdentity(parts: {
   avatarUrl: string;
 }): ProfileIdentity {
   const greeting = resolveGreetingName(parts.candidates);
-  const firstName =
-    greeting.startsWith("@") ? greeting : greeting.split(/\s+/).filter(Boolean)[0] || "there";
+  const firstName = greeting.startsWith("@") ? greeting : greeting.split(/\s+/).filter(Boolean)[0] || "there";
   const username = cleanIdentityValue(parts.username).replace(/^@+/, "");
   const labelText = cleanIdentityValue(parts.displayName) || handle(username) || "Profile";
   const label = username ? `${labelText} (@${username})` : parts.email || "your account";

@@ -587,13 +587,20 @@ export function ProfilePage() {
                         control={control}
                         name="batchYear"
                         render={({ field }) => (
-                          <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select batch" id="profile-batch" className="w-full px-[var(--space-xl)] text-base" aria-invalid={Boolean(errors.batchYear)}>
-                              {getBatchYears().map((year) => (
-                                <option key={year} value={String(year)}>
-                                  {year} batch
-                                </option>
-                              ))}
-                            </NativeSelect>
+                          <NativeSelect
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            placeholder="Select batch"
+                            id="profile-batch"
+                            className="w-full px-[var(--space-xl)] text-base"
+                            aria-invalid={Boolean(errors.batchYear)}
+                          >
+                            {getBatchYears().map((year) => (
+                              <option key={year} value={String(year)}>
+                                {year} batch
+                              </option>
+                            ))}
+                          </NativeSelect>
                         )}
                       />
                       {errors.batchYear ? (
@@ -608,13 +615,20 @@ export function ProfilePage() {
                         control={control}
                         name="branch"
                         render={({ field }) => (
-                          <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select branch" id="profile-branch" className="w-full px-[var(--space-xl)] text-base" aria-invalid={Boolean(errors.branch)}>
-                              {BRANCHES.map((branch) => (
-                                <option key={branch} value={branch}>
-                                  {branch}
-                                </option>
-                              ))}
-                            </NativeSelect>
+                          <NativeSelect
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            placeholder="Select branch"
+                            id="profile-branch"
+                            className="w-full px-[var(--space-xl)] text-base"
+                            aria-invalid={Boolean(errors.branch)}
+                          >
+                            {BRANCHES.map((branch) => (
+                              <option key={branch} value={branch}>
+                                {branch}
+                              </option>
+                            ))}
+                          </NativeSelect>
                         )}
                       />
                       {errors.branch ? (

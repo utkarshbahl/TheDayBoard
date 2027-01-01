@@ -325,7 +325,6 @@ export function DatesPage() {
         </p>
       ) : null}
 
-
       <section
         aria-label="Year calendar"
         aria-live="polite"

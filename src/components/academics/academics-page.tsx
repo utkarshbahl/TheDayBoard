@@ -83,12 +83,12 @@ function MobileSelect({
     <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase min701:hidden">
       {label}
       <NativeSelect value={value} onValueChange={onChange} className="normal-case" aria-label={label}>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </NativeSelect>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </NativeSelect>
     </div>
   );
 }
@@ -137,10 +137,15 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
           return (
             <li
               key={`${course.code}-${course.course}-${course.credits}`}
-              className={cn("flex items-center gap-2 px-2.5 py-2.5 medium:gap-3 medium:px-3", isShared && "bg-cobalt-inner-hover")}
+              className={cn(
+                "flex items-center gap-2 px-2.5 py-2.5 medium:gap-3 medium:px-3",
+                isShared && "bg-cobalt-inner-hover",
+              )}
             >
               <span className="min-w-0 flex-1">
-                <strong className="block text-xs font-bold break-words medium:text-sm">{course.course}</strong>
+                <strong className="block text-xs font-bold break-words medium:text-sm">
+                  {course.course}
+                </strong>
                 <small className="mt-0.5 block font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </small>
@@ -176,25 +181,32 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
             setBranch(next);
             setSemester(clamp(next, semester));
           }}
-         className="normal-case" aria-label={`${label} branch`}>
-            {CURRICULUM_ORDER.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </NativeSelect>
+          className="normal-case"
+          aria-label={`${label} branch`}
+        >
+          {CURRICULUM_ORDER.map((key) => (
+            <option key={key} value={key}>
+              {key}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
       <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
         Semester
-        <NativeSelect value={String(clamp(branch, semester))} onValueChange={(next) => setSemester(Number(next))} className="normal-case" aria-label={`${label} semester`}>
-            {curriculum[branch].semesters
-              .map((_, index) => index + 1)
-              .map((semesterNumber) => (
-                <option key={semesterNumber} value={String(semesterNumber)}>
-                  Semester {semesterNumber}
-                </option>
-              ))}
-          </NativeSelect>
+        <NativeSelect
+          value={String(clamp(branch, semester))}
+          onValueChange={(next) => setSemester(Number(next))}
+          className="normal-case"
+          aria-label={`${label} semester`}
+        >
+          {curriculum[branch].semesters
+            .map((_, index) => index + 1)
+            .map((semesterNumber) => (
+              <option key={semesterNumber} value={String(semesterNumber)}>
+                Semester {semesterNumber}
+              </option>
+            ))}
+        </NativeSelect>
       </div>
     </>
   );

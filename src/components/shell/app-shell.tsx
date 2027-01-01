@@ -6,14 +6,14 @@ import * as React from "react";
 
 // Jam player/bar lazy: YouTube + room logic must not weigh down
 // every page's first load (2027-01-01 speed fix).
-const JamHandyBar = dynamic(
-  () => import("@/components/shell/jam-handy-bar").then((m) => m.JamHandyBar),
-  { ssr: false },
-);
+const JamHandyBar = dynamic(() => import("@/components/shell/jam-handy-bar").then((m) => m.JamHandyBar), {
+  ssr: false,
+});
 const JamPlayerHost = dynamic(
   () => import("@/components/shell/jam-player-host").then((m) => m.JamPlayerHost),
   { ssr: false },
 );
+
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";

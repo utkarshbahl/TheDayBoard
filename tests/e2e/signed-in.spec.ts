@@ -42,9 +42,7 @@ test.describe("signed-in", () => {
 
   test("push subscription state is readable", async ({ page }) => {
     await page.goto("/profile");
-    const supported = await page.evaluate(
-      () => "serviceWorker" in navigator && "PushManager" in window,
-    );
+    const supported = await page.evaluate(() => "serviceWorker" in navigator && "PushManager" in window);
     expect(typeof supported).toBe("boolean");
   });
 });
@@ -81,8 +79,16 @@ test.describe("jam two users", () => {
     const p1 = await ctx1.newPage();
     const p2 = await ctx2.newPage();
     await p1.goto("/listen");
-    await p1.getByRole("button", { name: /create/i }).first().click();
-    const code = (await p1.getByText(/\b\d{6}\b/).first().textContent())?.match(/\d{6}/)?.[0];
+    await p1
+      .getByRole("button", { name: /create/i })
+      .first()
+      .click();
+    const code = (
+      await p1
+        .getByText(/\b\d{6}\b/)
+        .first()
+        .textContent()
+    )?.match(/\d{6}/)?.[0];
     expect(code).toBeTruthy();
     await p2.goto("/listen");
     await p2.getByPlaceholder(/code/i).fill(code as string);

@@ -6,7 +6,7 @@
 // the client profile loads. Cached profile paint is the fallback when
 // no server seed exists; cache is only painted when it belongs to
 // the stored session user.
-import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, createElement, type ReactNode, useContext, useEffect, useState } from "react";
 import { clearCachedProfile, fetchMyProfile, PROFILE_STORAGE_KEYS } from "./profile";
 import {
   buildProfileIdentity,

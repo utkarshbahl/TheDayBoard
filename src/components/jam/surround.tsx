@@ -14,8 +14,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import {
   fmtTime,
   JAM,
@@ -546,359 +546,356 @@ export function Surround({ supabase }: { supabase: JamClient }) {
     <Card className="glass">
       <CardContent className="flex flex-col gap-[var(--space-xl)] p-[var(--card-pad)] max700:p-[var(--card-pad-mobile)]">
         <h2 className="text-lg font-extrabold tracking-tight">{MS.title}</h2>
-        <>
-          <p className="text-sm font-medium text-cobalt-muted">{MS.intro}</p>
-          <form className="flex gap-[var(--space-md)]" onSubmit={onSearchSubmit}>
-            <Input
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder={MS.youtubePlaceholder}
-              aria-label={MS.youtubeTitle}
-              autoComplete="off"
-              className="min-w-0 flex-1"
-            />
-            <Button type="submit" className="shrink-0">
-              Search
-            </Button>
-          </form>
-          {youtubeStatus && (
-            <p className="text-sm font-medium text-cobalt-muted" role="status">
-              {youtubeStatus}
-            </p>
-          )}
-          {results.length > 0 && (
-            <ul className="flex flex-col gap-2">
-              {results.map((result) => (
-                <li
-                  key={result.id}
-                  className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2 shadow-depth-inner"
-                >
-                  {result.thumbnail ? (
-                    // biome-ignore lint/performance/noImgElement: YouTube thumbnail URLs are not covered by next/image remote patterns
-                    <img
-                      src={result.thumbnail}
-                      alt=""
-                      loading="lazy"
-                      className="h-11 w-16 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <span className="h-11 w-16 shrink-0 rounded-lg bg-cobalt-inner-hover" aria-hidden />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <strong className="block truncate text-sm">{result.title}</strong>
-                    <small className="block truncate text-[length:var(--type-small)] font-medium text-cobalt-muted">
-                      {result.subtitle}
-                      {result.durationSeconds ? ` · ${fmtTime(result.durationSeconds)}` : ""}
-                    </small>
-                  </span>
-                  <Button
-                    className="shrink-0"
-                    onClick={() =>
-                      playYoutube({ id: result.id, title: result.title, subtitle: result.subtitle })
-                    }
-                  >
-                    Play here
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {video && (
-            <>
-              <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner">
-                <iframe
-                  key={video.id}
-                  src={`${JAM_EXTERNAL.youtubeEmbed}${encodeURIComponent(video.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`}
-                  title={video.title || MS.youtubeTitle}
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full"
-                />
-              </div>
-              <p className="text-sm font-medium text-cobalt-muted">
-                <strong className="text-cobalt-text">{video.title || MS.youtubeTitle}</strong>
-                {video.subtitle ? ` · ${video.subtitle}` : ""}
-              </p>
-            </>
-          )}
-          <p className="text-sm font-medium text-cobalt-muted">{MS.youtubeNote}</p>
 
-          <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
-            <button
-              type="button"
-              className="flex w-full items-center justify-between gap-3 text-left text-sm font-extrabold"
-              aria-expanded={advancedOpen}
-              onClick={() => setAdvancedOpen((v) => !v)}
-            >
-              {MS.advancedTitle}
-              <span
-                aria-hidden
-                className={cn(
-                  "size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-cobalt-muted transition-transform",
-                  advancedOpen && "rotate-[225deg]",
+        <p className="text-sm font-medium text-cobalt-muted">{MS.intro}</p>
+        <form className="flex gap-[var(--space-md)]" onSubmit={onSearchSubmit}>
+          <Input
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder={MS.youtubePlaceholder}
+            aria-label={MS.youtubeTitle}
+            autoComplete="off"
+            className="min-w-0 flex-1"
+          />
+          <Button type="submit" className="shrink-0">
+            Search
+          </Button>
+        </form>
+        {youtubeStatus && (
+          <p className="text-sm font-medium text-cobalt-muted" role="status">
+            {youtubeStatus}
+          </p>
+        )}
+        {results.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {results.map((result) => (
+              <li
+                key={result.id}
+                className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2 shadow-depth-inner"
+              >
+                {result.thumbnail ? (
+                  // biome-ignore lint/performance/noImgElement: YouTube thumbnail URLs are not covered by next/image remote patterns
+                  <img
+                    src={result.thumbnail}
+                    alt=""
+                    loading="lazy"
+                    className="h-11 w-16 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <span className="h-11 w-16 shrink-0 rounded-lg bg-cobalt-inner-hover" aria-hidden />
                 )}
+                <span className="min-w-0 flex-1">
+                  <strong className="block truncate text-sm">{result.title}</strong>
+                  <small className="block truncate text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                    {result.subtitle}
+                    {result.durationSeconds ? ` · ${fmtTime(result.durationSeconds)}` : ""}
+                  </small>
+                </span>
+                <Button
+                  className="shrink-0"
+                  onClick={() =>
+                    playYoutube({ id: result.id, title: result.title, subtitle: result.subtitle })
+                  }
+                >
+                  Play here
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {video && (
+          <>
+            <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner">
+              <iframe
+                key={video.id}
+                src={`${JAM_EXTERNAL.youtubeEmbed}${encodeURIComponent(video.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`}
+                title={video.title || MS.youtubeTitle}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full"
               />
-            </button>
-            {advancedOpen &&
-              (isSupported ? (
-                <div className="mt-3 flex flex-col gap-3">
-                  <p className="text-sm font-medium text-cobalt-muted">{MS.advancedNote}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button onClick={() => void refreshDevices(true)}>
-                      {devices.length ? "Refresh speakers" : "Show my speakers"}
+            </div>
+            <p className="text-sm font-medium text-cobalt-muted">
+              <strong className="text-cobalt-text">{video.title || MS.youtubeTitle}</strong>
+              {video.subtitle ? ` · ${video.subtitle}` : ""}
+            </p>
+          </>
+        )}
+        <p className="text-sm font-medium text-cobalt-muted">{MS.youtubeNote}</p>
+
+        <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
+          <button
+            type="button"
+            className="flex w-full items-center justify-between gap-3 text-left text-sm font-extrabold"
+            aria-expanded={advancedOpen}
+            onClick={() => setAdvancedOpen((v) => !v)}
+          >
+            {MS.advancedTitle}
+            <span
+              aria-hidden
+              className={cn(
+                "size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-cobalt-muted transition-transform",
+                advancedOpen && "rotate-[225deg]",
+              )}
+            />
+          </button>
+          {advancedOpen &&
+            (isSupported ? (
+              <div className="mt-3 flex flex-col gap-3">
+                <p className="text-sm font-medium text-cobalt-muted">{MS.advancedNote}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={() => void refreshDevices(true)}>
+                    {devices.length ? "Refresh speakers" : "Show my speakers"}
+                  </Button>
+                  {selectAudioOutput && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        void (async () => {
+                          try {
+                            const info = await selectAudioOutput.call(navigator.mediaDevices);
+                            if (!info?.deviceId) return;
+                            const label = normalizeLabel(info.label) || MS.speakerFallback;
+                            setDevices((prev) => {
+                              const existing = prev.find(
+                                (d) =>
+                                  d.deviceId === info.deviceId ||
+                                  d.label.toLowerCase() === label.toLowerCase(),
+                              );
+                              return existing ? prev : [...prev, { deviceId: info.deviceId, label }];
+                            });
+                            setSelected((prev) => new Set(prev).add(info.deviceId));
+                          } catch {
+                            /* picker cancelled */
+                          }
+                        })();
+                      }}
+                    >
+                      Add a speaker
                     </Button>
-                    {selectAudioOutput && (
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          void (async () => {
-                            try {
-                              const info = await selectAudioOutput.call(navigator.mediaDevices);
-                              if (!info?.deviceId) return;
-                              const label = normalizeLabel(info.label) || MS.speakerFallback;
-                              setDevices((prev) => {
-                                const existing = prev.find(
-                                  (d) =>
-                                    d.deviceId === info.deviceId ||
-                                    d.label.toLowerCase() === label.toLowerCase(),
-                                );
-                                return existing ? prev : [...prev, { deviceId: info.deviceId, label }];
-                              });
-                              setSelected((prev) => new Set(prev).add(info.deviceId));
-                            } catch {
-                              /* picker cancelled */
-                            }
-                          })();
-                        }}
-                      >
-                        Add a speaker
-                      </Button>
-                    )}
-                  </div>
-                  <p className="text-[length:var(--type-small)] font-medium text-cobalt-muted">
-                    {MS.permissionNote}
-                  </p>
-                  {devices.length ? (
-                    <ul className="flex flex-col gap-2">
-                      {devices.map((device) => {
-                        const prefs = perDevice.get(device.deviceId) ?? {
-                          volume: MS.defaultVolume,
-                          delayMs: 0,
-                          pan: MS.defaultPan,
-                        };
-                        return (
-                          <li
-                            key={device.deviceId}
-                            className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-3 py-2"
-                          >
-                            <div className="flex items-center gap-3">
-                              <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
-                                <Checkbox
-                                  checked={selected.has(device.deviceId)}
-                                  onCheckedChange={(checked) =>
-                                    setSelected((prev) => {
-                                      const next = new Set(prev);
-                                      if (checked) next.add(device.deviceId);
-                                      else next.delete(device.deviceId);
-                                      return next;
-                                    })
-                                  }
-                                  />
-                                <span className="truncate">{device.label}</span>
-                              </label>
-                              <Button
-                                variant="secondary"
-                                size="compact"
-                                onClick={() => void testDevice(device.deviceId)}
-                              >
-                                Test
-                              </Button>
-                            </div>
-                            <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
-                              <span className="w-12 shrink-0">Volume</span>
-                              <Slider
-                                min={0}
-                                max={1}
-                                step={0.01}
-                                value={[prefs.volume]}
-                                aria-label={`Volume ${device.label}`}
-                                className="min-w-0 flex-1"
-                                onValueChange={([volume]) => {
-                                  setPerDevice((prev) =>
-                                    new Map(prev).set(device.deviceId, { ...prefs, volume }),
-                                  );
-                                  const out = audioRef.current.outputs.get(device.deviceId);
-                                  if (out) out.gain.gain.value = volume;
-                                }}
-                              />
-                            </label>
-                            <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
-                              <span className="w-12 shrink-0">Delay</span>
-                              <Slider
-                                min={0}
-                                max={MS.maxDelayMs}
-                                step={10}
-                                value={[prefs.delayMs]}
-                                aria-label={`Delay ${device.label}`}
-                                className="min-w-0 flex-1"
-                                onValueChange={([delayMs]) => {
-                                  setPerDevice((prev) =>
-                                    new Map(prev).set(device.deviceId, { ...prefs, delayMs }),
-                                  );
-                                  const out = audioRef.current.outputs.get(device.deviceId);
-                                  if (out) out.delay.delayTime.value = delayMs / 1000;
-                                }}
-                              />
-                              <small className="w-14 shrink-0 tabular-nums">{prefs.delayMs}ms</small>
-                            </label>
-                            <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
-                              <span className="w-12 shrink-0">{MS.panLabel}</span>
-                              <span aria-hidden>{MS.panLeft}</span>
-                              <Slider
-                                min={MS.panMin}
-                                max={MS.panMax}
-                                step={MS.panStep}
-                                value={[prefs.pan]}
-                                aria-label={`${MS.panLabel} ${device.label}`}
-                                className="min-w-0 flex-1"
-                                onValueChange={([pan]) => {
-                                  setPerDevice((prev) =>
-                                    new Map(prev).set(device.deviceId, { ...prefs, pan }),
-                                  );
-                                  const out = audioRef.current.outputs.get(device.deviceId);
-                                  if (out) out.pan.pan.value = pan;
-                                }}
-                              />
-                              <span aria-hidden>{MS.panRight}</span>
-                              <small className="w-14 shrink-0 tabular-nums">
-                                {prefs.pan === MS.defaultPan
-                                  ? MS.panCentre
-                                  : `${prefs.pan < MS.defaultPan ? MS.panLeft : MS.panRight} ${Math.round(Math.abs(prefs.pan) * 100)}`}
-                              </small>
-                            </label>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <p className="text-sm font-medium text-cobalt-muted">{MS.noSpeakers}</p>
                   )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[var(--glass-fill)] px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
-                      Play an audio file
-                      <input
-                        type="file"
-                        accept="audio/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void playFile(file);
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
-                    <label className="flex items-center gap-2 text-sm font-bold">
-                      <Checkbox
-                        checked={loop}
-                        onCheckedChange={(checked) => {
-                          const next = checked === true;
-                          setLoop(next);
-                          if (audioRef.current.fileEl) audioRef.current.fileEl.loop = next;
-                        }}
-                        />
-                      Loop file
-                    </label>
-                    {captureSupported() && (
-                      <Button variant="secondary" onClick={() => void playTab()}>
-                        Share this tab&apos;s audio
-                      </Button>
-                    )}
-                    {playing && (
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          stopAll();
-                          setStatus("");
-                        }}
-                      >
-                        Stop
-                      </Button>
-                    )}
-                  </div>
-                  <h3 className="text-sm font-extrabold">EQ &amp; audio settings</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {MS.eqPresets.map((p) => (
-                      <Button
-                        key={p.id}
-                        variant={preset === p.id ? "primary" : "secondary"}
-                        size="compact"
-                        aria-pressed={preset === p.id}
-                        onClick={() => {
-                          const gains = [...p.gains];
-                          setPreset(p.id);
-                          setEqGains(gains);
-                          applyEq(gains);
-                          savePrefs(gains, masterVolume, p.id);
-                        }}
-                      >
-                        {p.label}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 compact:grid-cols-5">
-                    {MS.eqBands.map((band, i) => (
-                      <label
-                        key={band.label}
-                        className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted compact:flex-col compact:items-stretch"
-                      >
-                        <span>{band.label}</span>
-                        <Slider
-                          min={MS.eqMinDb}
-                          max={MS.eqMaxDb}
-                          step={1}
-                          value={[eqGains[i]]}
-                          aria-label={`EQ ${band.label}`}
-                          className="min-w-0 flex-1"
-                          onValueChange={([value]) => {
-                            const gains = [...eqGains];
-                            gains[i] = value;
-                            setEqGains(gains);
-                            setPreset("");
-                            applyEq(gains);
-                            savePrefs(gains, masterVolume, "");
-                          }}
-                        />
-                        <small className="tabular-nums">{eqGains[i]} dB</small>
-                      </label>
-                    ))}
-                  </div>
-                  <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
-                    <span className="shrink-0">Master volume</span>
-                    <Slider
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={[masterVolume]}
-                      aria-label="Master volume"
-                      className="min-w-0 flex-1"
-                      onValueChange={([value]) => {
-                        setMasterVolume(value);
-                        if (audioRef.current.master) audioRef.current.master.gain.value = value;
-                        savePrefs(eqGains, value, preset);
+                </div>
+                <p className="text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                  {MS.permissionNote}
+                </p>
+                {devices.length ? (
+                  <ul className="flex flex-col gap-2">
+                    {devices.map((device) => {
+                      const prefs = perDevice.get(device.deviceId) ?? {
+                        volume: MS.defaultVolume,
+                        delayMs: 0,
+                        pan: MS.defaultPan,
+                      };
+                      return (
+                        <li
+                          key={device.deviceId}
+                          className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-3 py-2"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
+                              <Checkbox
+                                checked={selected.has(device.deviceId)}
+                                onCheckedChange={(checked) =>
+                                  setSelected((prev) => {
+                                    const next = new Set(prev);
+                                    if (checked) next.add(device.deviceId);
+                                    else next.delete(device.deviceId);
+                                    return next;
+                                  })
+                                }
+                              />
+                              <span className="truncate">{device.label}</span>
+                            </div>
+                            <Button
+                              variant="secondary"
+                              size="compact"
+                              onClick={() => void testDevice(device.deviceId)}
+                            >
+                              Test
+                            </Button>
+                          </div>
+                          <div className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                            <span className="w-12 shrink-0">Volume</span>
+                            <Slider
+                              min={0}
+                              max={1}
+                              step={0.01}
+                              value={[prefs.volume]}
+                              aria-label={`Volume ${device.label}`}
+                              className="min-w-0 flex-1"
+                              onValueChange={([volume]) => {
+                                setPerDevice((prev) =>
+                                  new Map(prev).set(device.deviceId, { ...prefs, volume }),
+                                );
+                                const out = audioRef.current.outputs.get(device.deviceId);
+                                if (out) out.gain.gain.value = volume;
+                              }}
+                            />
+                          </div>
+                          <div className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                            <span className="w-12 shrink-0">Delay</span>
+                            <Slider
+                              min={0}
+                              max={MS.maxDelayMs}
+                              step={10}
+                              value={[prefs.delayMs]}
+                              aria-label={`Delay ${device.label}`}
+                              className="min-w-0 flex-1"
+                              onValueChange={([delayMs]) => {
+                                setPerDevice((prev) =>
+                                  new Map(prev).set(device.deviceId, { ...prefs, delayMs }),
+                                );
+                                const out = audioRef.current.outputs.get(device.deviceId);
+                                if (out) out.delay.delayTime.value = delayMs / 1000;
+                              }}
+                            />
+                            <small className="w-14 shrink-0 tabular-nums">{prefs.delayMs}ms</small>
+                          </div>
+                          <div className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                            <span className="w-12 shrink-0">{MS.panLabel}</span>
+                            <span aria-hidden>{MS.panLeft}</span>
+                            <Slider
+                              min={MS.panMin}
+                              max={MS.panMax}
+                              step={MS.panStep}
+                              value={[prefs.pan]}
+                              aria-label={`${MS.panLabel} ${device.label}`}
+                              className="min-w-0 flex-1"
+                              onValueChange={([pan]) => {
+                                setPerDevice((prev) => new Map(prev).set(device.deviceId, { ...prefs, pan }));
+                                const out = audioRef.current.outputs.get(device.deviceId);
+                                if (out) out.pan.pan.value = pan;
+                              }}
+                            />
+                            <span aria-hidden>{MS.panRight}</span>
+                            <small className="w-14 shrink-0 tabular-nums">
+                              {prefs.pan === MS.defaultPan
+                                ? MS.panCentre
+                                : `${prefs.pan < MS.defaultPan ? MS.panLeft : MS.panRight} ${Math.round(Math.abs(prefs.pan) * 100)}`}
+                            </small>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-sm font-medium text-cobalt-muted">{MS.noSpeakers}</p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[var(--glass-fill)] px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
+                    Play an audio file
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void playFile(file);
+                        e.target.value = "";
                       }}
                     />
                   </label>
+                  <div className="flex items-center gap-2 text-sm font-bold">
+                    <Checkbox
+                      checked={loop}
+                      onCheckedChange={(checked) => {
+                        const next = checked === true;
+                        setLoop(next);
+                        if (audioRef.current.fileEl) audioRef.current.fileEl.loop = next;
+                      }}
+                    />
+                    Loop file
+                  </div>
+                  {captureSupported() && (
+                    <Button variant="secondary" onClick={() => void playTab()}>
+                      Share this tab&apos;s audio
+                    </Button>
+                  )}
+                  {playing && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        stopAll();
+                        setStatus("");
+                      }}
+                    >
+                      Stop
+                    </Button>
+                  )}
                 </div>
-              ) : (
-                <p className="mt-3 text-sm font-medium text-cobalt-muted">{MS.unsupported}</p>
-              ))}
-          </div>
-          {status && (
-            <p className="text-sm font-medium text-cobalt-muted" role="status">
-              {status}
-            </p>
-          )}
-        </>
+                <h3 className="text-sm font-extrabold">EQ &amp; audio settings</h3>
+                <div className="flex flex-wrap gap-2">
+                  {MS.eqPresets.map((p) => (
+                    <Button
+                      key={p.id}
+                      variant={preset === p.id ? "primary" : "secondary"}
+                      size="compact"
+                      aria-pressed={preset === p.id}
+                      onClick={() => {
+                        const gains = [...p.gains];
+                        setPreset(p.id);
+                        setEqGains(gains);
+                        applyEq(gains);
+                        savePrefs(gains, masterVolume, p.id);
+                      }}
+                    >
+                      {p.label}
+                    </Button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 gap-2 compact:grid-cols-5">
+                  {MS.eqBands.map((band, i) => (
+                    <div
+                      key={band.label}
+                      className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted compact:flex-col compact:items-stretch"
+                    >
+                      <span>{band.label}</span>
+                      <Slider
+                        min={MS.eqMinDb}
+                        max={MS.eqMaxDb}
+                        step={1}
+                        value={[eqGains[i]]}
+                        aria-label={`EQ ${band.label}`}
+                        className="min-w-0 flex-1"
+                        onValueChange={([value]) => {
+                          const gains = [...eqGains];
+                          gains[i] = value;
+                          setEqGains(gains);
+                          setPreset("");
+                          applyEq(gains);
+                          savePrefs(gains, masterVolume, "");
+                        }}
+                      />
+                      <small className="tabular-nums">{eqGains[i]} dB</small>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                  <span className="shrink-0">Master volume</span>
+                  <Slider
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={[masterVolume]}
+                    aria-label="Master volume"
+                    className="min-w-0 flex-1"
+                    onValueChange={([value]) => {
+                      setMasterVolume(value);
+                      if (audioRef.current.master) audioRef.current.master.gain.value = value;
+                      savePrefs(eqGains, value, preset);
+                    }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className="mt-3 text-sm font-medium text-cobalt-muted">{MS.unsupported}</p>
+            ))}
+        </div>
+        {status && (
+          <p className="text-sm font-medium text-cobalt-muted" role="status">
+            {status}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

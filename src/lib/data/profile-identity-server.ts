@@ -22,8 +22,7 @@ export async function getServerProfileIdentity(): Promise<ProfileIdentity | null
       .eq("id", user.id)
       .maybeSingle();
     const metadata = user.user_metadata ?? {};
-    const metadataName =
-      clean(metadata.full_name) || clean(metadata.name) || clean(metadata.given_name);
+    const metadataName = clean(metadata.full_name) || clean(metadata.name) || clean(metadata.given_name);
     const metadataAvatar = clean(metadata.avatar_url) || clean(metadata.picture);
     const email = clean(user.email) || clean(row?.email);
     return buildProfileIdentity({

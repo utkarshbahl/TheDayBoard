@@ -111,13 +111,20 @@ export function CompleteProfile({
               control={control}
               name="batch_year"
               render={({ field }) => (
-                <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select batch" id="complete-profile-batch" className="w-full" aria-invalid={Boolean(errors.batch_year)}>
-                    {getBatchYears().map((year) => (
-                      <option key={year} value={String(year)}>
-                        {year} batch
-                      </option>
-                    ))}
-                  </NativeSelect>
+                <NativeSelect
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  placeholder="Select batch"
+                  id="complete-profile-batch"
+                  className="w-full"
+                  aria-invalid={Boolean(errors.batch_year)}
+                >
+                  {getBatchYears().map((year) => (
+                    <option key={year} value={String(year)}>
+                      {year} batch
+                    </option>
+                  ))}
+                </NativeSelect>
               )}
             />
             {errors.batch_year ? (
@@ -132,13 +139,20 @@ export function CompleteProfile({
               control={control}
               name="branch"
               render={({ field }) => (
-                <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select branch" id="complete-profile-branch" className="w-full" aria-invalid={Boolean(errors.branch)}>
-                    {BRANCHES.map((branch) => (
-                      <option key={branch} value={branch}>
-                        {branch}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                <NativeSelect
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  placeholder="Select branch"
+                  id="complete-profile-branch"
+                  className="w-full"
+                  aria-invalid={Boolean(errors.branch)}
+                >
+                  {BRANCHES.map((branch) => (
+                    <option key={branch} value={branch}>
+                      {branch}
+                    </option>
+                  ))}
+                </NativeSelect>
               )}
             />
             {errors.branch ? (

@@ -8,11 +8,11 @@
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { CHART } from "@/components/ui/chart";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -210,24 +210,24 @@ export function PlacementsPage() {
           <div className="grid gap-1.5">
             <Label htmlFor="placementStatus">Status</Label>
             <NativeSelect value={status} onValueChange={setStatus} id="placementStatus" className="w-full">
-                <option value={ALL}>All drives</option>
-                {PLACEMENT_STATUSES.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </NativeSelect>
+              <option value={ALL}>All drives</option>
+              {PLACEMENT_STATUSES.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </NativeSelect>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="placementBranch">Branch</Label>
             <NativeSelect value={branch} onValueChange={setBranch} id="placementBranch" className="w-full">
-                <option value={ALL}>All branches</option>
-                {PLACEMENT_BRANCHES.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </NativeSelect>
+              <option value={ALL}>All branches</option>
+              {PLACEMENT_BRANCHES.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </NativeSelect>
           </div>
         </CardContent>
       </Card>
@@ -262,12 +262,7 @@ export function PlacementsPage() {
                   margin={CHART.margin}
                   barCategoryGap="30%"
                 >
-                  <XAxis
-                    dataKey="company"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={CHART.tick}
-                  />
+                  <XAxis dataKey="company" axisLine={false} tickLine={false} tick={CHART.tick} />
                   <YAxis hide />
                   <Bar
                     dataKey="ctc"

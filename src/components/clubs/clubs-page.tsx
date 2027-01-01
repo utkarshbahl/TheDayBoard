@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { RichTextView } from "@/components/ui/rich-text-view";
 import {
-  CLUBS,
   CLUB_CATEGORIES,
+  CLUBS,
   type ClubFilter,
   type ClubNotes,
   clubCategoryLabel,
@@ -108,10 +108,7 @@ export function ClubsPage() {
         <Card className="glass">
           <CardContent className="flex flex-col items-start gap-3">
             <p className="font-medium text-cobalt-muted">No clubs in this category.</p>
-            <Button
-              type="button"
-              onClick={() => setFilter("all")}
-            >
+            <Button type="button" onClick={() => setFilter("all")}>
               Show all clubs
             </Button>
           </CardContent>

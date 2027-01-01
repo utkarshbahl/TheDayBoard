@@ -7,12 +7,12 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { CHART } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
 import { NativeSelect } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import {
   ACADEMICS_STORAGE_KEYS,
   type CgpaSaved,
@@ -55,14 +55,19 @@ function GradeSelect({
   onChange: (grade: string) => void;
 }) {
   return (
-    <NativeSelect value={value || NONE} onValueChange={(next) => onChange(next === NONE ? "" : next)} className="w-27 shrink-0 min701:w-33" aria-label={label}>
-        <option value={NONE}>Grade</option>
-        {GRADES.map((grade) => (
-          <option key={grade} value={grade}>
-            {grade} · {GRADE_POINTS[grade]}
-          </option>
-        ))}
-      </NativeSelect>
+    <NativeSelect
+      value={value || NONE}
+      onValueChange={(next) => onChange(next === NONE ? "" : next)}
+      className="w-27 shrink-0 min701:w-33"
+      aria-label={label}
+    >
+      <option value={NONE}>Grade</option>
+      {GRADES.map((grade) => (
+        <option key={grade} value={grade}>
+          {grade} · {GRADE_POINTS[grade]}
+        </option>
+      ))}
+    </NativeSelect>
   );
 }
 
@@ -282,13 +287,18 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
         </div>
         <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           Branch
-          <NativeSelect value={branch} onValueChange={setBranch} className="w-64 max-w-full normal-case" aria-label="Branch">
-              {CURRICULUM_ORDER.map((key) => (
-                <option key={key} value={key}>
-                  {key} · {curriculum[key].name}
-                </option>
-              ))}
-            </NativeSelect>
+          <NativeSelect
+            value={branch}
+            onValueChange={setBranch}
+            className="w-64 max-w-full normal-case"
+            aria-label="Branch"
+          >
+            {CURRICULUM_ORDER.map((key) => (
+              <option key={key} value={key}>
+                {key} · {curriculum[key].name}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
       </div>
       <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
@@ -384,17 +394,8 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
               aria-label={`Semester SGPA trend: ${trend.map((entry) => `${entry.semester} ${entry.sgpa.toFixed(2)}`).join(", ")}`}
             >
               <ResponsiveContainer width="100%" height={176}>
-                <BarChart
-                  data={trend}
-                  margin={CHART.margin}
-                  barCategoryGap="30%"
-                >
-                  <XAxis
-                    dataKey="semester"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={CHART.tick}
-                  />
+                <BarChart data={trend} margin={CHART.margin} barCategoryGap="30%">
+                  <XAxis dataKey="semester" axisLine={false} tickLine={false} tick={CHART.tick} />
                   <YAxis domain={[0, 10]} hide />
                   <Bar
                     dataKey="sgpa"

@@ -13,7 +13,7 @@ import {
   type GradeCutoffs,
   parseGradeCutoffs,
 } from "./academics";
-import { QUERY_KEYS, QUERY_TIMING, SITE_SETTING_KEYS } from "./central-keys";
+import { QUERY_KEYS, QUERY_TIMING } from "./central-keys";
 import { type AcademicDate, fetchAcademicDates } from "./dates";
 import { readCache, writeCache } from "./settings";
 

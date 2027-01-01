@@ -59,7 +59,6 @@ export function CustomisationCard() {
             })}
           </fieldset>
         </div>
-
       </CardContent>
     </Card>
   );

@@ -304,7 +304,8 @@ export function MessPage() {
       {weeklyOpen ? (
         <section id="weeklyMenu" aria-label="Full weekly menu" className="flex flex-col gap-4">
           {/* Day selector: all seven days visible, no scroll. */}
-          <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Week day">
+          <fieldset className="m-0 grid min-w-0 grid-cols-7 gap-1.5 border-0 p-0">
+            <legend className="sr-only">Week day</legend>
             {MESS_DAYS.map((day, dayIndex) => {
               const selected = (weeklyDay ?? todayDayIndex(ist.day)) === dayIndex;
               return (
@@ -322,7 +323,7 @@ export function MessPage() {
                 </Button>
               );
             })}
-          </div>
+          </fieldset>
           <DayCard
             day={MESS_DAYS[weeklyDay ?? todayDayIndex(ist.day)]}
             meals={menu.meals.map((meal) => ({

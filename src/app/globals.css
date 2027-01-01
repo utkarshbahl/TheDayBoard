@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: reduced-motion, motion-off and pill-active overrides must win over component styles */
 @import "tailwindcss";
 
 /* Dark mode is html[data-theme="dusk"] (legacy convention), not .dark. */
@@ -526,7 +527,9 @@ html[data-depth="off"] {
   --animate-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
   --animate-fade: fade-in 240ms ease-out backwards;
   @keyframes fade-in {
-    from { opacity: 0; }
+    from {
+      opacity: 0;
+    }
   }
   --animate-games-rise: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-games-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);

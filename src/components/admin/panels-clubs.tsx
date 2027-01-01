@@ -8,12 +8,14 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
 // Tiptap is heavy and Admin-only: load it on demand, not in the
 // Admin first-load bundle.
 const RichTextEditor = dynamic(
   () => import("@/components/ui/rich-text-editor").then((m) => m.RichTextEditor),
   { ssr: false },
 );
+
 import { fetchClubNotes, saveClubNotes } from "@/lib/data/admin";
 import { CLUBS, type RichTextNode, richTextHasText } from "@/lib/data/clubs";
 import { Panel, QueryState, RefreshButton, StatusMessage, selectClassName, useAdminQuery } from "./ui";

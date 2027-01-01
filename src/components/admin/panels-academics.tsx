@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import {
   type AcademicDateRow,
   ADMIN_LIMITS,
-  ADMIN_TOGGLES,
   type CurriculumData,
   deleteAcademicDate,
   fetchAcademicDatesAdmin,

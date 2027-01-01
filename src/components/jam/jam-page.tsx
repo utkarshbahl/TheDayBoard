@@ -1132,7 +1132,7 @@ export function JamPage() {
       search.inFlightKey = key;
       setSearchStatus("Searching…");
       try {
-        const { results, error, status: httpStatus } = await searchYouTube(client, query, controller.signal);
+        const { results, error } = await searchYouTube(client, query, controller.signal);
         if (seq !== search.seq) return;
         if (error) {
           setSearchResults([]);
@@ -1213,7 +1213,6 @@ export function JamPage() {
     },
     [playTrack, refreshQueue, touchActivity],
   );
-
 
   // --- Queue actions ----------------------------------------------------
   const shuffleQueue = async () => {

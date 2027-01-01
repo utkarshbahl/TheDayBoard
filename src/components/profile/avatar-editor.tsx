@@ -14,8 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { PROFILE_LIMITS } from "@/lib/data/profile";
 
 const STAGE = PROFILE_LIMITS.cropStagePx;

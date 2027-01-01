@@ -10,10 +10,10 @@ import { RefreshCw, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { CHART } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CHART } from "@/components/ui/chart";
 import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -505,13 +505,19 @@ export function CodingPage() {
                 <Label htmlFor="coding-compare-first" className="sr-only">
                   {compareLabels.firstLabel}
                 </Label>
-                <NativeSelect value={compareFirst || undefined} onValueChange={setCompareFirst} placeholder={compareLabels.pickFirst} id="coding-compare-first" aria-label={compareLabels.firstLabel}>
-                    {comparePeople.map((entry) => (
-                      <option key={entry.profile.userId} value={entry.profile.userId}>
-                        @{entry.profile.username}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                <NativeSelect
+                  value={compareFirst || undefined}
+                  onValueChange={setCompareFirst}
+                  placeholder={compareLabels.pickFirst}
+                  id="coding-compare-first"
+                  aria-label={compareLabels.firstLabel}
+                >
+                  {comparePeople.map((entry) => (
+                    <option key={entry.profile.userId} value={entry.profile.userId}>
+                      @{entry.profile.username}
+                    </option>
+                  ))}
+                </NativeSelect>
               </div>
               <span className="pb-2 text-center text-sm font-extrabold text-cobalt-muted max-compact:py-0">
                 {compareLabels.versus}
@@ -520,13 +526,19 @@ export function CodingPage() {
                 <Label htmlFor="coding-compare-second" className="sr-only">
                   {compareLabels.secondLabel}
                 </Label>
-                <NativeSelect value={compareSecond || undefined} onValueChange={setCompareSecond} placeholder={compareLabels.pickSecond} id="coding-compare-second" aria-label={compareLabels.secondLabel}>
-                    {comparePeople.map((entry) => (
-                      <option key={entry.profile.userId} value={entry.profile.userId}>
-                        @{entry.profile.username}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                <NativeSelect
+                  value={compareSecond || undefined}
+                  onValueChange={setCompareSecond}
+                  placeholder={compareLabels.pickSecond}
+                  id="coding-compare-second"
+                  aria-label={compareLabels.secondLabel}
+                >
+                  {comparePeople.map((entry) => (
+                    <option key={entry.profile.userId} value={entry.profile.userId}>
+                      @{entry.profile.username}
+                    </option>
+                  ))}
+                </NativeSelect>
               </div>
               {compareFirst || compareSecond ? (
                 <Button type="button" variant="ghost" size="wide" onClick={clearCompare}>

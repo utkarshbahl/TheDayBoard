@@ -8,9 +8,7 @@ import { THEME_COLORS } from "@/lib/store/prefs";
 describe("theme colours", () => {
   it("prefs THEME_COLORS match globals.css --cobalt-bg", () => {
     const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-    const bgs = [...css.matchAll(/--cobalt-bg:\s*(#[0-9a-fA-F]{6});/g)].map((m) =>
-      m[1].toLowerCase(),
-    );
+    const bgs = [...css.matchAll(/--cobalt-bg:\s*(#[0-9a-fA-F]{6});/g)].map((m) => m[1].toLowerCase());
     expect(bgs).toContain(THEME_COLORS.light.toLowerCase());
     expect(bgs).toContain(THEME_COLORS.dusk.toLowerCase());
   });

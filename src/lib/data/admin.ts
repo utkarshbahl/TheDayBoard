@@ -1294,7 +1294,8 @@ export function parseBusScheduleText(text: string, defaultDays: number[]): BusEn
     .map((l) => l.trim())
     .filter(Boolean)) {
     const match = line.match(/^(\d{1,2}:\d{2})\s+(.+?)\s*>\s*(.+?)(?:\s*\(([^)]+)\))?$/);
-    if (!match) throw new Error(`Could not read line: "${line}". Use "06:00 ${CAMPUS_STOP} > ${CITY_STOPS[0]}".`);
+    if (!match)
+      throw new Error(`Could not read line: "${line}". Use "06:00 ${CAMPUS_STOP} > ${CITY_STOPS[0]}".`);
     const [, time, from, to, dayList] = match;
     const normalizedTime = time.padStart(5, "0");
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(normalizedTime))
