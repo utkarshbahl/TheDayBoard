@@ -1103,7 +1103,8 @@ html[data-width="wide"] {
    padding/margin/gap, so Admin spacing moves the whole site
    together. --space-* / page / card tokens mirror tokens.css. */
 :root {
-  --spacing-scale: 1;
+  --spacing: 0.225rem;
+  --spacing-scale: 0.9; /* reduced some per Utkarsh screenshot */
   --page-pad: calc(32px * var(--spacing-scale));
   --page-pad-mobile: calc(18px * var(--spacing-scale));
   --card-pad: var(--space-2xl);
@@ -1112,16 +1113,16 @@ html[data-width="wide"] {
   --section-gap: var(--space-5xl);
 }
 html[data-spacing="compact"] {
-  --spacing: 0.1875rem;
-  --spacing-scale: 0.75;
+  --spacing: 0.1625rem;
+  --spacing-scale: 0.65;
   --card-pad: calc(21px * var(--spacing-scale));
   --card-pad-mobile: calc(16px * var(--spacing-scale));
   --card-gap: calc(16px * var(--spacing-scale));
   --section-gap: calc(32px * var(--spacing-scale));
 }
 html[data-spacing="comfy"] {
-  --spacing: 0.3125rem;
-  --spacing-scale: 1.25;
+  --spacing: 0.275rem;
+  --spacing-scale: 1.1;
   --card-pad: calc(26px * var(--spacing-scale));
   --card-pad-mobile: calc(19px * var(--spacing-scale));
   --card-gap: calc(26px * var(--spacing-scale));
