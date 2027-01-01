@@ -93,7 +93,7 @@ export function BusPage() {
 
   if (!schedule) {
     return (
-      <section className="wrap flex flex-col gap-5 page-shell">
+      <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
         <header>
           <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
             Bus timetable
@@ -128,7 +128,7 @@ export function BusPage() {
   }
 
   return (
-    <section className="wrap flex flex-col gap-5 page-shell">
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
           Bus timetable
@@ -145,7 +145,7 @@ export function BusPage() {
 
       <section
         aria-label="Next buses"
-        className="grid w-full grid-cols-1 gap-4 min701:grid-cols-2 max700:gap-3"
+        className="grid w-full grid-cols-1 gap-[var(--card-gap)] min701:grid-cols-2"
       >
         <NextBusCard title={`${CAMPUS_STOP} → Raja Park / Ajmeri Gate`} next={nextFromCampus} />
         <NextBusCard title={`Raja Park / Ajmeri Gate → ${CAMPUS_STOP}`} next={nextToCampus} />

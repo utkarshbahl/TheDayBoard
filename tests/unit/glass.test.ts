@@ -66,7 +66,7 @@ describe("frosted glass translucency", () => {
 
   it("clear/solid panels translucent, nav/rail frostier (never panel alias)", () => {
     expect(globals).toContain('html[data-glass="clear"]');
-    expect(globals).toContain("var(--brand-sky) 30%");
+    expect(globals).toContain("color-mix(in srgb, var(--cobalt-bg) 62%, transparent)");
     expect(globals).toContain("--rail-glass-fill: var(--nav-frosted-fill);");
     expect(globals).toContain("--nav-glass-fill: var(--nav-frosted-fill);");
     expect(globals).not.toContain("--nav-glass-fill: var(--glass-fill);");

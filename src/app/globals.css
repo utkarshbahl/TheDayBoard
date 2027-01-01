@@ -180,11 +180,11 @@
   --logo-box: 42px;
   /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
   --topbar-height-mobile: clamp(52px, 14vw, 58px);
-  --topbar-offset: calc(16px * var(--spacing-scale, 1));
-  --topbar-offset-mobile: 12px;
+  --topbar-offset: calc(24px * var(--spacing-scale, 1));
+  --topbar-offset-mobile: 16px;
   --mobile-gutter: clamp(calc(8px * var(--spacing-scale, 1)), 2.6vw, calc(12px * var(--spacing-scale, 1)));
   --corner-clearance: calc(var(--radius) * 0.72);
-  --topbar-margin: 12px;
+  --topbar-margin: 20px;
   --page-title-size: clamp(27px, 4.2vw, 42px);
   /* Central type scale (legacy --text-*): B pages reference these,
      never arbitrary rem literals. */
@@ -381,7 +381,7 @@
 html[data-theme="dusk"] {
   color-scheme: dark;
 
-  --cobalt-bg: #131316;
+  --cobalt-bg: #121418;
   --cobalt-card: var(--cobalt-bg);
   --cobalt-inner: var(--cobalt-bg);
   --cobalt-inner-hover: var(--cobalt-bg);
@@ -1113,17 +1113,17 @@ html[data-width="wide"] {
   --spacing-scale: 0.8; /* reduced more per Utkarsh hero screenshot 2027-01-01 */
   --page-pad: calc(32px * var(--spacing-scale));
   --page-pad-mobile: calc(18px * var(--spacing-scale));
-  --card-pad: var(--space-2xl);
-  --card-pad-mobile: var(--space-lg);
-  --card-gap: var(--space-lg);
+  --card-pad: var(--space-5xl);
+  --card-pad-mobile: var(--space-3xl);
+  --card-gap: var(--space-3xl);
   --section-gap: var(--space-5xl);
 }
 html[data-spacing="compact"] {
   --spacing: 0.1375rem;
   --spacing-scale: 0.55;
-  --card-pad: calc(21px * var(--spacing-scale));
-  --card-pad-mobile: calc(16px * var(--spacing-scale));
-  --card-gap: calc(16px * var(--spacing-scale));
+  --card-pad: calc(30px * var(--spacing-scale));
+  --card-pad-mobile: calc(24px * var(--spacing-scale));
+  --card-gap: calc(24px * var(--spacing-scale));
   --section-gap: calc(32px * var(--spacing-scale));
 }
 html[data-spacing="comfy"] {
