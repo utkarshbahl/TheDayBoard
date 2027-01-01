@@ -57,10 +57,10 @@ describe("frosted glass translucency", () => {
     expect(globals).not.toContain("var(--brand-ink) 62%");
   });
 
-  it("balanced = solid cobalt-card exact legacy (no balanced rule)", () => {
+  it("same frost token cards/nav everywhere (no balanced rule)", () => {
     expect(layout).toContain('data-glass="balanced"');
     expect(globals).not.toContain('html[data-glass="balanced"]');
-    expect(globals).toContain("--glass-fill: var(--cobalt-card);");
+    expect(globals).toContain("--glass-fill: var(--nav-frosted-fill);");
     expect(globals).toContain("--nav-glass-fill: var(--nav-frosted-fill);");
   });
 

@@ -51,6 +51,7 @@
   --dimension-hairline-lg: 1.5px;
 
   /* Hairline borders at 62% alpha, everywhere. */
+  --border-width: 1px;
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
   --hairline-subtle: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
   --pill-active-bg: var(--cobalt-badge);
@@ -834,8 +835,9 @@ html[data-depth="off"] {
      @creativoma/liquid-glass FrostGlass component (cards/popups/
      nav) or the Tailwind backdrop-filter utility (plain glass
      elements) — never duplicated here, so blur never stacks. */
-  .glass {
-    border: 1px solid var(--hairline);
+  .glass,
+  .glass-card {
+    border: var(--border-width) solid var(--hairline);
     border-radius: var(--radius);
     background: var(--glass-fill);
     box-shadow: var(--depth-shadow);
