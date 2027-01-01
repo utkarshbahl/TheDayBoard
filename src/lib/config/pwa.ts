@@ -7,7 +7,9 @@ import { ROUTES } from "@/lib/config/routes";
  * read the same cache names from here, so they cannot drift.
  */
 
-const CACHE_VERSION = "v1";
+// v2 (2027-01-01): purge v1 caches — stale HTML was served for
+// seconds after a deploy, then swapped ("old page, then updated").
+const CACHE_VERSION = "v2";
 
 export const PWA = {
   cachePrefix: "thedayboard-",
@@ -22,11 +24,14 @@ export const PWA = {
   /** Pages cached for offline use — exactly what /offline links to. */
   offlinePages: [ROUTES.home, ROUTES.mess, ROUTES.bus, ROUTES.curriculum, ROUTES.laundry, ROUTES.offline],
   firebaseCache: { networkTimeoutSeconds: 3, maxEntries: 8, maxAgeSeconds: 5 * 60 },
-  pagesCache: { networkTimeoutSeconds: 3, maxEntries: 16, maxAgeSeconds: 7 * 24 * 60 * 60 },
+  // No network timeout: online navigations always wait for fresh
+  // HTML; the cached copy is only for when the network fails
+  // (offline). A 3s timeout served the old page, then it updated.
+  pagesCache: { maxEntries: 16, maxAgeSeconds: 7 * 24 * 60 * 60 },
   assetsCache: {
     maxEntries: 128,
     maxAgeSeconds: 30 * 24 * 60 * 60,
-    pathPrefixes: ["/_next/static/", "/assets/"],
+    pathPrefixes: ["/_next/static/"],
   },
   imagesCache: { maxEntries: 128, maxAgeSeconds: 30 * 24 * 60 * 60, fontHost: "fonts.gstatic.com" },
   messages: { skipWaiting: "SKIP_WAITING", purgePersonalCaches: "PURGE_PERSONAL_CACHES" },

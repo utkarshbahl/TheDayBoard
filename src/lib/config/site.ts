@@ -69,6 +69,8 @@ export const UI_CONSTANTS = {
   secondTickMs: 1_000,
   pwaUpdateCheckMs: 5 * 60 * 1_000,
   pwaReloadRetryMs: 30 * 1_000,
+  // One auto-reload per deploy, not one per session: guard expires.
+  pwaReloadGuardMs: 60 * 1_000,
 } as const;
 
 /** Placements tracker cohort — single source for kicker, home card, metadata. */

@@ -56,7 +56,8 @@ export function PwaUpdates() {
     const reloadWhenSafe = () => {
       if (!reloadPending || cancelled) return;
       try {
-        if (sessionStorage.getItem(RELOAD_GUARD_KEY)) return;
+        const last = Number(sessionStorage.getItem(RELOAD_GUARD_KEY)) || 0;
+        if (Date.now() - last < UI_CONSTANTS.pwaReloadGuardMs) return;
       } catch {
         /* guard is best-effort */
       }
@@ -65,7 +66,7 @@ export function PwaUpdates() {
         return;
       }
       try {
-        sessionStorage.setItem(RELOAD_GUARD_KEY, "1");
+        sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
       } catch {
         /* guard is best-effort */
       }
@@ -84,7 +85,7 @@ export function PwaUpdates() {
 
     let interval: number | null = null;
     const onVisible = () => {
-      if (document.visibilityState === "visible") void check(false);
+      if (document.visibilityState === "visible") void check(true);
     };
     const check = async (force: boolean) => {
       try {
@@ -101,7 +102,7 @@ export function PwaUpdates() {
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onVisible);
     interval = window.setInterval(() => {
-      if (document.visibilityState === "visible") void check(false);
+      if (document.visibilityState === "visible") void check(true);
     }, UI_CONSTANTS.pwaUpdateCheckMs);
 
     return () => {

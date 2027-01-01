@@ -82,6 +82,10 @@ describe("Offline / PWA truth", () => {
     expect(purge).toContain("PWA.personalCachePrefixes");
     expect(purge).not.toContain("thedayboard-pages-");
     expect(PWA.push.defaultTitle).toBe(SITE.name);
+    // Online navigations never serve stale HTML: no network timeout
+    // on the pages cache (old page for seconds, then updated).
+    expect("networkTimeoutSeconds" in PWA.pagesCache).toBe(false);
+    expect(read("src/app/sw.ts")).not.toContain("pagesCache.networkTimeoutSeconds");
   });
 
   it("PWA updates defer reload while Jam plays or the user composes", () => {

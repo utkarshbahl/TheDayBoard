@@ -74,7 +74,6 @@ const runtimeCaching: RuntimeCaching[] = [
       sameOrigin && request.mode === "navigate" && OFFLINE_PAGES.has(url.pathname),
     handler: new NetworkFirst({
       cacheName: PWA.caches.pages,
-      networkTimeoutSeconds: PWA.pagesCache.networkTimeoutSeconds,
       matchOptions: { ignoreSearch: true },
       plugins: [
         noRedirectCachePlugin,
@@ -94,7 +93,13 @@ const runtimeCaching: RuntimeCaching[] = [
     method: "GET",
   },
   {
-    // Hashed Next assets + brand assets: immutable by URL.
+    // Brand assets are unversioned URLs: revalidate in background so
+    // a changed logo/wallpaper is not stuck for 30 days.
+    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/assets/"),
+    handler: new StaleWhileRevalidate({ cacheName: PWA.caches.assets }),
+  },
+  {
+    // Hashed Next assets: immutable by URL.
     matcher: ({ url, sameOrigin }) =>
       sameOrigin &&
       PWA.assetsCache.pathPrefixes.some((prefix) => url.pathname.startsWith(prefix)),
