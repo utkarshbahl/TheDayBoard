@@ -863,17 +863,34 @@ html[data-depth="off"] {
     border-radius: 999px;
     background: var(--cobalt-badge);
   }
-  /* Frosted pill/control surface, same fill+blur as nav; backdrop
-     only, so label content stays sharp. */
+  /* Frosted pill/control surface, same fill+blur as nav. The fill
+     and blur live on a ::before layer BEHIND the content, so the
+     label always paints in front of the frost, sharp — never under
+     the gradient (a background gradient on the element itself also
+     covered the active pill's background-colour, leaving dark ink
+     on grey, 2027-01-01). */
   .glass-frost {
+    position: relative;
+    isolation: isolate;
+  }
+  .glass-frost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
     background: var(--nav-frosted-fill);
     backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    pointer-events: none;
   }
   .pill-active {
     background: var(--pill-active-bg) !important;
     color: var(--pill-active-ink) !important;
     border-color: transparent !important;
+  }
+  /* Active pill is a solid fill: no frost layer over/under it. */
+  .pill-active::before {
+    content: none;
   }
 
   /* Top-bar nav link: tight underline that grows on hover / active.
@@ -1148,6 +1165,19 @@ html[data-docklabels="hide"] .dock-label {
   display: none;
 }
 
+/* No bubble inside a bubble (2027-01-01): a nested box/control
+   inside a card or popup shares the card surface instead of
+   stacking a second fill colour (translucent fills stacked into a
+   visibly different colour). Border still defines the control.
+   Unlayered so it beats the bg-* utilities; Games stage opts out
+   (cells need their fill), frosted pills and solid CTAs keep
+   theirs. */
+:is(.glass, .glass-card):not([data-keep-inner])
+  :is(.glass, .bg-cobalt-inner, [class~="bg-[var(--glass-fill)]"]) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
 /* Unlayered on purpose: beats layered utilities (e.g. outline-none)
    so the 2px sky-deep focus ring holds sitewide (legacy material.css
    `html body :focus-visible`). */
@@ -1175,7 +1205,8 @@ html[data-navcase="normal"] .nav-case {
 /* Safari fallback for Tailwind backdrop-filter utilities on plain
    glass elements (FrostGlass library handles its own fallback). */
 @supports not (backdrop-filter: blur(1px)) {
-  [class*="backdrop-filter-"] {
+  [class*="backdrop-filter-"],
+  .glass-frost::before {
     -webkit-backdrop-filter: var(--glass-blur);
   }
 }

@@ -174,7 +174,7 @@ export function BusPage() {
                   type="button"
                   variant="secondary"
                   className={cn(
-                    "min-h-[var(--control-height)] px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)] text-[length:var(--type-small)] font-bold text-cobalt-muted",
+                    "min-h-[var(--control-height)] px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)] text-[length:var(--type-small)] font-bold text-cobalt-text",
                     minutes === buffer && "pill-active",
                   )}
                   aria-pressed={minutes === buffer}

@@ -95,7 +95,7 @@ export function ClubsPage() {
             className={
               filter === option.id
                 ? "pill-active px-[var(--pill-pad-x)] text-xs"
-                : "bg-[var(--glass-fill)] px-[var(--pill-pad-x)] text-xs text-cobalt-muted"
+                : "px-[var(--pill-pad-x)] text-xs text-cobalt-text"
             }
             aria-pressed={filter === option.id}
             onClick={() => setFilter(option.id)}

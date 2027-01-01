@@ -42,7 +42,7 @@ const DialogContent = React.forwardRef<
         ref={ref}
         variant="popup"
         className={cn(
-          "fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none",
+          "glass-card fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none",
           className,
         )}
         contentClassName="grid gap-4"

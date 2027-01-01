@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
 
-/** Pill tab bar on the inner surface; active tab is the badge fill. */
+/**
+ * Pill tab bar: the bar itself is plain (no second frost layer
+ * dimming the labels); each trigger carries the nav frost behind
+ * its text, and the active trigger is the solid pill fill.
+ */
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
@@ -15,7 +19,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "glass-frost inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border p-1 shadow-depth-inner [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+      "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-transparent p-1 shadow-depth-inner [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       className,
     )}
     {...props}
@@ -30,7 +34,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "glass-frost inline-flex h-[var(--filter-pill-height)] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-cobalt-muted transition-colors duration-[var(--motion-fast)] outline-none hover:text-cobalt-text disabled:pointer-events-none disabled:opacity-55 data-[state=active]:border-transparent data-[state=active]:bg-[var(--pill-active-bg)] data-[state=active]:text-[var(--pill-active-ink)] [&_svg]:size-4 [&_svg]:shrink-0",
+      "glass-frost inline-flex h-[var(--filter-pill-height)] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-cobalt-text transition-colors duration-[var(--motion-fast)] outline-none hover:border-cobalt-cta disabled:pointer-events-none disabled:opacity-55 data-[state=active]:border-transparent data-[state=active]:[background:var(--pill-active-bg)] data-[state=active]:text-[var(--pill-active-ink)] data-[state=active]:before:hidden [&_svg]:size-4 [&_svg]:shrink-0",
       className,
     )}
     {...props}

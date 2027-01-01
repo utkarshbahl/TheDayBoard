@@ -287,6 +287,7 @@ export function GamesPage() {
           </div>
           <section
             ref={stageRef}
+            data-keep-inner
             className="glass relative p-4 compact:p-6"
             aria-label={GAME_META[current].name}
           >

@@ -142,7 +142,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
           return (
             <li
               key={`${course.code}-${course.course}-${course.credits}`}
-              className={cn("flex items-center gap-3 px-3 py-2.5", isShared && "bg-cobalt-inner")}
+              className={cn("flex items-center gap-3 px-3 py-2.5", isShared && "bg-cobalt-inner-hover")}
             >
               <span className="min-w-0 flex-1">
                 <strong className="block text-sm font-bold break-words">{course.course}</strong>

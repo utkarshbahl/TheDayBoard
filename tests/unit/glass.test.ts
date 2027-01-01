@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const globals = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 const layout = readFileSync(join(process.cwd(), "src/app/layout.tsx"), "utf8");
 const frostGlass = readFileSync(join(process.cwd(), "src/components/ui/liquid-glass.tsx"), "utf8");
+const tabs = readFileSync(join(process.cwd(), "src/components/ui/tabs.tsx"), "utf8");
 
 describe("frosted glass translucency", () => {
   it("keeps standard backdrop-filter (LightningCSS strips it if paired with -webkit-)", () => {
@@ -19,6 +20,32 @@ describe("frosted glass translucency", () => {
     const webkit = globals.match(/-webkit-backdrop-filter/g) ?? [];
     expect(webkit.length).toBe(1); // panel/popup group
     expect(globals).toContain("@supports not (backdrop-filter: blur(1px))");
+  });
+
+  it("pill frost sits behind the label, active pill solid (2027-01-01)", () => {
+    // Fill+blur on ::before with negative z inside an isolated
+    // element: text paints in front, sharp. A gradient background
+    // on the element covered the active background-colour.
+    expect(globals).toContain(".glass-frost::before");
+    expect(globals).toContain("z-index: -1;");
+    expect(globals).toContain(".pill-active::before");
+    // One frost layer only: bar plain, trigger frosted; active
+    // trigger uses the background shorthand + hides the frost.
+    expect(tabs).not.toContain('"glass-frost inline-flex max-w-full');
+    expect(tabs).toContain("data-[state=active]:[background:var(--pill-active-bg)]");
+    expect(tabs).toContain("data-[state=active]:before:hidden");
+    expect(tabs).not.toContain("data-[state=active]:bg-[var(--pill-active-bg)]");
+  });
+
+  it("no bubble inside a bubble: nested fills share the card surface", () => {
+    expect(globals).toContain(":is(.glass, .glass-card):not([data-keep-inner])");
+    expect(globals).toContain("background-color: transparent;");
+    const card = readFileSync(join(process.cwd(), "src/components/ui/card.tsx"), "utf8");
+    const dialog = readFileSync(join(process.cwd(), "src/components/ui/dialog.tsx"), "utf8");
+    const games = readFileSync(join(process.cwd(), "src/components/games/games-page.tsx"), "utf8");
+    expect(card).toContain("glass-card");
+    expect(dialog).toContain("glass-card");
+    expect(games).toContain("data-keep-inner");
   });
 
   it("balanced = solid cobalt-card exact legacy (no balanced rule)", () => {
