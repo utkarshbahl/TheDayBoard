@@ -23,6 +23,10 @@ const PullToRefresh = dynamic(
   () => import("@/components/shell/pull-to-refresh").then((m) => m.PullToRefresh),
   { ssr: false },
 );
+// GSAP heading animations: lazy chunk, GSAP itself idle-imported inside.
+const GsapSitewide = dynamic(() => import("@/components/ui/gsap").then((m) => m.GsapSitewide), {
+  ssr: false,
+});
 
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
@@ -150,6 +154,7 @@ export function AppShell({
           <SiteFooter />
           <QuickNav />
           <PullToRefresh />
+          <GsapSitewide />
           <InstallPrompt />
           {jamActive ? (
             <>

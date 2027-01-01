@@ -2,7 +2,14 @@
 
 // Home (legacy index.html): centred greeting hero, weather + alerts
 // meta line, answer-biggest dashboard, shortcuts, service grid.
+import dynamic from "next/dynamic";
 import { Reveal } from "@/components/ui/motion";
+
+// Three.js hero backdrop: lazy chunk, Three idle-imported inside.
+const ThreeHero = dynamic(() => import("@/components/ui/three-hero").then((m) => m.ThreeHero), {
+  ssr: false,
+});
+
 import { useProfileIdentity } from "@/lib/data/profile-identity";
 import { AlertsButton } from "./alerts-button";
 import { DashboardCards, DashboardStatus } from "./dashboard-cards";
@@ -14,7 +21,8 @@ export function HomePage() {
   const identity = useProfileIdentity();
   return (
     <section className="wrap pt-[var(--space-home-top)] pb-[var(--space-page-bottom-xl)] max700:pt-[var(--space-home-top-mobile)] max700:pb-[var(--space-home-bottom-mobile)]">
-      <header className="mb-4 flex flex-col items-center gap-[var(--space-sm)] text-center max700:mb-3">
+      <header className="relative isolate mb-4 flex flex-col items-center gap-[var(--space-sm)] text-center max700:mb-3">
+        <ThreeHero />
         <p className="flex items-center justify-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
           Campus dayboard
