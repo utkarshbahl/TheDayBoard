@@ -47,6 +47,39 @@ const VARIANT_FILL = {
 
 export type FrostGlassVariant = keyof typeof VARIANT_FILL;
 
+// One shared observer for every glass surface: 100+ cards each running
+// their own MutationObserver (and re-rendering on any dataset change)
+// was a real speed drag. Listeners are notified only when the blur
+// value actually changes.
+const blurListeners = new Set<(blur: number) => void>();
+let blurObserver: MutationObserver | null = null;
+let currentBlur: number = BLUR_PX.balanced;
+
+function subscribeBlur(listener: (blur: number) => void): () => void {
+  blurListeners.add(listener);
+  if (!blurObserver) {
+    currentBlur = blurFromDataset();
+    blurObserver = new MutationObserver(() => {
+      const next = blurFromDataset();
+      if (next === currentBlur) return;
+      currentBlur = next;
+      blurListeners.forEach((notify) => notify(next));
+    });
+    blurObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-glass", "data-blur", "data-glassstyle"],
+    });
+  }
+  listener(currentBlur);
+  return () => {
+    blurListeners.delete(listener);
+    if (blurListeners.size === 0) {
+      blurObserver?.disconnect();
+      blurObserver = null;
+    }
+  };
+}
+
 export const FrostGlass = React.forwardRef<
   HTMLElement,
   React.HTMLAttributes<HTMLElement> & {
@@ -56,15 +89,7 @@ export const FrostGlass = React.forwardRef<
   }
 >(({ className, contentClassName = "h-full", as = "div", variant = "card", style, children, ...props }, ref) => {
   const [backdropBlur, setBackdropBlur] = React.useState<number>(BLUR_PX.balanced);
-  React.useEffect(() => {
-    setBackdropBlur(blurFromDataset());
-    const observer = new MutationObserver(() => setBackdropBlur(blurFromDataset()));
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-glass", "data-blur", "data-glassstyle"],
-    });
-    return () => observer.disconnect();
-  }, []);
+  React.useEffect(() => subscribeBlur(setBackdropBlur), []);
 
   // The library sets inline position:relative/overflow:hidden/boxShadow,
   // which silently override Tailwind fixed/sticky/overflow/shadow classes

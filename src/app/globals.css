@@ -842,6 +842,11 @@ html[data-depth="off"] {
     border: var(--border-width) solid var(--hairline);
     border-radius: var(--radius);
     background: var(--glass-fill);
+    /* Same frost token as nav: plain .glass cards (Home dashboard /
+       sections) were translucent with the doodle sharp through them,
+       unlike the nav bar (2027-01-01). Text is element content, so it
+       paints in front of the backdrop blur and stays sharp. */
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--depth-shadow);
   }
 
@@ -1192,6 +1197,8 @@ html[data-navcase="normal"] .nav-case {
    glass elements (FrostGlass library handles its own fallback). */
 @supports not (backdrop-filter: blur(1px)) {
   [class*="backdrop-filter-"],
+  .glass,
+  .glass-card,
   .glass-frost::before {
     -webkit-backdrop-filter: var(--glass-blur);
   }

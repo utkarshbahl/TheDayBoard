@@ -3,7 +3,7 @@
 Baseline/live: v1050 (`9b0e031`) on `main`. This branch does not touch
 main/live. Approved stack: Next.js, TypeScript, Tailwind CSS v4,
 shadcn/ui + Radix, Lucide, Motion, Zustand, TanStack Query/Table/Virtual,
-React Hook Form, Zod, Recharts, date-fns, dnd-kit, Tiptap, MapLibre GL,
+React Hook Form, Zod, Recharts, date-fns, dnd-kit, Tiptap,
 Supabase (Postgres/Auth/Storage/Realtime), Drizzle, Next Route Handlers,
 Serwist, Vitest, Playwright, Biome, pnpm, Sentry/PostHog env-gated,
 T3 Env, Next Image/Font (Manrope), Vercel.
@@ -150,3 +150,18 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   return-to-preview, Jam two-client/persistent player, PWA/push on
   device, then legacy deletion via local git, one final main
   commit, audit branch deletion directly after rebuild.
+
+## Perfection checkpoint (2027-01-01, keep-working batch)
+
+- Plain `.glass` cards (Home dashboard/sections and every other
+  `.glass`/`.glass-card` surface) now carry the same central
+  `--glass-blur` backdrop frost as the nav bar; before, the fill was
+  translucent with the doodle sharp through it. Text stays in front.
+- Speed: FrostGlass blur tracking is one shared MutationObserver for
+  all glass surfaces (was one per card, 100+), notifying only when
+  the blur value changes.
+- Audit clean: no TODO/FIXME, no native range/checkbox/confirm/alert,
+  no removed features, no arbitrary px/rem utilities in `src`;
+  LNMIIT only in bus data.
+- Gates unchanged: signed-in visual proof, Google return-to-preview,
+  Jam two-client/persistent player, PWA/push device, then cutover.
