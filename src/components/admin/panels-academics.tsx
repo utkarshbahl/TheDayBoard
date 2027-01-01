@@ -30,7 +30,6 @@ import {
   RefreshButton,
   StatusMessage,
   selectClassName,
-  ToggleCard,
   textareaClassName,
   useAdminQuery,
 } from "./ui";
@@ -525,8 +524,6 @@ export function DatesPanel() {
             <StatusMessage text={message} />
           </div>
         </form>
-
-        <ToggleCard def={ADMIN_TOGGLES.datesCalendar} />
 
         <Collapsible summary="Published dates" defaultOpen>
           <QueryState query={dates} loadingLabel="Loading dates…">

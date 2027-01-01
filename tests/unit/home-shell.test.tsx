@@ -168,14 +168,14 @@ describe("top bar", () => {
 });
 
 describe("service grid", () => {
-  it("one panel of rows, no pin/star buttons, shortcuts from legacy pins incl. dashboard cards", async () => {
+  it("section cards grid, no pin/star buttons, shortcuts from legacy pins incl. dashboard cards", async () => {
     localStorage.setItem("dayboard-pinned-services", JSON.stringify(["/laundry", "/games"]));
     render(<ServiceGrid />);
     expect(await screen.findByText("Your shortcuts")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Clear all" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /pin/i })).toBeNull();
     const panel = screen.getByRole("navigation", { name: "Pages" });
-    expect(panel.className).toContain("service-grid-panel");
-    expect(panel.className).toContain("grid-cols-2");
+    expect(panel.className).toContain("gap-[var(--card-gap)]");
+    expect(panel.className).toContain("min1001:grid-cols-3");
   });
 });

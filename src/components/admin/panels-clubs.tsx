@@ -4,10 +4,16 @@
 // site_settings club_notes), shown on the public Clubs page under
 // that club. Editing lives only here in Admin; the public page only
 // renders the saved note.
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RichTextEditor } from "@/components/ui/rich-text-editor";
+// Tiptap is heavy and Admin-only: load it on demand, not in the
+// Admin first-load bundle.
+const RichTextEditor = dynamic(
+  () => import("@/components/ui/rich-text-editor").then((m) => m.RichTextEditor),
+  { ssr: false },
+);
 import { fetchClubNotes, saveClubNotes } from "@/lib/data/admin";
 import { CLUBS, type RichTextNode, richTextHasText } from "@/lib/data/clubs";
 import { Panel, QueryState, RefreshButton, StatusMessage, selectClassName, useAdminQuery } from "./ui";

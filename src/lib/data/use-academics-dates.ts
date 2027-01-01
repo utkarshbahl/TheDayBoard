@@ -14,7 +14,7 @@ import {
   parseGradeCutoffs,
 } from "./academics";
 import { QUERY_KEYS, QUERY_TIMING, SITE_SETTING_KEYS } from "./central-keys";
-import { type AcademicDate, fetchAcademicDates, fetchCalendarDownloadEnabled } from "./dates";
+import { type AcademicDate, fetchAcademicDates } from "./dates";
 import { readCache, writeCache } from "./settings";
 
 const LIVE_TICK_MS = 30_000;
@@ -86,13 +86,3 @@ export function useAcademicDates(): UseQueryResult<AcademicDate[]> {
 }
 
 /** Admin toggle for the .ics download; defaults on (legacy). */
-export function useCalendarDownloadEnabled(): UseQueryResult<boolean> {
-  return useQuery({
-    queryKey: QUERY_KEYS.siteSettingFlag(SITE_SETTING_KEYS.datesCalendarDownloadEnabled),
-    queryFn: fetchCalendarDownloadEnabled,
-    placeholderData: keepPreviousData,
-    staleTime: QUERY_TIMING.flagStaleMs,
-    refetchOnWindowFocus: true,
-    retry: 1,
-  });
-}

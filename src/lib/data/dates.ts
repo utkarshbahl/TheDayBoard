@@ -1,14 +1,11 @@
 // Academic dates / year calendar, ported from legacy dates.html and
 // scripts/{dates,upcoming-holidays}.js + config ACADEMIC_DATES.
-// Source: Supabase academic_dates (all rows, paged); the .ics download
-// respects the Admin toggle site_settings
-// dates_calendar_download_enabled (default on, legacy rule) and
-// records a count-only RPC on a real download.
+// Source: Supabase academic_dates (all rows, paged).
 import { differenceInCalendarDays } from "date-fns";
 
 import { UI_CONSTANTS } from "@/lib/config/site";
 import { IST_TIME_ZONE } from "./date-format";
-import { fetchSettingFlag, recordShare, supabaseClient } from "./settings";
+import { supabaseClient } from "./settings";
 
 export const DATES_TABLE = "academic_dates";
 /** Official calendar documents + term ranges (single source; update yearly here). */
@@ -22,13 +19,6 @@ export const ACADEMIC_CALENDAR = {
     ["Summer term", "May 31–Jul 16, 2027", "Student vacation begins May 20"],
   ],
 } as const;
-export const DATES_SETTING_KEYS = {
-  calendarDownloadEnabled: "dates_calendar_download_enabled",
-} as const;
-export const DATES_RPCS = {
-  recordCalendarDownload: "record_dates_calendar_download",
-} as const;
-
 export type DateType = "break" | "holiday" | "exam" | "registration" | "academic" | "other";
 
 export interface AcademicDate {
@@ -197,93 +187,6 @@ export function upcomingLongWeekends(rows: AcademicDate[], todayIso: string): Lo
 
 export { todayInIndia } from "./date-format";
 
-// --- "Add to my calendar" .ics (legacy buildCalendarIcs, verbatim) ---
-const icsEscape = (value: unknown) =>
-  String(value ?? "")
-    .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,")
-    .replace(/\r\n|\r|\n/g, "\\n");
-const icsDate = (iso: string) => iso.replaceAll("-", "");
-const icsFold = (line: string) => {
-  const chars = Array.from(line);
-  if (chars.length <= 75) return line;
-  const parts = [chars.slice(0, 75).join("")];
-  for (let at = 75; at < chars.length; at += 74) {
-    parts.push(` ${chars.slice(at, at + 74).join("")}`);
-  }
-  return parts.join("\r\n");
-};
-
-export function buildCalendarIcs(rows: AcademicDate[], year: number): string {
-  const stamp = new Date()
-    .toISOString()
-    .replace(/[-:]/g, "")
-    .replace(/\.\d{3}/, "");
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "PRODID:-//TheDayBoard//Academic Dates//EN",
-    "VERSION:2.0",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    `X-WR-CALNAME:${icsEscape(`TheDayBoard academic dates ${year}`)}`,
-  ];
-  rows.forEach((row, index) => {
-    // DTEND is exclusive: day after the inclusive end.
-    const endExclusive = isoDate(plusDays(dateByISO(row.ends_on || row.starts_on), 1));
-    const slug =
-      String(row.title || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "date";
-    const description = [DATE_TYPE_LABELS[row.date_type] || DATE_TYPE_LABELS.other, row.details || ""]
-      .filter(Boolean)
-      .join("\n");
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${row.starts_on}-${index}-${slug}@thedayboard.me`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${icsDate(row.starts_on)}`,
-      `DTEND;VALUE=DATE:${icsDate(endExclusive)}`,
-      `SUMMARY:${icsEscape(row.title)}`,
-      `DESCRIPTION:${icsEscape(description)}`,
-      "STATUS:CONFIRMED",
-      "END:VEVENT",
-    );
-  });
-  lines.push("END:VCALENDAR");
-  return `${lines.map(icsFold).join("\r\n")}\r\n`;
-}
-
-export const CALENDAR_DOWNLOAD = {
-  buttonLabel: "Add to my calendar",
-  doneLabel: "Downloaded ✓",
-  failedLabel: "Could not download",
-  feedbackMs: 2500,
-  fileName: (year: number) => `thedayboard-academic-dates-${year}.ics`,
-} as const;
-
-/** Download the displayed year's .ics; count-only record (legacy). */
-export function downloadCalendarIcs(rows: AcademicDate[], year: number): boolean {
-  try {
-    const blob = new Blob([buildCalendarIcs(rows, year)], {
-      type: "text/calendar;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = CALENDAR_DOWNLOAD.fileName(year);
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), CALENDAR_DOWNLOAD.feedbackMs);
-    recordShare(DATES_RPCS.recordCalendarDownload);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // --- Fetch (paged, legacy fetchAllRows + 8s timeout) ---
 interface DatesQuery {
   select(columns: string): {
@@ -323,6 +226,3 @@ export async function fetchAcademicDates(): Promise<AcademicDate[]> {
   ]);
 }
 
-/** Admin toggle; missing row means enabled (legacy fetchSettingFlag). */
-export const fetchCalendarDownloadEnabled = () =>
-  fetchSettingFlag(DATES_SETTING_KEYS.calendarDownloadEnabled);

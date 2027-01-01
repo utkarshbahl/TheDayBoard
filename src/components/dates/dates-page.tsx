@@ -3,10 +3,10 @@
 // Academic dates (legacy dates.html + dates.js + upcoming-holidays.js):
 // next-year calendar, one highest-priority type per day (vacation >
 // holiday > exam > registration > academic), weekend dim grey circles,
-// today/special days win, tooltip lists every entry that day, .ics
-// download behind its Admin toggle, upcoming holidays + source PDFs.
-import { CalendarPlus, ChevronDown, ExternalLink } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+// today/special days win, tooltip lists every entry that day,
+// upcoming holidays + source PDFs.
+import { ChevronDown, ExternalLink } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -19,11 +19,9 @@ import {
 import {
   ACADEMIC_CALENDAR,
   type AcademicDate,
-  CALENDAR_DOWNLOAD,
   createDateMap,
   DATE_TYPE_LABELS,
   displayedCalendarYear,
-  downloadCalendarIcs,
   isoDate,
   nextBreak,
   rowsForYear,
@@ -32,7 +30,7 @@ import {
   upcomingHolidays,
   upcomingLongWeekends,
 } from "@/lib/data/dates";
-import { useAcademicDates, useCalendarDownloadEnabled } from "@/lib/data/use-academics-dates";
+import { useAcademicDates } from "@/lib/data/use-academics-dates";
 import { cn } from "@/lib/utils";
 
 // Legacy date-type fills, in Cobalt Ink tokens: break/holiday are the
@@ -206,11 +204,7 @@ function MonthGrid({
 
 export function DatesPage() {
   const datesQuery = useAcademicDates();
-  const downloadEnabled = useCalendarDownloadEnabled();
   const [pinnedKey, setPinnedKey] = useState<string | null>(null);
-  const [downloadLabel, setDownloadLabel] = useState<string>(CALENDAR_DOWNLOAD.buttonLabel);
-  const downloadTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(downloadTimer.current), []);
   const year = displayedCalendarYear();
   const rows = datesQuery.data ?? [];
   const yearRows = useMemo(() => rowsForYear(rows, year), [rows, year]);
@@ -226,16 +220,6 @@ export function DatesPage() {
   const showNote =
     (datesQuery.isError && datesQuery.data === undefined) ||
     (datesQuery.data !== undefined && yearRows.length === 0);
-
-  const onDownload = () => {
-    const ok = downloadCalendarIcs(yearRows, year);
-    setDownloadLabel(ok ? CALENDAR_DOWNLOAD.doneLabel : CALENDAR_DOWNLOAD.failedLabel);
-    window.clearTimeout(downloadTimer.current);
-    downloadTimer.current = window.setTimeout(
-      () => setDownloadLabel(CALENDAR_DOWNLOAD.buttonLabel),
-      CALENDAR_DOWNLOAD.feedbackMs,
-    );
-  };
 
   // Legacy: tapping elsewhere or Escape closes the pinned tooltip.
   useEffect(() => {
@@ -341,14 +325,6 @@ export function DatesPage() {
         </p>
       ) : null}
 
-      {downloadEnabled.data !== false && yearRows.length ? (
-        <div>
-          <Button type="button" className="w-full compact:w-auto" onClick={onDownload}>
-            <CalendarPlus aria-hidden />
-            {downloadLabel}
-          </Button>
-        </div>
-      ) : null}
 
       <section
         aria-label="Year calendar"

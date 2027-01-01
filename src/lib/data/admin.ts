@@ -392,17 +392,6 @@ export const ADMIN_TOGGLES = {
       ["lostFoundWatchesResolved", "Resolved watches"],
     ],
   ),
-  datesCalendar: toggle(
-    ADMIN_SETTING_KEYS.datesCalendarDownloadEnabled,
-    "Academic dates calendar download",
-    "One-tap .ics download of the displayed year on the Dates page; off hides the button.",
-    "Calendar download",
-    ADMIN_RPCS.adminDatesCalendarStats,
-    [
-      ["calendarDownloadsTotal", "Calendar downloads"],
-      ["calendarDownloadsToday", "Calendar downloads today"],
-    ],
-  ),
 } as const;
 
 /** Jam Controls switches (legacy jam panel toggles, same order). */

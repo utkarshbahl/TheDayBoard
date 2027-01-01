@@ -2,7 +2,7 @@
 
 // Home service grid + pinned shortcuts (legacy index.html,
 // home-search.js, nav.js installHomeCards/applyNavigationOrder).
-// The grid is ONE glass panel of borderless rows — no icons, no
+// The grid is individual section cards (3/2/1 columns) — no icons, no
 // star/pin buttons. Admin nav_order reorders the rows and section
 // visibility hides them. Pins survive from the legacy
 // dayboard-pinned-services key and may reference dashboard cards
@@ -104,13 +104,13 @@ export function ServiceGrid() {
 
       <nav
         aria-label="Pages"
-        className="glass backdrop-filter-[var(--glass-blur)] service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-[var(--space-7xl)] gap-y-0 rounded-[var(--radius)] px-[max(var(--corner-clearance),var(--space-4xl))] py-2 max700:grid-cols-1 max700:py-1"
+        className="mt-2 grid w-full grid-cols-1 gap-[var(--card-gap)] min701:grid-cols-2 min1001:grid-cols-3"
       >
         {cards.map((card) => (
           <Link
             key={card.id}
             href={card.path}
-            className="group flex min-w-0 flex-col justify-center gap-1 border-b border-[var(--hairline)] px-0 py-4"
+            className="glass group flex min-w-0 flex-col justify-center gap-1 rounded-[var(--radius)] p-[var(--card-pad)] transition-colors duration-[var(--motion-fast)] hover:border-cobalt-cta max700:p-[var(--card-pad-mobile)]"
           >
             <strong className="text-[length:var(--type-body-lg)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words transition-colors duration-[var(--motion-fast)] group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
               {card.title}

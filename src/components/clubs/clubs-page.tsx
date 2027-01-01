@@ -69,7 +69,7 @@ export function ClubsPage() {
         </p>
       </header>
 
-      <p className="flex min-h-[var(--dimension-tile-xl)] items-center rounded-[var(--radius)] border border-cobalt-cta bg-cobalt-cta p-4.5 text-sm leading-[var(--leading-copy)] font-extrabold text-cobalt-cta-ink">
+      <p className="flex min-h-[var(--dimension-tile-xl)] items-center rounded-[var(--radius)] border border-cobalt-cta bg-cobalt-cta p-[var(--card-pad)] text-[length:var(--type-heading-sm-fluid)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] text-cobalt-cta-ink max700:p-[var(--card-pad-mobile)]">
         Pick an arena, meet your crew, and make campus feel like yours.
       </p>
 

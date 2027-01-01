@@ -146,7 +146,7 @@ describe("Button", () => {
     );
     const button = screen.getByRole("button", { name: "Remove" });
     expect(button).toHaveAttribute("data-variant", "danger");
-    expect(button.className).toContain("h-12");
+    expect(button.className).toContain("min-h-[calc(var(--control-height)+var(--space-sm))]");
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
   });

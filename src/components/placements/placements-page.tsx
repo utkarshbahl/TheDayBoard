@@ -239,17 +239,19 @@ export function PlacementsPage() {
               </SelectContent>
             </Select>
           </div>
-          <a
-            href={PLACEMENTS_SOURCE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 self-center text-base font-extrabold underline-offset-2 hover:underline wide:justify-self-end"
-          >
-            Open source tracker
-            <ExternalLink aria-hidden className="size-4" />
-          </a>
         </CardContent>
       </Card>
+      <div className="flex justify-end">
+        <a
+          href={PLACEMENTS_SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[var(--control-height)] items-center gap-1.5 text-base font-extrabold text-cobalt-cta underline-offset-2 hover:underline"
+        >
+          Open source tracker
+          <ExternalLink aria-hidden className="size-4" />
+        </a>
+      </div>
 
       {compared.length >= 2 ? (
         <Card className="glass">

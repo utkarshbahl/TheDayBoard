@@ -94,7 +94,7 @@ export const FrostGlass = React.forwardRef<
       }}
       className={[VARIANT_FILL[variant], className].filter(Boolean).join(" ")}
       contentClassName={contentClassName}
-      backdropBlur={backdropBlur}
+      backdropBlur={variant === "nav" || variant === "rail" ? backdropBlur : 0}
       tintColor={variant === "nav" || variant === "rail" ? "transparent" : "var(--cobalt-bg)"}
       displacementScale={0}
       refraction={0}
