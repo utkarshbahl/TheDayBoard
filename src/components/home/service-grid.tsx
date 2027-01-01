@@ -14,6 +14,7 @@ import { ROUTES } from "@/lib/config/routes";
 import { HOME_CARDS } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data";
 import { applyNavOrder, isSectionVisible, useNavConfig } from "@/lib/data/nav-config";
+import { pushToast } from "@/lib/store/toast";
 
 interface Shortcut {
   path: string;
@@ -46,12 +47,27 @@ export function ServiceGrid() {
   }, []);
 
   function clearPinned() {
+    const previous = pinned;
     setPinned([]);
     try {
       localStorage.setItem(STORAGE_KEYS.pinnedServices, "[]");
     } catch {
       // Best-effort.
     }
+    pushToast({
+      title: "Shortcuts cleared",
+      action: {
+        label: "Undo",
+        onClick: () => {
+          setPinned(previous);
+          try {
+            localStorage.setItem(STORAGE_KEYS.pinnedServices, JSON.stringify(previous));
+          } catch {
+            // Best-effort.
+          }
+        },
+      },
+    });
   }
 
   const shortcuts = pinned

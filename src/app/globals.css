@@ -437,6 +437,46 @@ html[data-depth="off"] {
   --depth-shadow-pressed: none;
 }
 
+/* Accessibility tokens (per-user, Profile -> Accessibility):
+   text size scales the root font size so every rem type token
+   grows/shrinks together; high contrast strengthens ink, muted
+   text, hairlines and the scrim and drops the wallpaper, in both
+   themes, without changing the Cobalt Ink hues. Set by prefs as
+   html[data-text-size] / html[data-contrast="high"]. */
+html[data-text-size="small"] {
+  font-size: 93.75%;
+}
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+html[data-text-size="xlarge"] {
+  font-size: 125%;
+}
+html[data-contrast="high"] {
+  --cobalt-text: #000000;
+  --cobalt-muted: #232838;
+  --cobalt-cta: #00349e;
+  --cobalt-hairline: #4c5268;
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 88%, transparent);
+  --hairline-subtle: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
+  --scrim: color-mix(in srgb, var(--cobalt-bg) 82%, transparent);
+  --danger-border: color-mix(in srgb, var(--cobalt-error) 80%, transparent);
+  --wallpaper-image: none;
+}
+html[data-theme="dusk"][data-contrast="high"] {
+  --cobalt-bg: #0a0a0c;
+  --cobalt-text: #ffffff;
+  --cobalt-muted: #e6e9f4;
+  --cobalt-cta: #c9d6ff;
+  --cobalt-hairline: #9aa0b5;
+  --cobalt-alert: #ffc9ad;
+  --cobalt-error: #ffc4bc;
+  --cobalt-success: #5eeaa5;
+}
+html[data-contrast="high"] :focus-visible {
+  outline-width: 3px;
+}
+
 @theme inline {
   --font-sans:
     var(--font-manrope), "Manrope Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",

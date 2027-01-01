@@ -5,8 +5,9 @@
 import { useProfileIdentity } from "@/lib/data/profile-identity";
 import { AlertsButton } from "./alerts-button";
 import { DashboardCards, DashboardStatus } from "./dashboard-cards";
+import { NextUpCard } from "./next-up";
 import { ServiceGrid } from "./service-grid";
-import { WeatherBubble } from "./weather-bubble";
+import { WeatherBubble, WeatherGreeting } from "./weather-bubble";
 
 export function HomePage() {
   const identity = useProfileIdentity();
@@ -20,15 +21,14 @@ export function HomePage() {
         <h1 className="text-[length:var(--type-hero)] max700:text-[length:var(--type-hero-mobile)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
           Hi, {identity?.firstName || "there"}.
         </h1>
-        <p className="text-[length:var(--type-body-sm)] leading-[var(--leading-copy)] max700:text-[length:var(--type-small)] text-cobalt-muted">
-          Everything on campus, right now.
-        </p>
+        <WeatherGreeting />
         <div className="flex flex-col items-center justify-center gap-[var(--space-md)]">
           <WeatherBubble />
           <AlertsButton />
           <DashboardStatus />
         </div>
       </header>
+      <NextUpCard />
       <DashboardCards />
       <ServiceGrid />
     </section>

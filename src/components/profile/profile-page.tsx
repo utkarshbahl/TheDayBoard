@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { ROUTES } from "@/lib/config/routes";
 import { plainError } from "@/lib/data/plain-error";
 import {
@@ -28,6 +29,7 @@ import {
   profileFormSchema,
 } from "@/lib/data/profile";
 import { useMyProfile, useSaveProfile, useSignOut } from "@/lib/data/profile-hooks";
+import { TEXT_SIZE_OPTIONS, usePrefs } from "@/lib/store/prefs";
 import { safeNextPath } from "@/lib/supabase/paths";
 import { BRANCHES, getBatchYears } from "@/lib/supabase/profile";
 import { cn } from "@/lib/utils";
@@ -89,6 +91,78 @@ function SignedOutRedirect() {
     window.location.replace(`${ROUTES.signin}?next=${ROUTES.profile}`);
   }, []);
   return null;
+}
+
+/**
+ * Accessibility controls (per-device prefs): text size and high
+ * contrast apply immediately sitewide via html[data-text-size] /
+ * html[data-contrast] token overrides in globals.css. Saved on
+ * this device only, like the theme.
+ */
+function AccessibilityCard() {
+  const textSize = usePrefs((state) => state.textSize);
+  const setTextSize = usePrefs((state) => state.setTextSize);
+  const highContrast = usePrefs((state) => state.highContrast);
+  const setHighContrast = usePrefs((state) => state.setHighContrast);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  return (
+    <Card className="glass">
+      <CardContent className="grid gap-5">
+        <h2 className="text-[length:var(--type-section-heading)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          Accessibility
+        </h2>
+        <div className="grid gap-2">
+          <p id="profile-text-size-label" className="text-sm font-extrabold">
+            Text size
+          </p>
+          <fieldset
+            aria-labelledby="profile-text-size-label"
+            className="flex min-w-0 flex-wrap gap-1 rounded-full border border-border bg-cobalt-inner p-1 shadow-depth-inner"
+          >
+            {TEXT_SIZE_OPTIONS.map((option) => {
+              const selected = mounted && textSize === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setTextSize(option.value)}
+                  className={cn(
+                    "inline-flex h-[var(--pill-height)] min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+                    selected
+                      ? "pill-active border shadow-depth-control"
+                      : "text-cobalt-muted hover:bg-cobalt-cta hover:text-cobalt-cta-ink",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </fieldset>
+          <p className="text-[length:var(--type-small)] leading-[var(--leading-body)] font-medium text-cobalt-muted">
+            Applies across the whole site on this device.
+          </p>
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
+          <div className="min-w-0">
+            <p id="profile-contrast-label" className="text-sm font-extrabold">
+              High contrast
+            </p>
+            <p className="mt-1 text-[length:var(--type-small)] leading-[var(--leading-body)] font-medium text-cobalt-muted">
+              Stronger text and borders, no wallpaper pattern.
+            </p>
+          </div>
+          <Switch
+            aria-labelledby="profile-contrast-label"
+            checked={mounted && highContrast}
+            onCheckedChange={setHighContrast}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 export function ProfilePage() {
@@ -669,6 +743,7 @@ export function ProfilePage() {
       )}
 
       {profile ? <CustomisationCard /> : null}
+      <AccessibilityCard />
 
       <AvatarEditor
         file={cropFile}

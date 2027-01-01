@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import * as React from "react";
 
 import { PwaUpdates } from "@/components/shell/pwa-updates";
+import { ToastViewport } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QUERY_TIMING } from "@/lib/data/central-keys";
 import { SitewidePresence } from "@/lib/data/presence";
@@ -46,6 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SiteIdentitySync />
         <Analytics />
         {children}
+        <ToastViewport />
       </TooltipProvider>
     </QueryClientProvider>
   );

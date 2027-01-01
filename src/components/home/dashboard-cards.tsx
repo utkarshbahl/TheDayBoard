@@ -9,8 +9,9 @@
 // on top via the Customise dialog. No full
 // menu / next-three-buses section (removed). Refresh failures keep
 // the old answer + Retry.
-import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
+import type * as React from "react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +24,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CardSkeleton } from "@/components/ui/skeleton";
+import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
 import { ROUTES } from "@/lib/config/routes";
 import {
@@ -30,6 +34,7 @@ import {
   type HomeCardModel,
   laundryCard,
   mealCard,
+  offlineUpdatedText,
   readMyToken,
   useBusSchedule,
   useHomeDashboardEnabled,
@@ -39,6 +44,8 @@ import {
 } from "@/lib/data";
 import { applyNavOrder, isSectionVisible, useNavConfig } from "@/lib/data/nav-config";
 import { HOME_WIDGETS, type HomeWidgetId, useHomeWidgets } from "@/lib/store/home-widgets";
+import { usePrefs } from "@/lib/store/prefs";
+import { pushToast } from "@/lib/store/toast";
 import { cn } from "@/lib/utils";
 import { refreshStateText, StateLine } from "./state-line";
 
@@ -50,6 +57,8 @@ interface DashboardEntry {
   model: HomeCardModel;
   stateText: string | null;
   onRetry?: () => void;
+  /** First load in flight with nothing cached: show the skeleton. */
+  pending?: boolean;
 }
 
 // Legacy initial card copy while the first live read is in flight —
@@ -71,12 +80,14 @@ function unavailableModel(label: string, href: string): HomeCardModel {
   };
 }
 
-function DashboardCard({ entry }: { entry: DashboardEntry }) {
+function DashboardCard({ entry, wide }: { entry: DashboardEntry; wide?: boolean }) {
   const { model } = entry;
   return (
     <article
       className={cn(
-        "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-[var(--card-pad)] transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] hover:-translate-y-0.5 hover:shadow-depth-hover max700:p-[var(--card-pad-mobile)]",
+        "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-[var(--card-pad)] transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] hover:-translate-y-0.5 hover:shadow-depth-hover motion-reduce:transform-none max700:p-[var(--card-pad-mobile)]",
+        // Resized cards span two columns where the grid has room.
+        wide && "min701:col-span-2",
         model.urgent && "border-danger-border",
       )}
     >
@@ -89,20 +100,26 @@ function DashboardCard({ entry }: { entry: DashboardEntry }) {
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", entry.dotClass)} />
         {model.label}
       </span>
-      <span className="max700:grid max700:grid-cols-2 max700:items-baseline max700:gap-3">
-        <strong
-          suppressHydrationWarning
-          className="mt-2 block text-[length:var(--type-heading-sm)] max700:mt-[var(--space-2xs)] max700:text-[length:var(--type-body-lg)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words"
-        >
-          {model.answer}
-        </strong>
-        <span
-          suppressHydrationWarning
-          className="mt-1.5 block pr-5 text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] break-words text-cobalt-muted max700:mt-0 max700:text-right"
-        >
-          {model.detail}
+      {entry.pending ? (
+        <span role="status" aria-label={`Loading ${model.label}`}>
+          <CardSkeleton className="mt-2" />
         </span>
-      </span>
+      ) : (
+        <span className="max700:grid max700:grid-cols-2 max700:items-baseline max700:gap-3">
+          <strong
+            suppressHydrationWarning
+            className="mt-2 block text-[length:var(--type-heading-sm)] max700:mt-[var(--space-2xs)] max700:text-[length:var(--type-body-lg)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words"
+          >
+            {model.answer}
+          </strong>
+          <span
+            suppressHydrationWarning
+            className="mt-1.5 block pr-5 text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] break-words text-cobalt-muted max700:mt-0 max700:text-right"
+          >
+            {model.detail}
+          </span>
+        </span>
+      )}
       {model.urgent ? (
         <span className="mt-2 text-[length:var(--type-meta)] font-extrabold text-cobalt-error">
           {model.urgent}
@@ -122,17 +139,35 @@ export function DashboardStatus() {
   const laundry = useLaundryStatus();
   const mess = useMessMenu();
   const bus = useBusSchedule();
+  // Re-render on the live tick so the "updated X ago" age stays honest.
+  useIstNow();
   const [offlineCopy, setOfflineCopy] = useState(false);
+  const [online, setOnline] = useState(true);
   useEffect(() => {
     setOfflineCopy(new URL(window.location.href).searchParams.get("offline") === "1");
+    setOnline(navigator.onLine);
+    const sync = () => setOnline(navigator.onLine);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
   }, []);
 
   const failed = laundry.isError || mess.isError || bus.isError;
-  const text = failed
-    ? "Some live details are unavailable. Open a card to try again."
-    : offlineCopy
-      ? "Offline copy: menus and timetables may be out of date."
-      : "";
+  // Oldest real update among the cards: the honest age of what is
+  // on screen when live refresh is not getting through.
+  const updatedAt = Math.min(
+    ...[laundry.dataUpdatedAt, mess.dataUpdatedAt, bus.dataUpdatedAt].filter((at) => at > 0),
+    Number.POSITIVE_INFINITY,
+  );
+  const text =
+    !online || offlineCopy
+      ? `${offlineUpdatedText(Number.isFinite(updatedAt) ? updatedAt : 0, { online: false })} · menus and timetables may be out of date.`
+      : failed
+        ? `${offlineUpdatedText(Number.isFinite(updatedAt) ? updatedAt : 0, { online: true })} · some live details are unavailable. Open a card to try again.`
+        : "";
   if (!text) return null;
   return (
     <p role="status" aria-live="polite" className="text-[length:var(--type-meta)] text-cobalt-muted">
@@ -142,10 +177,43 @@ export function DashboardStatus() {
 }
 
 /**
+ * Plan the one-step move() calls that turn `current` into `target`
+ * (both full effective orders; only `within` widgets are offered).
+ * The home-widgets store exposes move/reset only, so drag reorder
+ * is expressed as the same neighbour swaps the keyboard buttons
+ * make — one persisted order, no second source of truth.
+ */
+export function planReorderMoves(
+  current: readonly HomeWidgetId[],
+  target: readonly HomeWidgetId[],
+  within: readonly HomeWidgetId[],
+): { id: HomeWidgetId; direction: "up" | "down"; baseOrder: HomeWidgetId[] }[] {
+  const working = [...current];
+  const steps: { id: HomeWidgetId; direction: "up" | "down"; baseOrder: HomeWidgetId[] }[] = [];
+  const offeredTarget = target.filter((id) => within.includes(id));
+  for (let index = 0; index < offeredTarget.length; index += 1) {
+    const id = offeredTarget[index];
+    let offered = working.filter((entry) => within.includes(entry));
+    while (offered.indexOf(id) > index) {
+      steps.push({ id, direction: "up", baseOrder: [...working] });
+      const from = working.indexOf(id);
+      const neighbour = offered[offered.indexOf(id) - 1];
+      const to = working.indexOf(neighbour);
+      [working[from], working[to]] = [working[to], working[from]];
+      offered = working.filter((entry) => within.includes(entry));
+    }
+  }
+  return steps;
+}
+
+/**
  * Small Customise control + central Dialog (blurred scrim, scroll
- * locked by Radix). Rows are the admin-visible widgets in their
- * effective order; switches and move buttons write the persisted
- * home-widgets store, so Home updates behind the dialog live.
+ * locked by Radix; bottom sheet on phones). Rows are the
+ * admin-visible widgets in their effective order: drag handle
+ * (dnd-kit via the central SortableList), keyboard move buttons,
+ * wide/normal resize and show/hide switches all write the
+ * persisted stores, so Home updates behind the dialog live.
+ * Hiding or resetting offers Undo via toast.
  */
 function CustomiseHome({
   effectiveOrder,
@@ -158,7 +226,49 @@ function CustomiseHome({
   const setVisible = useHomeWidgets((state) => state.setVisible);
   const move = useHomeWidgets((state) => state.move);
   const reset = useHomeWidgets((state) => state.reset);
+  const sizes = usePrefs((state) => state.homeCardSizes);
+  const setHomeCardSize = usePrefs((state) => state.setHomeCardSize);
+  const resetHomeCardSizes = usePrefs((state) => state.resetHomeCardSizes);
   const labelOf = (id: HomeWidgetId) => HOME_WIDGETS.find((widget) => widget.id === id)?.label ?? id;
+
+  const applyOrder = (target: HomeWidgetId[]) => {
+    for (const step of planReorderMoves(effectiveOrder, target, offered)) {
+      move(step.id, step.direction, step.baseOrder, offered);
+    }
+  };
+
+  const onToggleVisible = (id: HomeWidgetId, visible: boolean) => {
+    setVisible(id, visible);
+    if (!visible) {
+      pushToast({
+        title: `${labelOf(id)} card hidden`,
+        action: { label: "Undo", onClick: () => setVisible(id, true) },
+      });
+    }
+  };
+
+  const onReset = () => {
+    const previousOrder = [...effectiveOrder];
+    const previousVisibility = { ...visibility };
+    const previousSizes = { ...sizes };
+    reset();
+    resetHomeCardSizes();
+    pushToast({
+      title: "Home cards reset",
+      action: {
+        label: "Undo",
+        onClick: () => {
+          for (const id of offered) setVisible(id, previousVisibility[id]);
+          for (const [id, size] of Object.entries(previousSizes)) setHomeCardSize(id, size);
+          // Re-apply the previous order from the reset default.
+          const current = useHomeWidgets.getState().order;
+          for (const step of planReorderMoves(current, previousOrder, offered)) {
+            move(step.id, step.direction, step.baseOrder, offered);
+          }
+        },
+      },
+    });
+  };
 
   return (
     <Dialog>
@@ -176,45 +286,83 @@ function CustomiseHome({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Customise Home</DialogTitle>
-          <DialogDescription>Choose which cards show on Home and the order they appear in.</DialogDescription>
+          <DialogDescription>
+            Drag cards into order, make one wide, or choose which cards show on Home.
+          </DialogDescription>
         </DialogHeader>
-        <ul className="flex flex-col gap-2">
-          {offered.map((id, index) => (
-            <li
-              key={id}
-              className="flex items-center gap-2 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2 shadow-depth-inner"
-            >
-              <span className="min-w-0 flex-1 truncate font-extrabold">{labelOf(id)}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Move ${labelOf(id)} up`}
-                disabled={index === 0}
-                onClick={() => move(id, "up", effectiveOrder, offered)}
+        <SortableList
+          items={offered.map((id) => ({ id }))}
+          onReorder={(next) => applyOrder(next.map((item) => item.id))}
+          className="flex flex-col gap-2"
+        >
+          {(item, index, row) => {
+            const id = item.id;
+            const wide = sizes[id] === "wide";
+            return (
+              <li
+                ref={row.ref as React.Ref<HTMLLIElement>}
+                style={row.style}
+                className={cn(
+                  "flex items-center gap-2 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2 shadow-depth-inner",
+                  row.isDragging && "border-cobalt-cta shadow-depth-raised",
+                )}
               >
-                <ChevronUp aria-hidden />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Move ${labelOf(id)} down`}
-                disabled={index === offered.length - 1}
-                onClick={() => move(id, "down", effectiveOrder, offered)}
-              >
-                <ChevronDown aria-hidden />
-              </Button>
-              <Switch
-                aria-label={`Show ${labelOf(id)} card`}
-                checked={visibility[id]}
-                onCheckedChange={(checked) => setVisible(id, checked)}
-              />
-            </li>
-          ))}
-        </ul>
+                <button
+                  type="button"
+                  aria-label={`Drag to reorder ${labelOf(id)}`}
+                  {...row.handleProps}
+                  className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full text-cobalt-muted transition-colors hover:text-cobalt-text active:cursor-grabbing"
+                >
+                  <GripVertical aria-hidden className="size-[var(--dimension-icon-md)]" />
+                </button>
+                <span className="min-w-0 flex-1 truncate font-extrabold">{labelOf(id)}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="compact"
+                  aria-label={
+                    wide ? `Make ${labelOf(id)} card normal width` : `Make ${labelOf(id)} card wide`
+                  }
+                  aria-pressed={wide}
+                  className={cn(
+                    "text-[length:var(--type-meta)]",
+                    wide ? "text-cobalt-cta" : "text-cobalt-muted",
+                  )}
+                  onClick={() => setHomeCardSize(id, wide ? "normal" : "wide")}
+                >
+                  Wide
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Move ${labelOf(id)} up`}
+                  disabled={index === 0}
+                  onClick={() => move(id, "up", effectiveOrder, offered)}
+                >
+                  <ChevronUp aria-hidden />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Move ${labelOf(id)} down`}
+                  disabled={index === offered.length - 1}
+                  onClick={() => move(id, "down", effectiveOrder, offered)}
+                >
+                  <ChevronDown aria-hidden />
+                </Button>
+                <Switch
+                  aria-label={`Show ${labelOf(id)} card`}
+                  checked={visibility[id]}
+                  onCheckedChange={(checked) => onToggleVisible(id, checked)}
+                />
+              </li>
+            );
+          }}
+        </SortableList>
         <DialogFooter>
-          <Button type="button" variant="secondary" className="flex-1" onClick={reset}>
+          <Button type="button" variant="secondary" className="flex-1" onClick={onReset}>
             Reset
           </Button>
           <DialogClose asChild>
@@ -238,6 +386,8 @@ export function DashboardCards() {
   const widgetOrder = useHomeWidgets((state) => state.order);
   const widgetVisibility = useHomeWidgets((state) => state.visibility);
   const orderCustomised = useHomeWidgets((state) => state.orderCustomised);
+  const setVisible = useHomeWidgets((state) => state.setVisible);
+  const cardSizes = usePrefs((state) => state.homeCardSizes);
   const [myToken, setMyToken] = useState<number | null>(null);
 
   useEffect(() => {
@@ -261,7 +411,12 @@ export function DashboardCards() {
         laundry.isPending && !laundry.data
           ? { ...laundryModel, answer: "—", detail: "Checking the live counter…" }
           : laundryModel,
-      stateText: refreshStateText(Boolean(laundry.data), laundry.isError),
+      pending: laundry.isPending && !laundry.data,
+      stateText: laundry.isError
+        ? offlineUpdatedText(laundry.dataUpdatedAt, {
+            online: typeof navigator === "undefined" || navigator.onLine,
+          })
+        : refreshStateText(Boolean(laundry.data), laundry.isError),
       onRetry: laundry.isError ? () => void laundry.refetch() : undefined,
     },
     {
@@ -274,7 +429,12 @@ export function DashboardCards() {
         : mess.isPending
           ? checkingModel("Next meal", "Loading today's meal", ROUTES.mess)
           : unavailableModel("Next meal", ROUTES.mess),
-      stateText: refreshStateText(Boolean(mess.data), mess.isError),
+      pending: mess.isPending && !mess.data,
+      stateText: mess.isError
+        ? offlineUpdatedText(mess.dataUpdatedAt, {
+            online: typeof navigator === "undefined" || navigator.onLine,
+          })
+        : refreshStateText(Boolean(mess.data), mess.isError),
       onRetry: mess.isError ? () => void mess.refetch() : undefined,
     },
     {
@@ -287,7 +447,12 @@ export function DashboardCards() {
         : bus.isPending
           ? checkingModel("Next bus", "Loading departures", ROUTES.bus)
           : unavailableModel("Next bus", ROUTES.bus),
-      stateText: refreshStateText(Boolean(bus.data), bus.isError),
+      pending: bus.isPending && !bus.data,
+      stateText: bus.isError
+        ? offlineUpdatedText(bus.dataUpdatedAt, {
+            online: typeof navigator === "undefined" || navigator.onLine,
+          })
+        : refreshStateText(Boolean(bus.data), bus.isError),
       onRetry: bus.isError ? () => void bus.refetch() : undefined,
     },
   ];
@@ -316,12 +481,28 @@ export function DashboardCards() {
         />
       </div>
       {visible.length ? (
-        <div className="grid w-full grid-cols-3 gap-4 max700:grid-cols-1 max700:gap-[var(--space-lg)]">
+        <div className="grid w-full grid-flow-dense grid-cols-3 gap-4 max700:grid-cols-1 max700:gap-[var(--space-lg)]">
           {visible.map((entry) => (
-            <DashboardCard key={entry.key} entry={entry} />
+            <DashboardCard key={entry.key} entry={entry} wide={cardSizes[entry.key] === "wide"} />
           ))}
         </div>
-      ) : null}
+      ) : (
+        <EmptyState
+          icon={LayoutGrid}
+          title="All Home cards are hidden"
+          description="Laundry, Mess and Bus cards are switched off. Show them again, or pick just the ones you want in Customise."
+          action={
+            <Button
+              type="button"
+              onClick={() => {
+                for (const entry of offered) setVisible(entry.key, true);
+              }}
+            >
+              Show all cards
+            </Button>
+          }
+        />
+      )}
     </section>
   );
 }

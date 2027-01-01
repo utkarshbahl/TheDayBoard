@@ -141,6 +141,7 @@ export type AdminSectionId =
   | "users"
   | "roles"
   | "logs"
+  | "reports"
   | "jam"
   | "jam-controls"
   | "jam-stats"
@@ -180,6 +181,7 @@ export const ADMIN_SECTION_GROUPS: readonly AdminSectionGroup[] = [
       { id: "users", label: "Users" },
       { id: "roles", label: "Roles" },
       { id: "logs", label: "Access Logs" },
+      { id: "reports", label: "Content Reports" },
     ],
   },
   {
@@ -1780,4 +1782,130 @@ export async function fetchClientErrors(offset: number): Promise<ClientErrorsPag
       created_at: str(row.created_at),
     })),
   };
+}
+
+// --- Sortable admin tables (pure, shared by panels) -----------------
+export type AdminUserSort = "name" | "newest" | "oldest" | "username";
+
+export function sortAdminUsers(users: readonly AdminUser[], sort: AdminUserSort): AdminUser[] {
+  const byName = (a: AdminUser, b: AdminUser) =>
+    adminIdentityName(a).localeCompare(adminIdentityName(b), "en", { sensitivity: "base" });
+  return [...users].sort((a, b) => {
+    switch (sort) {
+      case "newest":
+        return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0) || byName(a, b);
+      case "oldest":
+        return (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0) || byName(a, b);
+      case "username":
+        return (
+          (a.username || "￿").localeCompare(b.username || "￿", "en", { sensitivity: "base" }) || byName(a, b)
+        );
+      default:
+        return byName(a, b);
+    }
+  });
+}
+
+// --- Content reports / moderation queue ------------------------------
+// Rows come from content_reports (20270101 phase6 migration). RLS is
+// the permission check: only the admin role can read/update, so a
+// non-admin session gets an error/empty queue here regardless of UI.
+export type ContentReportStatus = "open" | "resolved" | "dismissed";
+
+export interface ContentReport {
+  id: string;
+  reporter_id: string;
+  target_kind: string;
+  target_id: string;
+  target_label: string;
+  reason: string;
+  detail: string;
+  status: ContentReportStatus;
+  created_at: string;
+}
+
+function toContentReport(row: AdminRecord): ContentReport {
+  const status = str(row.status);
+  return {
+    id: str(row.id),
+    reporter_id: str(row.reporter_id),
+    target_kind: str(row.target_kind),
+    target_id: str(row.target_id),
+    target_label: str(row.target_label),
+    reason: str(row.reason),
+    detail: str(row.detail),
+    status: status === "resolved" || status === "dismissed" ? status : "open",
+    created_at: str(row.created_at),
+  };
+}
+
+export async function fetchContentReports(): Promise<ContentReport[]> {
+  const supabase = await adminClient();
+  const rows = await fetchAllRows((from, to) =>
+    supabase
+      .from("content_reports")
+      .select("id,reporter_id,target_kind,target_id,target_label,reason,detail,status,created_at")
+      .order("created_at", { ascending: false })
+      .range(from, to),
+  );
+  return rows.map(toContentReport);
+}
+
+/** Bulk status change; returns the ids actually updated (for undo). */
+export async function setContentReportsStatus(
+  ids: readonly string[],
+  status: ContentReportStatus,
+): Promise<string[]> {
+  if (!ids.length) return [];
+  const supabase = await adminClient();
+  const { data, error } = await supabase
+    .from("content_reports")
+    .update({ status })
+    .in("id", [...ids])
+    .select("id");
+  if (error) throw new Error(error.message || "Reports could not be updated.");
+  return asArray(data)
+    .map((row) => str(row.id))
+    .filter(Boolean);
+}
+
+export type ContentReportSort = "newest" | "oldest" | "reason" | "status";
+
+export function sortContentReports(
+  reports: readonly ContentReport[],
+  sort: ContentReportSort,
+): ContentReport[] {
+  return [...reports].sort((a, b) => {
+    switch (sort) {
+      case "oldest":
+        return (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0);
+      case "reason":
+        return (
+          a.reason.localeCompare(b.reason) ||
+          (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0)
+        );
+      case "status":
+        return (
+          a.status.localeCompare(b.status) ||
+          (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0)
+        );
+      default:
+        return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
+    }
+  });
+}
+
+export function filterContentReports(
+  reports: readonly ContentReport[],
+  query: string,
+  status: ContentReportStatus | "all",
+): ContentReport[] {
+  const needle = query.trim().toLowerCase();
+  return reports.filter((report) => {
+    if (status !== "all" && report.status !== status) return false;
+    if (!needle) return true;
+    return `${report.target_kind} ${report.target_label} ${report.reason} ${report.detail}`
+      .toLowerCase()
+      .includes(needle);
+  });
 }

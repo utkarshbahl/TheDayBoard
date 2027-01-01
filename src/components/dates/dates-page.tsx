@@ -7,6 +7,7 @@
 // upcoming holidays + source PDFs.
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { AlertsPanel } from "@/components/dates/alerts-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,12 +24,15 @@ import {
   DATE_TYPE_LABELS,
   displayedCalendarYear,
   isoDate,
+  listView,
   nextBreak,
   rowsForYear,
   sortByPriority,
   todayInIndia,
+  todayTimeline,
   upcomingHolidays,
   upcomingLongWeekends,
+  weekView,
 } from "@/lib/data/dates";
 import { useAcademicDates } from "@/lib/data/use-academics-dates";
 import { cn } from "@/lib/utils";
@@ -205,6 +209,7 @@ function MonthGrid({
 export function DatesPage() {
   const datesQuery = useAcademicDates();
   const [pinnedKey, setPinnedKey] = useState<string | null>(null);
+  const [view, setView] = useState<"month" | "week" | "list">("month");
   const year = displayedCalendarYear();
   const rows = datesQuery.data ?? [];
   const yearRows = useMemo(() => rowsForYear(rows, year), [rows, year]);
@@ -212,6 +217,10 @@ export function DatesPage() {
   const holidays = useMemo(() => upcomingHolidays(rows, todayInIndia()), [rows]);
   const upcomingBreak = useMemo(() => nextBreak(rows, todayInIndia()), [rows]);
   const longWeekends = useMemo(() => upcomingLongWeekends(rows, todayInIndia()), [rows]);
+  const todayKey = todayInIndia();
+  const week = useMemo(() => weekView(rows, todayKey), [rows, todayKey]);
+  const list = useMemo(() => listView(rows, todayKey), [rows, todayKey]);
+  const todayEvents = useMemo(() => todayTimeline(rows, todayKey), [rows, todayKey]);
 
   const dataYears = [...new Set(rows.map((item) => Number(item.starts_on.slice(0, 4))))].sort(
     (a, b) => a - b,
@@ -253,6 +262,55 @@ export function DatesPage() {
           holiday, then exam, then registration and other academic dates.
         </p>
       </header>
+
+      <Card className="glass" aria-label="Today timeline">
+        <CardContent className="grid gap-2">
+          <p className="kicker">Today · {formatIstIsoDayMonthYear(todayKey)}</p>
+          {todayEvents.length ? (
+            <ol className="grid gap-1.5">
+              {todayEvents.map((event) => (
+                <li
+                  key={`${event.title}-${event.starts_on}`}
+                  className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"
+                >
+                  <span
+                    className={cn(
+                      "size-2.25 shrink-0 rounded-full",
+                      TYPE_CLASSES[event.date_type] ?? TYPE_CLASSES.other,
+                    )}
+                    aria-hidden
+                  />
+                  <strong className="font-bold">{event.title}</strong>
+                  <span className="text-[length:var(--type-small)] text-cobalt-muted">
+                    {DATE_TYPE_LABELS[event.date_type] ?? DATE_TYPE_LABELS.other}
+                    {event.ends_on && event.ends_on !== event.starts_on
+                      ? ` · until ${formatIstIsoDayMonthYear(event.ends_on)}`
+                      : ""}
+                    {event.details ? ` · ${event.details}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="font-medium text-cobalt-muted">Nothing on the academic calendar today.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <fieldset className="m-0 grid min-w-0 grid-cols-3 gap-1.5 border-0 p-0" aria-label="Calendar view">
+        {(["month", "week", "list"] as const).map((option) => (
+          <Button
+            key={option}
+            type="button"
+            variant={view === option ? "primary" : "secondary"}
+            aria-pressed={view === option}
+            className={cn("w-full capitalize", view === option && "pill-active")}
+            onClick={() => setView(option)}
+          >
+            {option}
+          </Button>
+        ))}
+      </fieldset>
 
       {upcomingBreak || longWeekends.length ? (
         <section aria-label="Break countdown and long weekends" className="grid gap-3 medium:grid-cols-2">
@@ -325,24 +383,88 @@ export function DatesPage() {
         </p>
       ) : null}
 
-      <section
-        aria-label="Year calendar"
-        aria-live="polite"
-        aria-busy={datesQuery.isPending}
-        className="grid grid-cols-1 gap-2 min361:grid-cols-2 min701:grid-cols-3 min1001:grid-cols-4"
-      >
-        {Array.from({ length: 12 }, (_, month) => month).map((month) => (
-          <MonthGrid
-            key={`${year}-${month}`}
-            year={year}
-            month={month}
-            dateMap={dateMap}
-            todayKey={todayInIndia()}
-            pinnedKey={pinnedKey}
-            onPin={setPinnedKey}
-          />
-        ))}
-      </section>
+      {view === "week" ? (
+        <section aria-label="This week" className="grid grid-cols-1 gap-2 min701:grid-cols-7">
+          {week.map((day) => (
+            <Card key={day.iso} className={cn("glass", day.isToday && "border-cobalt-cta/60")}>
+              <CardContent className="grid gap-1.5 p-3">
+                <p className="text-[length:var(--type-caption)] font-extrabold tracking-widest text-cobalt-muted uppercase">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day.weekday]}
+                  {day.isToday ? " · Today" : ""}
+                </p>
+                <strong className="text-xl font-extrabold tabular-nums">
+                  {Number(day.iso.slice(8, 10))}
+                </strong>
+                {day.events.length ? (
+                  day.events.map((event) => (
+                    <span
+                      key={`${event.title}-${event.starts_on}`}
+                      className="text-[length:var(--type-small)] font-semibold"
+                    >
+                      {event.title}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-[length:var(--type-small)] text-cobalt-muted">—</span>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </section>
+      ) : view === "list" ? (
+        <section aria-label="Upcoming dates list">
+          <Card className="glass">
+            <CardContent className="grid gap-1 p-2">
+              {list.length ? (
+                list.map((entry) => (
+                  <div
+                    key={`${entry.title}-${entry.starts_on}`}
+                    className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-[var(--radius-inner)] px-3 py-2.5"
+                  >
+                    <time
+                      dateTime={entry.starts_on}
+                      className="w-28 shrink-0 font-mono text-[length:var(--type-caption)] font-bold text-cobalt-cta tabular-nums"
+                    >
+                      {formatIstIsoDayMonthYear(entry.starts_on)}
+                    </time>
+                    <strong className="min-w-0 flex-1 font-bold">{entry.title}</strong>
+                    <span className="text-[length:var(--type-small)] font-semibold text-cobalt-muted">
+                      {entry.ongoing
+                        ? "On now"
+                        : entry.daysAway === 1
+                          ? "Tomorrow"
+                          : `In ${entry.daysAway} days`}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="p-3 font-medium text-cobalt-muted">No upcoming dates have been added yet.</p>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+      ) : (
+        <section
+          aria-label="Year calendar"
+          aria-live="polite"
+          aria-busy={datesQuery.isPending}
+          className="grid grid-cols-1 gap-2 min361:grid-cols-2 min701:grid-cols-3 min1001:grid-cols-4"
+        >
+          {Array.from({ length: 12 }, (_, month) => month).map((month) => (
+            <MonthGrid
+              key={`${year}-${month}`}
+              year={year}
+              month={month}
+              dateMap={dateMap}
+              todayKey={todayInIndia()}
+              pinnedKey={pinnedKey}
+              onPin={setPinnedKey}
+            />
+          ))}
+        </section>
+      )}
+
+      <AlertsPanel kind="dates" />
 
       <section aria-labelledby="calendarTitle" className="flex flex-col gap-4">
         <Card className="glass">

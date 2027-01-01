@@ -1143,3 +1143,126 @@ export async function findLyrics(
   if (plain.length) return { status: "plain", lines: [], plain, ...base };
   return { status: "not-found", lines: [], plain: [], ...base };
 }
+
+// --- Saved playlists (this device only) -----------------------------
+// No playlist backend: a saved playlist is a named list of tracks in
+// localStorage, loaded back into the room queue through the normal
+// add-to-queue path (duplicates still skipped there).
+export const JAM_PLAYLISTS_STORAGE_KEY = "dayboard-jam-playlists-v1";
+
+export interface SavedPlaylist {
+  id: string;
+  name: string;
+  tracks: JamTrack[];
+  savedAt: string;
+}
+
+function isJamTrack(value: unknown): value is JamTrack {
+  if (!value || typeof value !== "object") return false;
+  const track = value as JamTrack;
+  return (
+    typeof track.provider === "string" &&
+    typeof track.videoId === "string" &&
+    track.videoId.length > 0 &&
+    typeof track.url === "string" &&
+    track.url.length > 0
+  );
+}
+
+export function parseSavedPlaylists(raw: string | null | undefined): SavedPlaylist[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((entry) => {
+      if (!entry || typeof entry !== "object") return [];
+      const playlist = entry as SavedPlaylist;
+      if (typeof playlist.id !== "string" || typeof playlist.name !== "string" || !playlist.name.trim()) {
+        return [];
+      }
+      const tracks = Array.isArray(playlist.tracks) ? playlist.tracks.filter(isJamTrack) : [];
+      if (!tracks.length) return [];
+      return [
+        {
+          id: playlist.id,
+          name: playlist.name.trim().slice(0, 80),
+          tracks: tracks.map((track) => ({
+            provider: track.provider,
+            videoId: track.videoId,
+            url: track.url,
+            title: typeof track.title === "string" ? track.title : null,
+            subtitle: typeof track.subtitle === "string" ? track.subtitle : null,
+            thumbnail: typeof track.thumbnail === "string" ? track.thumbnail : null,
+            durationSeconds: typeof track.durationSeconds === "number" ? track.durationSeconds : null,
+          })),
+          savedAt: typeof playlist.savedAt === "string" ? playlist.savedAt : "",
+        },
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
+
+export function loadSavedPlaylists(): SavedPlaylist[] {
+  try {
+    return parseSavedPlaylists(localStorage.getItem(JAM_PLAYLISTS_STORAGE_KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function saveSavedPlaylists(playlists: readonly SavedPlaylist[]): void {
+  try {
+    localStorage.setItem(JAM_PLAYLISTS_STORAGE_KEY, JSON.stringify(playlists));
+  } catch {
+    // Device-local playlists are best-effort.
+  }
+}
+
+/** Snapshot queue + history tracks into a playlist, deduped by track. */
+export function playlistFromTracks(
+  name: string,
+  tracks: readonly JamTrack[],
+  now: Date,
+): SavedPlaylist | null {
+  const seen = new Set<string>();
+  const unique = tracks.filter((track) => {
+    const key = trackKeyOf(track);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (!name.trim() || !unique.length) return null;
+  return {
+    id: `${now.getTime().toString(36)}-${unique.length}`,
+    name: name.trim().slice(0, 80),
+    tracks: unique,
+    savedAt: now.toISOString(),
+  };
+}
+
+// --- Emoji reactions (through the existing room chat) ---------------
+// A reaction is a chat message containing exactly one reaction
+// emoji, so it syncs to everyone with no new table; counts are
+// derived from the messages already on screen.
+export const JAM_REACTIONS = ["❤️", "🔥", "👏", "😂", "🎉"] as const;
+export type JamReaction = (typeof JAM_REACTIONS)[number];
+
+export function isReactionMessage(body: string): body is JamReaction {
+  return (JAM_REACTIONS as readonly string[]).includes(body.trim());
+}
+
+export function reactionCounts(
+  messages: readonly Pick<JamMessage, "body">[],
+): { emoji: JamReaction; count: number }[] {
+  const counts = new Map<JamReaction, number>();
+  for (const message of messages) {
+    const body = message.body.trim();
+    if (isReactionMessage(body)) counts.set(body, (counts.get(body) ?? 0) + 1);
+  }
+  return JAM_REACTIONS.filter((emoji) => counts.has(emoji)).map((emoji) => ({
+    emoji,
+    count: counts.get(emoji) ?? 0,
+  }));
+}

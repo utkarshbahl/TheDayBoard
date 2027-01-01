@@ -9,7 +9,17 @@
 import { RefreshCw, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  LabelList,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,10 +38,13 @@ import {
   fetchCodingCompareEnabled,
   fetchCodingProfiles,
   fetchOwnUserId,
+  fetchRatingHistory,
   formatCodingNumber,
   formatRank,
   loadCodingScores,
+  mergeRatingHistories,
   type RankedCodingEntry,
+  type RatingPoint,
   rankCodingProfiles,
   recordCodingCompare,
   watchOwnUserId,
@@ -276,6 +289,112 @@ function CompareChart({ pair }: { pair: RankedCodingEntry[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Rating history for the compared pair: real Codeforces contest
+ * updates only (user.rating). A person with no rated contests gets
+ * an honest empty line of text, never an invented graph.
+ */
+function RatingHistoryChart({ pair }: { pair: RankedCodingEntry[] }) {
+  const [histories, setHistories] = useState<(RatingPoint[] | null)[]>([null, null]);
+  const [failed, setFailed] = useState(false);
+  const handles = pair.map((entry) => entry.profile.codeforcesHandle);
+  const handlesKey = handles.join("|");
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: handlesKey captures the pair identity
+  useEffect(() => {
+    let cancelled = false;
+    setHistories([null, null]);
+    setFailed(false);
+    void Promise.all(
+      handles.map((handle) => (handle ? fetchRatingHistory(handle).catch(() => null) : Promise.resolve([]))),
+    ).then((results) => {
+      if (cancelled) return;
+      if (results.some((result) => result === null)) setFailed(true);
+      setHistories(results.map((result) => result ?? []));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [handlesKey]);
+
+  const [first, second] = histories;
+  if (first === null || second === null) {
+    return <p className="pt-3 text-sm font-medium">Loading rating history…</p>;
+  }
+  const data = mergeRatingHistories(first, second);
+  const summary = pair
+    .map((entry, index) => {
+      const points = histories[index] ?? [];
+      const latest = points[points.length - 1];
+      return latest
+        ? `@${entry.profile.username}: ${points.length} rated contests, latest rating ${latest.rating}`
+        : `@${entry.profile.username}: no rated contests yet`;
+    })
+    .join(". ");
+  return (
+    <div className="grid gap-2 pt-3">
+      <p className="font-extrabold text-cobalt-text">Rating history</p>
+      {data.length === 0 ? (
+        <p className="text-sm font-medium">
+          {failed
+            ? "Rating history could not be loaded from Codeforces."
+            : "Neither person has a rated Codeforces contest yet, so there is no history to graph."}
+        </p>
+      ) : (
+        <div role="img" aria-label={`Codeforces rating history chart. ${summary}.`}>
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+              <XAxis
+                dataKey="at"
+                type="number"
+                domain={["dataMin", "dataMax"]}
+                tickFormatter={(value: number) =>
+                  new Date(value).toLocaleDateString("en-IN", { month: "short", year: "2-digit" })
+                }
+                tick={CHART.tick}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                domain={["auto", "auto"]}
+                tick={CHART.tick}
+                axisLine={false}
+                tickLine={false}
+                width={44}
+              />
+              <Tooltip
+                labelFormatter={(value) => new Date(Number(value)).toLocaleDateString("en-IN")}
+                formatter={(value, name) => [value ?? "—", name]}
+              />
+              <Line
+                type="monotone"
+                dataKey="first"
+                name={`@${pair[0].profile.username}`}
+                stroke="var(--cobalt-cta)"
+                strokeWidth={2}
+                dot={false}
+                connectNulls
+                isAnimationActive={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="second"
+                name={`@${pair[1].profile.username}`}
+                stroke="var(--cobalt-badge)"
+                strokeWidth={2}
+                dot={false}
+                connectNulls
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      <p className="text-sm font-medium">{summary}.</p>
     </div>
   );
 }
@@ -600,6 +719,7 @@ export function CodingPage() {
                     );
                   })}
                   <CompareChart pair={comparePair} />
+                  <RatingHistoryChart pair={comparePair} />
                 </div>
               ) : (
                 <p className="font-medium">{compareLabels.pickBoth}</p>

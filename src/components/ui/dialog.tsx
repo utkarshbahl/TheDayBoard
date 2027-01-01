@@ -9,7 +9,11 @@ import { cn } from "@/lib/utils";
 
 /**
  * Popup: scrim blurs the background and Radix locks body scroll
- * (data-scroll-locked). Animations stay off sitewide — instant open.
+ * (data-scroll-locked). Centred card on desktop; on phones
+ * (<=700px) every dialog becomes a bottom sheet — full width,
+ * pinned to the bottom edge, top corners rounded, grab handle,
+ * safe-area padding. Animations stay off sitewide — instant open
+ * (fade only, removed under prefers-reduced-motion).
  */
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -42,11 +46,15 @@ const DialogContent = React.forwardRef<
         ref={ref}
         variant="popup"
         className={cn(
-          "glass-card animate-fade motion-reduce:animate-none fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none",
+          "glass-card animate-fade motion-reduce:animate-none fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none max700:top-auto max700:right-0 max700:bottom-0 max700:left-0 max700:max-h-[92dvh] max700:w-full max700:max-w-none max700:translate-x-0 max700:translate-y-0 max700:rounded-b-none max700:pt-3 max700:pb-[calc(var(--space-5xl)+env(safe-area-inset-bottom))]",
           className,
         )}
         contentClassName="grid gap-4"
       >
+        <span
+          aria-hidden
+          className="mx-auto hidden h-1 w-10 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--cobalt-muted)_45%,transparent)] max700:block"
+        />
         {children}
         {!hideClose && (
           <DialogPrimitive.Close

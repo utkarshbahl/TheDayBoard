@@ -25,6 +25,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QrCode } from "@/components/jam/qr-code";
 import { Surround } from "@/components/jam/surround";
+import { ReportButton } from "@/components/lost/content-report";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,9 +68,11 @@ import {
   fmtTotal,
   heartbeatMember,
   insertQueueItem,
+  isReactionMessage,
   JAM,
   JAM_COPY,
   JAM_FLAGS_ON,
+  JAM_REACTIONS,
   JAM_RPCS,
   JAM_STORAGE_KEYS,
   JAM_TABLES,
@@ -85,13 +88,18 @@ import {
   type JamSkipVote,
   type JamTrack,
   type LyricsResult,
+  loadSavedPlaylists,
   nextQueueItem,
   parseYouTubeLink,
+  playlistFromTracks,
   presentMembers,
   queueEtas,
   type RoomPatch,
+  reactionCounts,
   recordJamUse,
+  type SavedPlaylist,
   safeLabel,
+  saveSavedPlaylists,
   searchYouTube,
   sendChatMessage,
   setQueuePlayNextRpc,
@@ -168,6 +176,14 @@ export function JamPage() {
   const [members, setMembers] = useState<JamMember[]>([]);
   const [status, setStatus] = useState("");
   const [chatStatus, setChatStatus] = useState("");
+  const [playlists, setPlaylists] = useState<SavedPlaylist[]>([]);
+  const [playlistName, setPlaylistName] = useState("");
+  const [playlistStatus, setPlaylistStatus] = useState("");
+  const [loadingPlaylist, setLoadingPlaylist] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPlaylists(loadSavedPlaylists());
+  }, []);
   const [chatText, setChatText] = useState("");
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | undefined>(undefined);
@@ -1287,6 +1303,89 @@ export function JamPage() {
     if (message) setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
   };
 
+  // Emoji reaction: one chat message with exactly the emoji, so it
+  // reaches everyone through the existing chat sync.
+  const sendReaction = async (emoji: string) => {
+    const client = supabaseRef.current;
+    const current = roomRef.current;
+    if (!client || !current) return;
+    const { message, error } = await sendChatMessage(
+      client,
+      current.code,
+      userRef.current.id,
+      userRef.current.handle,
+      emoji,
+    );
+    if (error) {
+      setChatStatus("Reaction could not send. Try again.");
+      return;
+    }
+    setChatStatus("");
+    void touchActivity();
+    if (message) setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
+  };
+
+  // Saved playlists (this device): snapshot queue + recently played,
+  // load back through the normal add-to-queue path.
+  const savePlaylist = () => {
+    const tracks: JamTrack[] = [
+      ...queue.map((item) => ({
+        provider: item.provider,
+        videoId: item.video_id,
+        url: item.track_url,
+        title: item.track_title,
+        subtitle: item.track_subtitle,
+        thumbnail: item.track_thumbnail,
+        durationSeconds: item.duration_seconds,
+      })),
+      ...historyItems.map((item) => ({
+        provider: item.provider,
+        videoId: item.video_id,
+        url: item.track_url,
+        title: item.track_title,
+        subtitle: item.track_subtitle,
+        thumbnail: item.track_thumbnail,
+        durationSeconds: item.duration_seconds,
+      })),
+    ];
+    const playlist = playlistFromTracks(
+      playlistName || `Playlist ${playlists.length + 1}`,
+      tracks,
+      new Date(),
+    );
+    if (!playlist) {
+      setPlaylistStatus("Queue or play something first, then save it as a playlist.");
+      return;
+    }
+    const next = [playlist, ...playlists];
+    setPlaylists(next);
+    saveSavedPlaylists(next);
+    setPlaylistName("");
+    setPlaylistStatus(`Saved “${playlist.name}” on this device (${playlist.tracks.length} tracks).`);
+  };
+
+  const loadPlaylist = async (playlist: SavedPlaylist) => {
+    setLoadingPlaylist(playlist.id);
+    let added = 0;
+    for (const track of playlist.tracks) {
+      // Sequential on purpose: each add refreshes the queue order.
+      if (await addParsedTrack(track, "queue", { allowCurrent: true })) added++;
+    }
+    setLoadingPlaylist(null);
+    setPlaylistStatus(
+      added
+        ? `Queued ${added} of ${playlist.tracks.length} tracks from “${playlist.name}”.`
+        : `Nothing new to queue from “${playlist.name}” — those tracks are already here.`,
+    );
+  };
+
+  const deletePlaylist = (id: string) => {
+    const next = playlists.filter((playlist) => playlist.id !== id);
+    setPlaylists(next);
+    saveSavedPlaylists(next);
+    setPlaylistStatus("Playlist deleted from this device.");
+  };
+
   // --- Lyrics -------------------------------------------------------------
   const lyricsKey = room?.track_url ? `${trackKeyOf(room)}|${trackTitle(room)}|${trackSubtitle(room)}` : "";
   // biome-ignore lint/correctness/useExhaustiveDependencies: lyricsKey captures the track; refetching on room/lyrics identity would loop
@@ -2214,6 +2313,72 @@ export function JamPage() {
               </ul>
             </div>
 
+            <section aria-label="Saved playlists" className="flex flex-col gap-3">
+              <h3 className="text-base font-extrabold tracking-tight">Saved playlists</h3>
+              <p className="text-sm font-medium text-cobalt-muted">
+                Saved on this device only. Save the current queue and recently played, then queue them again
+                in any room.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  value={playlistName}
+                  onChange={(event) => setPlaylistName(event.target.value)}
+                  maxLength={80}
+                  placeholder="Playlist name (optional)"
+                  aria-label="Playlist name"
+                  className="min-w-0 flex-1"
+                />
+                <Button type="button" className="shrink-0" onClick={savePlaylist}>
+                  Save queue as playlist
+                </Button>
+              </div>
+              {playlistStatus ? (
+                <p className="text-sm font-semibold text-cobalt-muted" role="status">
+                  {playlistStatus}
+                </p>
+              ) : null}
+              {playlists.length === 0 ? (
+                <p className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 font-medium text-cobalt-muted shadow-depth-inner">
+                  No saved playlists on this device yet.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {playlists.map((playlist) => (
+                    <li
+                      key={playlist.id}
+                      className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2 shadow-depth-inner"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-sm">{playlist.name}</strong>
+                        <small className="block text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                          {playlist.tracks.length} tracks
+                        </small>
+                      </span>
+                      <span className="flex shrink-0 gap-2">
+                        <Button
+                          type="button"
+                          size="compact"
+                          disabled={loadingPlaylist !== null}
+                          aria-busy={loadingPlaylist === playlist.id || undefined}
+                          onClick={() => void loadPlaylist(playlist)}
+                        >
+                          {loadingPlaylist === playlist.id ? "Queueing…" : "Queue all"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="compact"
+                          onClick={() => deletePlaylist(playlist.id)}
+                        >
+                          Delete
+                        </Button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
             <section aria-label="Room chat" className="flex flex-col gap-3">
               <h3 className="text-base font-extrabold tracking-tight">Room chat</h3>
               <ul
@@ -2221,9 +2386,28 @@ export function JamPage() {
                 className="flex max-h-64 flex-col gap-2 overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
               >
                 {messages.map((message) => (
-                  <li key={message.id} className="min-w-0">
-                    <strong className="text-sm">{safeLabel(message.sender_name)}</strong>{" "}
-                    <span className="font-medium break-words text-cobalt-muted">{message.body}</span>
+                  <li key={message.id} className="flex min-w-0 flex-wrap items-center gap-x-2">
+                    <span className="min-w-0">
+                      <strong className="text-sm">{safeLabel(message.sender_name)}</strong>{" "}
+                      <span
+                        className={
+                          isReactionMessage(message.body)
+                            ? "text-xl leading-none"
+                            : "font-medium break-words text-cobalt-muted"
+                        }
+                      >
+                        {message.body}
+                      </span>
+                    </span>
+                    {message.sender_id !== userId ? (
+                      <ReportButton
+                        kind="jam-message"
+                        targetId={message.id}
+                        targetLabel={`Jam chat message by ${safeLabel(message.sender_name)}`}
+                        signedIn={Boolean(userId)}
+                        className="ml-auto min-h-8 py-1 text-xs"
+                      />
+                    ) : null}
                   </li>
                 ))}
                 {messages.length === 0 && <li className="font-medium text-cobalt-muted">No messages yet.</li>}
@@ -2233,6 +2417,26 @@ export function JamPage() {
                   {chatStatus}
                 </p>
               )}
+              <div className="flex flex-wrap items-center gap-2">
+                {JAM_REACTIONS.map((emoji) => {
+                  const count = reactionCounts(messages).find((entry) => entry.emoji === emoji)?.count;
+                  return (
+                    <Button
+                      key={emoji}
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      aria-label={`React with ${emoji}`}
+                      onClick={() => void sendReaction(emoji)}
+                    >
+                      <span aria-hidden className="text-base leading-none">
+                        {emoji}
+                      </span>
+                      {count ? <span className="tabular-nums">{count}</span> : null}
+                    </Button>
+                  );
+                })}
+              </div>
               <form className="flex gap-2" onSubmit={(event) => void sendChat(event)}>
                 <Input
                   value={chatText}

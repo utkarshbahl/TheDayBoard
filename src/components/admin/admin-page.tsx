@@ -24,7 +24,7 @@ import { CurriculumPanel, DatesPanel } from "./panels-academics";
 import { BusPanel, LaundryPanel, LostFoundPanel, MessPanel } from "./panels-campus";
 import { ClubNotesPanel } from "./panels-clubs";
 import { OverviewPanel, TrafficPanel } from "./panels-dashboard";
-import { AccessLogsPanel, RolesPanel, UsersPanel } from "./panels-people";
+import { AccessLogsPanel, ReportsPanel, RolesPanel, UsersPanel } from "./panels-people";
 import { GamesPanel, JamControlsPanel, JamRoomsPanel, JamStatsPanel } from "./panels-social";
 import {
   CustomisationPanel,
@@ -166,6 +166,8 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
         return <RolesPanel />;
       case "logs":
         return <AccessLogsPanel />;
+      case "reports":
+        return <ReportsPanel />;
       case "jam":
         return <JamRoomsPanel active={section === "jam"} />;
       case "jam-controls":

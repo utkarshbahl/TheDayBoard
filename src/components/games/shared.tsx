@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 
 export interface GameEnd {
   title: string;
+  /** Set centrally when the local best improved: bigger burst + badge. */
+  personalBest?: boolean;
   score?: string;
   detail: string;
   name?: string;
@@ -186,6 +188,7 @@ export interface OverlayState {
   actionLabel: string;
   altLabel?: string;
   burst: boolean;
+  personalBest?: boolean;
 }
 
 const BURST_COLORS = [
@@ -222,16 +225,26 @@ export function GameOverlay({
     const colors = BURST_COLORS.map((token) => styles.getPropertyValue(token.slice(4, -1)).trim()).filter(
       Boolean,
     );
-    void confetti({
-      particleCount: GAMES_CONFIG.overlayBurstPieces,
-      spread: 75,
-      startVelocity: 38,
-      origin: { y: 0.6 },
-      colors: colors.length ? colors : undefined,
-      disableForReducedMotion: true,
-      zIndex: 90,
-    });
-  }, [overlay.burst, reduced]);
+    const burst = (particleCount: number, angle: number, originX: number) =>
+      void confetti({
+        particleCount,
+        angle,
+        spread: 75,
+        startVelocity: 38,
+        origin: { x: originX, y: 0.6 },
+        colors: colors.length ? colors : undefined,
+        disableForReducedMotion: true,
+        zIndex: 90,
+      });
+    if (overlay.personalBest) {
+      // Personal best: triple burst, unmistakably bigger than a finish.
+      burst(GAMES_CONFIG.overlayBurstPieces * 2, 90, 0.5);
+      burst(GAMES_CONFIG.overlayBurstPieces, 60, 0.1);
+      burst(GAMES_CONFIG.overlayBurstPieces, 120, 0.9);
+    } else {
+      burst(GAMES_CONFIG.overlayBurstPieces, 90, 0.5);
+    }
+  }, [overlay.burst, overlay.personalBest, reduced]);
 
   return (
     <dialog

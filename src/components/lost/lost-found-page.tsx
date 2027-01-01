@@ -9,11 +9,13 @@
 // listing renders, exactly like legacy — no paging, no public
 // count. A shared ?item= link highlights and scrolls to it.
 import { zodResolver } from "@hookform/resolvers/zod";
+import confetti from "canvas-confetti";
 import { Check, Expand, HelpCircle, Share2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { ReportButton } from "@/components/lost/content-report";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,14 +24,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatIstNumericDate } from "@/lib/data/date-format";
 import {
+  cropPhotoToCard,
   LOST_FOUND_COPY,
   type LostFoundFilter,
   type LostFoundItem,
   type LostFoundReportValues,
   type LostFoundWatch,
+  loadMatchDecisions,
   lostFoundReportSchema,
   lostFoundSubmitError,
+  type MatchDecisions,
+  matchKey,
+  saveMatchDecisions,
   shareLostFoundItem,
+  suggestedMatches,
   useAuthUserId,
   useDismissLostFoundWatch,
   useLostFoundItems,
@@ -200,39 +208,44 @@ function ItemCard({
         >
           {postedLabel(item.created_at)}
         </time>
-        {shareEnabled || (watchEnabled && userId) ? (
-          <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
-            {shareEnabled ? (
-              <button
-                type="button"
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
-                onClick={() => void onShare()}
-              >
-                <Share2 aria-hidden className="size-4" />
-                {shareLabel}
-              </button>
-            ) : null}
-            {watchEnabled && userId ? (
-              <button
-                type="button"
-                className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55",
-                  watching && "text-cobalt-text",
-                )}
-                aria-pressed={watching}
-                title={LOST_FOUND_COPY.watch.hint}
-                disabled={toggleWatch.isPending}
-                onClick={onWatch}
-              >
-                {watchFailed
-                  ? LOST_FOUND_COPY.watch.failedLabel
-                  : watching
-                    ? LOST_FOUND_COPY.watch.watchingLabel
-                    : LOST_FOUND_COPY.watch.buttonLabel}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
+        {/* Report is always available; share/watch follow Admin toggles. */}
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
+          {shareEnabled ? (
+            <button
+              type="button"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+              onClick={() => void onShare()}
+            >
+              <Share2 aria-hidden className="size-4" />
+              {shareLabel}
+            </button>
+          ) : null}
+          <ReportButton
+            kind="lost-found"
+            targetId={item.id}
+            targetLabel={`${LOST_FOUND_COPY.share.typeLabels[item.item_type]} listing “${item.title}”`}
+            signedIn={Boolean(userId)}
+          />
+          {watchEnabled && userId ? (
+            <button
+              type="button"
+              className={cn(
+                "inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55",
+                watching && "text-cobalt-text",
+              )}
+              aria-pressed={watching}
+              title={LOST_FOUND_COPY.watch.hint}
+              disabled={toggleWatch.isPending}
+              onClick={onWatch}
+            >
+              {watchFailed
+                ? LOST_FOUND_COPY.watch.failedLabel
+                : watching
+                  ? LOST_FOUND_COPY.watch.watchingLabel
+                  : LOST_FOUND_COPY.watch.buttonLabel}
+            </button>
+          ) : null}
+        </div>
       </CardContent>
     </Card>
   );
@@ -263,11 +276,18 @@ function ReportForm() {
 
   const onPhotoChange = (file: File | null) => {
     if (!file && photoInputRef.current) photoInputRef.current.value = "";
-    setValue("photo", file, { shouldValidate: true });
-    // Revoke/create outside the state updater: updaters must stay
-    // pure (StrictMode double-invokes them, leaking object URLs).
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(file ? URL.createObjectURL(file) : "");
+    // Centre-crop to the listing card's 16:9 frame first, so the
+    // preview below is exactly what gets uploaded and shown.
+    void (async () => {
+      const cropped = file ? await cropPhotoToCard(file) : null;
+      setValue("photo", cropped, { shouldValidate: true });
+      // Revoke/create outside the state updater: updaters must stay
+      // pure (StrictMode double-invokes them, leaking object URLs).
+      setPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return cropped ? URL.createObjectURL(cropped) : "";
+      });
+    })();
   };
 
   const onSubmit = async (values: LostFoundReportValues) => {
@@ -361,7 +381,8 @@ function ReportForm() {
           onChange={(event) => onPhotoChange(event.target.files?.[0] ?? null)}
         />
         <small className="text-sm font-medium text-cobalt-muted">
-          One JPEG, PNG, or WebP photo, up to 2 MB.
+          One JPEG, PNG, or WebP photo, up to 2 MB. It is centre-cropped to the card frame — the preview shows
+          exactly what will be posted.
         </small>
         {previewUrl ? (
           // Local object-URL preview of the chosen file (legacy behaviour).
@@ -369,7 +390,7 @@ function ReportForm() {
           <img
             src={previewUrl}
             alt="Selected upload preview"
-            className="h-40 w-60 max-w-full rounded-[var(--radius-inner)] object-cover"
+            className="aspect-video w-full max-w-md rounded-[var(--radius-inner)] object-cover"
             onError={() => {
               onPhotoChange(null);
               setStatus("That photo could not be previewed. Choose a JPEG, PNG, or WebP photo.");
@@ -399,6 +420,12 @@ export function LostFoundPage() {
   const dismissWatch = useDismissLostFoundWatch(userId);
 
   const [filter, setFilter] = useState<LostFoundFilter>("all");
+  const [matchDecisions, setMatchDecisions] = useState<MatchDecisions>({});
+  const celebratedRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    setMatchDecisions(loadMatchDecisions());
+  }, []);
   const [reportOpen, setReportOpen] = useState(false);
   const [sharedItemId, setSharedItemId] = useState<string | null>(null);
   const sharedShown = useRef(false);
@@ -430,6 +457,46 @@ export function LostFoundPage() {
 
   const watches = watchesQuery.data ?? [];
   const resolvedWatches = watchEnabled ? watches.filter((entry) => entry.resolved_at) : [];
+
+  // Resolved celebration: one confetti burst per newly resolved
+  // watched listing (never on repeat renders, never with reduced
+  // motion). The notice itself stays until dismissed.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resolvedWatches is derived each render; the id list is the trigger and the ref guards repeats
+  useEffect(() => {
+    const fresh = resolvedWatches.filter((entry) => !celebratedRef.current.has(entry.id));
+    if (!fresh.length) return;
+    for (const entry of fresh) celebratedRef.current.add(entry.id);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const styles = getComputedStyle(document.documentElement);
+    const colors = ["--cobalt-cta", "--cobalt-badge", "--cobalt-success"]
+      .map((token) => styles.getPropertyValue(token).trim())
+      .filter(Boolean);
+    void confetti({
+      particleCount: 70,
+      spread: 80,
+      startVelocity: 36,
+      origin: { y: 0.35 },
+      colors: colors.length ? colors : undefined,
+      disableForReducedMotion: true,
+      zIndex: 90,
+    });
+  }, [resolvedWatches.map((entry) => entry.id).join(",")]);
+
+  const pendingMatches = useMemo(
+    () => suggestedMatches(items).filter((match) => !matchDecisions[matchKey(match)]),
+    [items, matchDecisions],
+  );
+  const confirmedMatches = useMemo(
+    () => suggestedMatches(items).filter((match) => matchDecisions[matchKey(match)] === "confirmed"),
+    [items, matchDecisions],
+  );
+  const decideMatch = (key: string, decision: "confirmed" | "dismissed") => {
+    setMatchDecisions((previous) => {
+      const next = { ...previous, [key]: decision };
+      saveMatchDecisions(next);
+      return next;
+    });
+  };
   const watchByItemId = new Map(
     watches
       .filter((entry) => !entry.resolved_at && entry.item_id)
@@ -500,7 +567,7 @@ export function LostFoundPage() {
               <Card key={entry.id} className="glass">
                 <CardContent className="flex flex-wrap items-center gap-3 p-4">
                   <p className="min-w-0 flex-1 text-sm font-medium">
-                    <strong>{LOST_FOUND_COPY.watch.resolvedTitle}:</strong>{" "}
+                    <span aria-hidden>🎉</span> <strong>{LOST_FOUND_COPY.watch.resolvedTitle}:</strong>{" "}
                     {LOST_FOUND_COPY.watch.resolvedText.replace("{title}", entry.item_title)}
                   </p>
                   <button
@@ -511,6 +578,50 @@ export function LostFoundPage() {
                   >
                     {LOST_FOUND_COPY.watch.dismissLabel}
                   </button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : null}
+
+        {pendingMatches.length > 0 || confirmedMatches.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            {confirmedMatches.map((match) => (
+              <Card key={matchKey(match)} className="glass">
+                <CardContent className="flex flex-wrap items-center gap-3 p-4">
+                  <p className="min-w-0 flex-1 text-sm font-medium">
+                    <span aria-hidden>🎉</span> <strong>Match confirmed:</strong> “{match.lost.title}” and “
+                    {match.found.title}” — contact {match.found.contact} to arrange the handover.
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+            {pendingMatches.map((match) => (
+              <Card key={matchKey(match)} className="glass">
+                <CardContent className="flex flex-col gap-3 p-4">
+                  <p className="text-sm font-medium">
+                    <strong>Possible match:</strong> lost “{match.lost.title}” and found “{match.found.title}”
+                    share {match.shared.join(", ")}. Is this the same item?
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="compact"
+                      className="flex-1 compact:flex-none"
+                      onClick={() => decideMatch(matchKey(match), "confirmed")}
+                    >
+                      Yes, that&apos;s a match
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      className="flex-1 compact:flex-none"
+                      onClick={() => decideMatch(matchKey(match), "dismissed")}
+                    >
+                      Not the same item
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

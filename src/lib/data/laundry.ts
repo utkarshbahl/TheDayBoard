@@ -85,3 +85,73 @@ async function fetchFromProxy(): Promise<LaundryStatus> {
 export async function fetchLaundryStatus(): Promise<LaundryStatus> {
   return fetchFromProxy();
 }
+
+// --- QR + busy history (device-observed only; never invented) ---
+export const LAUNDRY_HISTORY_KEY = "thedayboard-laundry-history-v1";
+export interface LaundrySample {
+  at: number;
+  readyThrough: number;
+}
+export function laundryQrValue(url: string, myToken: number | null): string {
+  return myToken === null ? url : `${url}?token=${myToken}`;
+}
+/** Append a sample only when the counter moved; cap keeps storage bounded. */
+export function appendLaundrySample(
+  samples: LaundrySample[],
+  sample: LaundrySample,
+  cap = 500,
+): LaundrySample[] {
+  if (!isValidToken(sample.readyThrough) || !Number.isFinite(sample.at)) return samples;
+  const last = samples[samples.length - 1];
+  if (last && last.readyThrough === sample.readyThrough) return samples;
+  return [...samples, sample].slice(-cap);
+}
+export function parseLaundrySamples(raw: unknown): LaundrySample[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (s): s is LaundrySample =>
+      !!s &&
+      typeof s === "object" &&
+      Number.isFinite((s as LaundrySample).at) &&
+      isValidToken((s as LaundrySample).readyThrough),
+  );
+}
+export interface BusyHour {
+  hour: number;
+  tokens: number;
+  observations: number;
+}
+/** Tokens cleared per IST hour from observed counter increases only. */
+export function busyByHour(samples: LaundrySample[]): BusyHour[] {
+  const byHour = new Map<number, BusyHour>();
+  const sorted = [...samples].sort((a, b) => a.at - b.at);
+  for (let i = 1; i < sorted.length; i += 1) {
+    const delta = sorted[i].readyThrough - sorted[i - 1].readyThrough;
+    if (delta <= 0) continue;
+    const hour =
+      Number(
+        new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(
+          sorted[i].at,
+        ),
+      ) % 24;
+    const row = byHour.get(hour) ?? { hour, tokens: 0, observations: 0 };
+    row.tokens += delta;
+    row.observations += 1;
+    byHour.set(hour, row);
+  }
+  return [...byHour.values()].sort((a, b) => a.hour - b.hour);
+}
+export function readLaundrySamples(): LaundrySample[] {
+  try {
+    return parseLaundrySamples(JSON.parse(localStorage.getItem(LAUNDRY_HISTORY_KEY) || "[]"));
+  } catch {
+    return [];
+  }
+}
+export function recordLaundrySample(readyThrough: number, at = Date.now()): LaundrySample[] {
+  const next = appendLaundrySample(readLaundrySamples(), { at, readyThrough });
+  try {
+    localStorage.setItem(LAUNDRY_HISTORY_KEY, JSON.stringify(next));
+  } catch {}
+  return next;
+}

@@ -578,3 +578,221 @@ export const TYPING_SENTENCES: readonly string[] = [
   "She chose the simplest route home because the evening sky was beautiful and she wanted time to enjoy it.",
   "A strong team trusts each member to do their part and speaks honestly when something needs to change.",
 ];
+
+// --- Personal-best detection (confetti) -----------------------------
+/** Games whose best is a lower-is-better number. */
+export const LOWER_BEST_GAMES: ReadonlySet<GameBestId> = new Set(["mines", "memory"]);
+
+export function isPersonalBest(game: GameId, before: number | null, after: number | null): boolean {
+  if (!(game in GAME_BEST_KEYS) || after == null) return false;
+  if (before == null) return after > 0;
+  return LOWER_BEST_GAMES.has(game as GameBestId) ? after < before : after > before;
+}
+
+export function readLocalBest(game: GameId): number | null {
+  return game in GAME_BEST_KEYS ? readBest(game as GameBestId) : null;
+}
+
+// --- Weekly leaderboard (opt-in, this device only) ------------------
+// There is no cross-player weekly backend, so this never pretends to
+// rank campus: opted-in finished games are recorded on this device
+// and ranked per game for the current ISO week, labelled honestly.
+export const WEEKLY_OPT_IN_KEY = "dayboard-games-weekly-opt-in-v1";
+export const WEEKLY_ENTRIES_KEY = "dayboard-games-weekly-entries-v1";
+
+export interface WeeklyEntry {
+  game: GameId;
+  score: number;
+  label: string;
+  at: string;
+}
+
+/** Monday-start week key (local date), e.g. "2027-01-04". */
+export function weekKeyOf(date: Date): string {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const offset = (day.getDay() + 6) % 7; // Monday = 0
+  day.setDate(day.getDate() - offset);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+}
+
+export function parseWeeklyEntries(raw: string | null | undefined): WeeklyEntry[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is WeeklyEntry =>
+        Boolean(entry) &&
+        typeof entry === "object" &&
+        GAME_IDS.includes((entry as WeeklyEntry).game) &&
+        Number.isFinite((entry as WeeklyEntry).score) &&
+        typeof (entry as WeeklyEntry).label === "string" &&
+        typeof (entry as WeeklyEntry).at === "string" &&
+        !Number.isNaN(Date.parse((entry as WeeklyEntry).at)),
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** Best score per game this week, best first within each game. */
+export function weeklyLeaderboard(
+  entries: readonly WeeklyEntry[],
+  now: Date,
+): { game: GameId; entries: WeeklyEntry[] }[] {
+  const week = weekKeyOf(now);
+  const byGame = new Map<GameId, WeeklyEntry[]>();
+  for (const entry of entries) {
+    if (weekKeyOf(new Date(entry.at)) !== week) continue;
+    byGame.set(entry.game, [...(byGame.get(entry.game) ?? []), entry]);
+  }
+  return GAME_IDS.filter((game) => byGame.has(game)).map((game) => ({
+    game,
+    entries: [...(byGame.get(game) ?? [])].sort((a, b) =>
+      game in GAME_BEST_KEYS && LOWER_BEST_GAMES.has(game as GameBestId)
+        ? a.score - b.score
+        : b.score - a.score,
+    ),
+  }));
+}
+
+export function loadWeeklyOptIn(): boolean {
+  try {
+    return localStorage.getItem(WEEKLY_OPT_IN_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function saveWeeklyOptIn(optedIn: boolean): void {
+  try {
+    localStorage.setItem(WEEKLY_OPT_IN_KEY, String(optedIn));
+  } catch {
+    // Best-effort device preference.
+  }
+}
+
+export function loadWeeklyEntries(): WeeklyEntry[] {
+  try {
+    return parseWeeklyEntries(localStorage.getItem(WEEKLY_ENTRIES_KEY));
+  } catch {
+    return [];
+  }
+}
+
+/** Record only when opted in; old weeks are pruned on write. */
+export function recordWeeklyEntry(entry: WeeklyEntry): WeeklyEntry[] {
+  if (!loadWeeklyOptIn()) return loadWeeklyEntries();
+  const week = weekKeyOf(new Date(entry.at));
+  const next = [
+    ...loadWeeklyEntries().filter((existing) => weekKeyOf(new Date(existing.at)) === week),
+    entry,
+  ];
+  try {
+    localStorage.setItem(WEEKLY_ENTRIES_KEY, JSON.stringify(next));
+  } catch {
+    // Best-effort.
+  }
+  return next;
+}
+
+export function clearWeeklyEntries(): void {
+  try {
+    localStorage.removeItem(WEEKLY_ENTRIES_KEY);
+  } catch {
+    // Best-effort.
+  }
+}
+
+// --- Achievement badges (derived from real bests/streak/plays) ------
+export interface Achievement {
+  id: string;
+  icon: string;
+  label: string;
+  detail: string;
+  earned: boolean;
+}
+
+export function deriveAchievements(input: {
+  streakCurrent: number;
+  streakLongest: number;
+  totalPlays: number;
+  gamesPlayed: number;
+  localBests: Partial<Record<GameBestId, number | null>>;
+}): Achievement[] {
+  const best = (game: GameBestId) => input.localBests[game] ?? null;
+  const anyBest = Object.values(input.localBests).some((value) => value != null && value > 0);
+  return [
+    {
+      id: "first-game",
+      icon: "🎮",
+      label: "First game",
+      detail: "Finish any game",
+      earned: input.totalPlays > 0 || anyBest,
+    },
+    {
+      id: "explorer",
+      icon: "🧭",
+      label: "Explorer",
+      detail: "Play 5 different games",
+      earned: input.gamesPlayed >= 5,
+    },
+    {
+      id: "regular",
+      icon: "🔁",
+      label: "Regular",
+      detail: "25 finished games",
+      earned: input.totalPlays >= 25,
+    },
+    {
+      id: "streak-3",
+      icon: "🔥",
+      label: "On a roll",
+      detail: "3-day streak",
+      earned: Math.max(input.streakCurrent, input.streakLongest) >= 3,
+    },
+    {
+      id: "streak-7",
+      icon: "🌋",
+      label: "Week of play",
+      detail: "7-day streak",
+      earned: Math.max(input.streakCurrent, input.streakLongest) >= 7,
+    },
+    {
+      id: "fast-fingers",
+      icon: "⌨️",
+      label: "Fast fingers",
+      detail: "40 WPM in Key Rush",
+      earned: (best("typing") ?? 0) >= 40,
+    },
+    {
+      id: "merge-master",
+      icon: "🧱",
+      label: "Merge master",
+      detail: "2,000 pts in Merge 2048",
+      earned: (best("merge") ?? 0) >= 2000,
+    },
+    {
+      id: "snake-charmer",
+      icon: "🐍",
+      label: "Snake charmer",
+      detail: "100 pts in Sky Snake",
+      earned: (best("snake") ?? 0) >= 100,
+    },
+    {
+      id: "mine-sweeper",
+      icon: "🚩",
+      label: "Mine sweeper",
+      detail: "Clear Minefield in 120s or less",
+      earned: best("mines") != null && (best("mines") as number) <= 120,
+    },
+    {
+      id: "sharp-memory",
+      icon: "🃏",
+      label: "Sharp memory",
+      detail: "Pair Up in 16 moves or fewer",
+      earned: best("memory") != null && (best("memory") as number) <= 16,
+    },
+  ];
+}

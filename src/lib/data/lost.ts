@@ -380,3 +380,230 @@ export async function shareLostFoundItem(item: LostFoundItem): Promise<LostFound
     return "failed";
   }
 }
+
+// --- Suggested matches (lost <-> found, derived from real listings) -
+const MATCH_STOP_WORDS = new Set([
+  "the",
+  "a",
+  "an",
+  "and",
+  "or",
+  "of",
+  "in",
+  "on",
+  "at",
+  "near",
+  "my",
+  "i",
+  "it",
+  "is",
+  "was",
+  "with",
+  "for",
+  "to",
+  "lost",
+  "found",
+  "please",
+  "item",
+  "campus",
+]);
+
+export function matchTokens(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((word) => word.length >= 3 && !MATCH_STOP_WORDS.has(word)),
+  );
+}
+
+export interface SuggestedMatch {
+  lost: LostFoundItem;
+  found: LostFoundItem;
+  /** Shared meaningful words, shown so the suggestion is explainable. */
+  shared: string[];
+  score: number;
+}
+
+/**
+ * Pair each lost listing with found listings sharing meaningful
+ * title/description words. Title words weigh double. A pair needs
+ * at least two shared words (or one shared title word) so a single
+ * generic word never produces a suggestion. Nothing is auto-linked:
+ * the UI asks the person to confirm or dismiss, device-locally.
+ */
+export function suggestedMatches(items: readonly LostFoundItem[]): SuggestedMatch[] {
+  const lost = items.filter((item) => item.item_type === "lost");
+  const found = items.filter((item) => item.item_type === "found");
+  const matches: SuggestedMatch[] = [];
+  for (const lostItem of lost) {
+    const lostTitle = matchTokens(lostItem.title);
+    const lostAll = matchTokens(`${lostItem.title} ${lostItem.description}`);
+    for (const foundItem of found) {
+      const foundTitle = matchTokens(foundItem.title);
+      const foundAll = matchTokens(`${foundItem.title} ${foundItem.description}`);
+      const shared = [...lostAll].filter((word) => foundAll.has(word)).sort();
+      const sharedTitle = shared.filter((word) => lostTitle.has(word) && foundTitle.has(word));
+      if (shared.length < 2 && sharedTitle.length === 0) continue;
+      matches.push({
+        lost: lostItem,
+        found: foundItem,
+        shared,
+        score: shared.length + sharedTitle.length,
+      });
+    }
+  }
+  return matches.sort((a, b) => b.score - a.score);
+}
+
+export const MATCH_DECISIONS_STORAGE_KEY = "dayboard-lost-match-decisions-v1";
+export type MatchDecision = "confirmed" | "dismissed";
+export type MatchDecisions = Record<string, MatchDecision>;
+
+export function matchKey(match: Pick<SuggestedMatch, "lost" | "found">): string {
+  return `${match.lost.id}:${match.found.id}`;
+}
+
+export function parseMatchDecisions(raw: string | null | undefined): MatchDecisions {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const decisions: MatchDecisions = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (value === "confirmed" || value === "dismissed") decisions[key] = value;
+    }
+    return decisions;
+  } catch {
+    return {};
+  }
+}
+
+export function loadMatchDecisions(): MatchDecisions {
+  try {
+    return parseMatchDecisions(localStorage.getItem(MATCH_DECISIONS_STORAGE_KEY));
+  } catch {
+    return {};
+  }
+}
+
+export function saveMatchDecisions(decisions: MatchDecisions): void {
+  try {
+    localStorage.setItem(MATCH_DECISIONS_STORAGE_KEY, JSON.stringify(decisions));
+  } catch {
+    // Device-local decisions are best-effort.
+  }
+}
+
+// --- Photo crop (centre crop to the card's 16:9 frame) -------------
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Largest centred rectangle of `aspect` (w/h) inside the photo. */
+export function centreCropRect(width: number, height: number, aspect = 16 / 9): CropRect {
+  if (!(width > 0) || !(height > 0) || !(aspect > 0)) {
+    return { x: 0, y: 0, width: Math.max(0, width), height: Math.max(0, height) };
+  }
+  if (width / height > aspect) {
+    const croppedWidth = Math.round(height * aspect);
+    return { x: Math.round((width - croppedWidth) / 2), y: 0, width: croppedWidth, height };
+  }
+  const croppedHeight = Math.round(width / aspect);
+  return { x: 0, y: Math.round((height - croppedHeight) / 2), width, height: croppedHeight };
+}
+
+/**
+ * Centre-crop the chosen photo to 16:9 before upload so the preview
+ * is exactly what the listing card shows (object-cover, no surprise
+ * cut). Falls back to the original file when canvas decoding fails.
+ */
+export async function cropPhotoToCard(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const rect = centreCropRect(bitmap.width, bitmap.height);
+    if (rect.width === bitmap.width && rect.height === bitmap.height) {
+      bitmap.close();
+      return file;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close();
+      return file;
+    }
+    context.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, rect.width, rect.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, file.type, 0.92));
+    if (!blob || blob.size > LOST_FOUND_PHOTO_MAX_BYTES) return file;
+    return new File([blob], file.name, { type: file.type });
+  } catch {
+    return file;
+  }
+}
+
+// --- Shared content reporting / moderation --------------------------
+// One report path for user content (Lost & Found listings, Jam chat,
+// club announcements). Rows land in content_reports (see the
+// 20270101 phase6 migration: signed-in insert-own, admin-only read /
+// update, per-reporter duplicate + rate guards in RLS/triggers).
+// Until that migration is applied the insert fails and the UI says
+// reporting is not available yet — never a fake success.
+export const CONTENT_REPORTS_TABLE = "content_reports";
+export const REPORT_REASONS = [
+  { id: "spam", label: "Spam or scam" },
+  { id: "abuse", label: "Abusive or harassing" },
+  { id: "inappropriate", label: "Inappropriate content" },
+  { id: "wrong-info", label: "Wrong or misleading info" },
+  { id: "other", label: "Something else" },
+] as const;
+export type ReportReasonId = (typeof REPORT_REASONS)[number]["id"];
+export type ReportTargetKind = "lost-found" | "jam-message" | "club-announcement";
+
+export interface ContentReportInput {
+  kind: ReportTargetKind;
+  /** Listing id / message id / club name. */
+  targetId: string;
+  /** Short human label snapshot for the moderator. */
+  targetLabel: string;
+  reason: ReportReasonId;
+  detail?: string;
+}
+
+export const contentReportSchema = z.object({
+  kind: z.enum(["lost-found", "jam-message", "club-announcement"]),
+  targetId: z.string().trim().min(1).max(200),
+  targetLabel: z.string().trim().min(1).max(200),
+  reason: z.enum(["spam", "abuse", "inappropriate", "wrong-info", "other"]),
+  detail: z.string().trim().max(500).optional(),
+});
+
+export async function submitContentReport(input: ContentReportInput): Promise<void> {
+  const values = contentReportSchema.parse(input);
+  const supabase = await getSupabaseBrowserClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) throw new Error("Sign in to report content.");
+  const { error } = await supabase.from(CONTENT_REPORTS_TABLE).insert({
+    reporter_id: session.user.id,
+    target_kind: values.kind,
+    target_id: values.targetId,
+    target_label: values.targetLabel,
+    reason: values.reason,
+    detail: values.detail || null,
+  });
+  if (error) {
+    const missing =
+      ["PGRST205", "42P01"].includes(error.code ?? "") ||
+      /does not exist|schema cache/i.test(error.message ?? "");
+    if (missing) throw new Error("Reporting is not available yet. Please contact the site admin.");
+    if (error.code === "23505") throw new Error("You have already reported this. Thank you.");
+    throw new Error(error.message || "Report could not be sent. Please try again.");
+  }
+}

@@ -10,6 +10,7 @@
 // off unsubscribes this device (legacy push-notifications.js).
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import QRCode from "react-qr-code";
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,6 +38,13 @@ import {
   useShareFeedback,
   writeMyToken,
 } from "@/lib/data";
+import {
+  busyByHour,
+  type LaundrySample,
+  laundryQrValue,
+  readLaundrySamples,
+  recordLaundrySample,
+} from "@/lib/data/laundry";
 import { cn } from "@/lib/utils";
 
 function NotifyToggle() {
@@ -117,6 +125,15 @@ export function LaundryPage() {
     return saved === null ? "" : String(saved);
   });
   const [alertsHint, setAlertsHint] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [samples, setSamples] = useState<LaundrySample[]>([]);
+  useEffect(() => {
+    setSamples(readLaundrySamples());
+  }, []);
+  useEffect(() => {
+    if (readyThrough !== null) setSamples(recordLaundrySample(readyThrough));
+  }, [readyThrough]);
+  const busy = busyByHour(samples);
 
   // Legacy on-load hint: a saved token with no live subscription
   // (or no granted permission) on this device gets no push.
@@ -380,6 +397,81 @@ export function LaundryPage() {
               to get notified when your token is ready.
             </p>
           ) : null}
+        </CardContent>
+      </Card>
+      <Card
+        className="glass mx-auto mt-[var(--space-section-gap-sm)] w-full max-w-[var(--dimension-content)] text-left"
+        aria-label="Laundry QR and busy times"
+      >
+        <CardContent className="grid gap-3 px-[var(--space-card-inset)] py-5">
+          <h2 className="text-[length:var(--type-card)] font-extrabold tracking-[length:var(--tracking-tight)]">
+            Share by QR
+          </h2>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full"
+            aria-expanded={showQr}
+            onClick={() => setShowQr((v) => !v)}
+          >
+            {showQr ? "Hide QR code" : "Show QR code"}
+          </Button>
+          {showQr ? (
+            <div className="grid justify-items-center gap-2">
+              <QRCode
+                value={laundryQrValue(`${window.location.origin}${ROUTES.laundry}`, myToken)}
+                level="M"
+                role="img"
+                aria-label="QR code linking to live laundry status"
+                bgColor="var(--qr-bg)"
+                fgColor="var(--qr-fg)"
+                className="h-auto w-full max-w-56 rounded-[var(--radius)] bg-[var(--qr-bg)] p-4"
+              />
+              <p className="text-[length:var(--type-small)] text-cobalt-muted">
+                Scan to open live laundry status
+                {myToken !== null ? ` for token #${formatToken(myToken)}` : ""}.
+              </p>
+            </div>
+          ) : null}
+          <h2 className="text-[length:var(--type-card)] font-extrabold tracking-[length:var(--tracking-tight)]">
+            Busy times on this device
+          </h2>
+          {busy.length ? (
+            <div
+              role="img"
+              aria-label={`Tokens cleared by hour: ${busy.map((b) => `${b.hour}:00 ${b.tokens}`).join(", ")}`}
+            >
+              <ResponsiveContainer width="100%" height={132}>
+                <BarChart
+                  data={busy.map((b) => ({
+                    label: `${String(b.hour).padStart(2, "0")}:00`,
+                    tokens: b.tokens,
+                  }))}
+                  margin={CHART.margin}
+                  barCategoryGap="35%"
+                >
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART.tick} />
+                  <YAxis hide domain={[0, "dataMax"]} />
+                  <Bar
+                    dataKey="tokens"
+                    fill={CHART.barFill}
+                    background={CHART.barBackground}
+                    radius={CHART.barRadiusTop}
+                    isAnimationActive={false}
+                  >
+                    <LabelList dataKey="tokens" position="top" style={CHART.labelStyle} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              <p className="text-[length:var(--type-small)] text-cobalt-muted">
+                From counter changes this device has seen — it fills in as you check back.
+              </p>
+            </div>
+          ) : (
+            <p className="text-[length:var(--type-small)] text-cobalt-muted">
+              No history yet. Busy hours appear here after this device sees the counter move.
+            </p>
+          )}
         </CardContent>
       </Card>
     </section>

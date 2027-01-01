@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDown, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AlertsPanel } from "@/components/dates/alerts-panel";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,19 @@ import {
   useMessShareEnabled,
   useShareFeedback,
 } from "@/lib/data";
+import { todayInIndia } from "@/lib/data/date-format";
+import {
+  MESS_PHOTO_KEY,
+  type MessRatings,
+  ownMealAverage,
+  readMessRatings,
+  setMessRating,
+  swipeDayDelta,
+  wrapDayIndex,
+  writeMessRatings,
+} from "@/lib/data/mess";
 import { useMessFavourites } from "@/lib/store/mess-favourites";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /** Weekly day: heading + its four meals as a 2x2 grid (one
@@ -78,6 +91,16 @@ export function MessPage() {
   const shareEnabled = useMessShareEnabled();
   const [weeklyOpen, setWeeklyOpen] = useState(false);
   const [weeklyDay, setWeeklyDay] = useState<number | null>(null);
+  const [ratings, setRatings] = useState<MessRatings>({});
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [ratingNote, setRatingNote] = useState("");
+  const touchX = useRef<number | null>(null);
+  useEffect(() => {
+    setRatings(readMessRatings());
+    try {
+      setPhoto(localStorage.getItem(MESS_PHOTO_KEY));
+    } catch {}
+  }, []);
   const favourites = useMessFavourites((state) => state.favourites);
   const toggleFavourite = useMessFavourites((state) => state.toggle);
   useEffect(() => {
@@ -121,6 +144,40 @@ export function MessPage() {
   const today = todayMeals(menu, ist);
   const todayName = messDayName(todayDayIndex(ist.day));
 
+  async function rate(meal: string, stars: number) {
+    const next = setMessRating(ratings, todayInIndia(), meal, stars);
+    setRatings(next);
+    writeMessRatings(next);
+    try {
+      const supabase = await getSupabaseBrowserClient();
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) throw new Error("signed out");
+      const { error } = await supabase
+        .from("mess_meal_ratings")
+        .upsert(
+          { user_id: data.user.id, meal_date: todayInIndia(), meal, stars },
+          { onConflict: "user_id,meal_date,meal" },
+        );
+      if (error) throw error;
+      setRatingNote("Rating saved to your account.");
+    } catch {
+      setRatingNote("Rating saved on this device.");
+    }
+  }
+  function onPhoto(file: File | undefined) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result);
+      setPhoto(url);
+      try {
+        localStorage.setItem(MESS_PHOTO_KEY, url);
+      } catch {
+        setRatingNote("Photo shown here; too large to keep on this device.");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
   function todayDayIndex(istDay: number): number {
     return (istDay + 6) % 7;
   }
@@ -279,11 +336,91 @@ export function MessPage() {
                     {meal.items}
                   </p>
                 ) : null}
+                <fieldset
+                  className="mt-auto flex flex-wrap items-center gap-1 border-0 p-0"
+                  aria-label={`Rate ${meal.name}`}
+                >
+                  {[1, 2, 3, 4, 5].map((stars) => {
+                    const mine = ratings[`${todayInIndia()}|${meal.name}`] ?? 0;
+                    return (
+                      <button
+                        key={stars}
+                        type="button"
+                        aria-pressed={mine === stars}
+                        aria-label={`Rate ${meal.name} ${stars} star${stars === 1 ? "" : "s"}`}
+                        className="grid size-11 cursor-pointer place-items-center rounded-full text-cobalt-muted outline-none hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta"
+                        onClick={() => void rate(meal.name, mine === stars ? 0 : stars)}
+                      >
+                        <Star
+                          aria-hidden
+                          className={cn("size-5", stars <= mine && "fill-cobalt-cta text-cobalt-cta")}
+                        />
+                      </button>
+                    );
+                  })}
+                  {ownMealAverage(ratings, meal.name) ? (
+                    <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">
+                      Your average {ownMealAverage(ratings, meal.name)?.average.toFixed(1)}
+                    </span>
+                  ) : null}
+                </fieldset>
               </CardContent>
             </Card>
           ))}
         </div>
       </section>
+
+      <Card className="glass" aria-label="Meal photo">
+        <CardContent className="grid gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <strong className="font-extrabold tracking-tight">Your meal photo</strong>
+              <p className="text-[length:var(--type-small)] text-cobalt-muted">Kept on this device only.</p>
+            </div>
+            <label className="inline-flex min-h-[var(--control-height)] cursor-pointer items-center rounded-[var(--radius)] border border-border px-[var(--button-pad-x)] font-bold">
+              {photo ? "Change photo" : "Add photo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Add a meal photo"
+                onChange={(e) => onPhoto(e.target.files?.[0])}
+              />
+            </label>
+            {photo ? (
+              <Button
+                type="button"
+                variant="secondary"
+                className="min-h-[var(--control-height)] px-[var(--button-pad-x)]"
+                onClick={() => {
+                  setPhoto(null);
+                  try {
+                    localStorage.removeItem(MESS_PHOTO_KEY);
+                  } catch {}
+                }}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+          {photo ? (
+            // Device-local data URL the user just picked; next/image cannot optimise it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo}
+              alt="Your meal"
+              className="max-h-80 w-full rounded-[var(--radius)] object-cover"
+            />
+          ) : null}
+          {ratingNote ? (
+            <p aria-live="polite" className="text-[length:var(--type-small)] text-cobalt-muted">
+              {ratingNote}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <AlertsPanel kind="mess" />
 
       <div>
         <Button
@@ -302,7 +439,20 @@ export function MessPage() {
       </div>
 
       {weeklyOpen ? (
-        <section id="weeklyMenu" aria-label="Full weekly menu" className="flex flex-col gap-4">
+        <section
+          id="weeklyMenu"
+          aria-label="Full weekly menu"
+          className="flex flex-col gap-4"
+          onTouchStart={(e) => {
+            touchX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const delta = swipeDayDelta(touchX.current, e.changedTouches[0].clientX);
+            touchX.current = null;
+            if (delta) setWeeklyDay(wrapDayIndex((weeklyDay ?? todayDayIndex(ist.day)) + delta));
+          }}
+        >
           {/* Day selector: all seven days visible, no scroll. */}
           <fieldset className="m-0 grid min-w-0 grid-cols-7 gap-1.5 border-0 p-0">
             <legend className="sr-only">Week day</legend>

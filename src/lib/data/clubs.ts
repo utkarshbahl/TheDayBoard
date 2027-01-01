@@ -238,8 +238,9 @@ export function parseClubNotes(raw: string | null | undefined): ClubNotes {
     const known = new Set(CLUBS.map((club) => club.name));
     const notes: ClubNotes = {};
     for (const [name, doc] of Object.entries(parsed)) {
-      if (known.has(name) && isRichTextNode(doc) && doc.type === "doc" && richTextHasText(doc)) {
-        notes[name] = doc;
+      if (known.has(name) && isRichTextNode(doc) && doc.type === "doc") {
+        const clean = sanitizeRichText(doc);
+        if (clean && richTextHasText(clean)) notes[name] = clean;
       }
     }
     return notes;
@@ -258,11 +259,124 @@ export function clubCategoryLabel(id: ClubCategoryId): string {
   return CLUB_CATEGORIES.find((category) => category.id === id)?.label ?? id;
 }
 
-/** Groups in legacy label order; a single-category filter keeps one group. */
-export function groupClubs(filter: ClubFilter): { id: ClubCategoryId; label: string; clubs: Club[] }[] {
-  return CLUB_CATEGORIES.filter((category) => filter === "all" || category.id === filter).map((category) => ({
-    id: category.id,
-    label: category.label,
-    clubs: CLUBS.filter((club) => club.category === category.id),
-  }));
+const RICH_TEXT_NODES = new Set([
+  "doc",
+  "paragraph",
+  "heading",
+  "bulletList",
+  "orderedList",
+  "listItem",
+  "hardBreak",
+  "text",
+]);
+const RICH_TEXT_MARKS = new Set(["bold", "italic", "link"]);
+
+function safeRichTextHref(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Defence in depth for stored announcements: strip every node/mark
+ * outside the renderer's allowlist (and unsafe link targets) at
+ * parse time, so nothing downstream can ever see raw markup,
+ * event handlers, or javascript: links. Returns null for a
+ * non-document root.
+ */
+export function sanitizeRichText(node: RichTextNode): RichTextNode | null {
+  if (node.type !== "doc") return null;
+  // Unknown wrappers are unwrapped (children kept, wrapper and its
+  // attributes dropped) so formatted text survives without markup.
+  const clean = (current: RichTextNode): RichTextNode[] => {
+    const content = (current.content ?? []).flatMap(clean);
+    if (!RICH_TEXT_NODES.has(current.type)) return content;
+    const marks = (current.marks ?? []).flatMap((mark) => {
+      if (!RICH_TEXT_MARKS.has(mark.type)) return [];
+      if (mark.type === "link") {
+        const href = safeRichTextHref(mark.attrs?.href);
+        return href ? [{ type: "link", attrs: { href } }] : [];
+      }
+      return [{ type: mark.type }];
+    });
+    return [
+      {
+        type: current.type,
+        ...(current.type === "text" ? { text: current.text ?? "" } : {}),
+        ...(marks.length ? { marks } : {}),
+        ...(current.content ? { content } : {}),
+      },
+    ];
+  };
+  return clean(node)[0] ?? null;
+}
+
+/** Case-insensitive search across name, focus, description, category. */
+export function clubMatchesQuery(club: Club, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  const haystack =
+    `${club.name} ${club.focus} ${club.description} ${clubCategoryLabel(club.category)}`.toLowerCase();
+  return needle.split(/\s+/).every((word) => haystack.includes(word));
+}
+
+/**
+ * Groups in legacy label order; a single-category filter keeps one
+ * group. Empty groups (after search) are dropped so the directory
+ * never shows a heading with nothing under it.
+ */
+export function groupClubs(
+  filter: ClubFilter,
+  query = "",
+): { id: ClubCategoryId; label: string; clubs: Club[] }[] {
+  return CLUB_CATEGORIES.filter((category) => filter === "all" || category.id === filter)
+    .map((category) => ({
+      id: category.id,
+      label: category.label,
+      clubs: CLUBS.filter((club) => club.category === category.id && clubMatchesQuery(club, query)),
+    }))
+    .filter((group) => group.clubs.length > 0);
+}
+
+// --- Event reminders (opt-in, this device only) --------------------
+// There is no club-events table, so a reminder opt-in is stored
+// locally and labelled as such; it never claims a push will arrive.
+export const CLUB_REMINDERS_STORAGE_KEY = "dayboard-club-event-reminders-v1";
+
+export function parseClubReminders(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const known = new Set(CLUBS.map((club) => club.name));
+    return [...new Set(parsed.filter((name): name is string => typeof name === "string" && known.has(name)))];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleClubReminder(reminders: readonly string[], clubName: string): string[] {
+  return reminders.includes(clubName)
+    ? reminders.filter((name) => name !== clubName)
+    : [...reminders, clubName];
+}
+
+export function loadClubReminders(): string[] {
+  try {
+    return parseClubReminders(localStorage.getItem(CLUB_REMINDERS_STORAGE_KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function saveClubReminders(reminders: readonly string[]): void {
+  try {
+    localStorage.setItem(CLUB_REMINDERS_STORAGE_KEY, JSON.stringify(reminders));
+  } catch {
+    // Device-local opt-in is best-effort.
+  }
 }

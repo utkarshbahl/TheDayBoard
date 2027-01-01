@@ -194,3 +194,95 @@ export async function fetchBusSchedule(): Promise<BusSchedule> {
   if (!schedule) throw new Error("Saved bus schedule has an invalid format.");
   return schedule;
 }
+
+// --- Pin route, faded timeline, ICS export, delay report ---
+export const BUS_PIN_KEY = "thedayboard-bus-pin-v1";
+export const BUS_REPORTS_KEY = "thedayboard-bus-reports-v1";
+export interface PinnedRoute {
+  from: string;
+  to: string;
+}
+export function parsePinnedRoute(raw: unknown): PinnedRoute | null {
+  const r = raw as PinnedRoute | null;
+  return r && typeof r.from === "string" && typeof r.to === "string" && r.from && r.to
+    ? { from: r.from, to: r.to }
+    : null;
+}
+export type TimelineState = "past" | "next" | "later";
+export interface TimelineEntry extends BusEntry {
+  state: TimelineState;
+  waitMinutes: number;
+}
+/** Today's departures for a route, past ones faded by the UI. */
+export function todayTimeline(
+  schedule: BusSchedule,
+  ist: IstParts,
+  route: PinnedRoute,
+  isHoliday = false,
+): TimelineEntry[] {
+  const entries = [...schedule.weekday, ...schedule.weekend]
+    .filter((e) => e.from === route.from && e.to === route.to)
+    .filter((e) => (isHoliday ? e.days.includes(0) || e.days.includes(6) : e.days.includes(ist.day)));
+  const seen = new Set<string>();
+  const unique: BusEntry[] = [];
+  for (const e of entries) {
+    const k = e.time;
+    if (!seen.has(k)) {
+      seen.add(k);
+      unique.push(e);
+    }
+  }
+  const sorted = unique.sort((a, b) => toMinutes(a.time) - toMinutes(b.time));
+  let nextMarked = false;
+  return sorted.map((e) => {
+    const waitMinutes = toMinutes(e.time) - ist.minuteOfDay;
+    const state: TimelineState = waitMinutes < 0 ? "past" : nextMarked ? "later" : "next";
+    if (state === "next") nextMarked = true;
+    return { ...e, state, waitMinutes };
+  });
+}
+const icsEscape = (s: string) =>
+  s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+/** One departure as an .ics event (IST wall time, Asia/Kolkata TZID). */
+export function busIcs(next: NextBus, dateIso: string, stamp = new Date()): string {
+  const [h, m] = next.time.split(":").map(Number);
+  const endTotal = h * 60 + m + 30;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const day = dateIso.replace(/-/g, "");
+  const dt = (total: number) => `${day}T${pad(Math.floor(total / 60) % 24)}${pad(total % 60)}00`;
+  const stampStr = stamp
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//TheDayBoard//Bus//EN",
+    "BEGIN:VEVENT",
+    `UID:bus-${day}-${next.time.replace(":", "")}-${icsEscape(next.from)}-${icsEscape(next.to)}@thedayboard`,
+    `DTSTAMP:${stampStr}`,
+    `DTSTART;TZID=Asia/Kolkata:${dt(h * 60 + m)}`,
+    `DTEND;TZID=Asia/Kolkata:${dt(endTotal)}`,
+    `SUMMARY:${icsEscape(`Bus ${next.from} → ${next.to}`)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+export const BUS_REPORT_KINDS = ["late", "missed", "crowded", "wrong-time"] as const;
+export type BusReportKind = (typeof BUS_REPORT_KINDS)[number];
+export interface BusReport {
+  at: number;
+  kind: BusReportKind;
+  from: string;
+  to: string;
+  time: string;
+  note: string;
+}
+export function makeBusReport(
+  kind: BusReportKind,
+  entry: { from: string; to: string; time: string },
+  note = "",
+  at = Date.now(),
+): BusReport {
+  return { at, kind, from: entry.from, to: entry.to, time: entry.time, note: note.trim().slice(0, 280) };
+}

@@ -540,3 +540,64 @@ export async function loadCodingScores(
   onUpdate(new Map(scores), "done");
   return scores;
 }
+
+// --- Rating history graph (real Codeforces contest history only) ---
+export interface RatingPoint {
+  /** Epoch ms of the contest rating update. */
+  at: number;
+  rating: number;
+  contest: string;
+}
+
+const cfRatingHistorySchema = z.object({
+  status: z.string(),
+  result: z.array(
+    z.object({
+      contestName: z.string().nullable().optional(),
+      ratingUpdateTimeSeconds: z.number(),
+      newRating: z.number(),
+    }),
+  ),
+});
+
+/**
+ * Parse a Codeforces user.rating response. Only real contest
+ * updates become points — no interpolation, no invented history;
+ * anything malformed yields no points rather than a guessed line.
+ */
+export function parseRatingHistory(payload: unknown): RatingPoint[] {
+  const parsed = cfRatingHistorySchema.safeParse(payload);
+  if (!parsed.success || parsed.data.status !== "OK") return [];
+  return parsed.data.result
+    .filter((entry) => Number.isFinite(entry.newRating) && entry.ratingUpdateTimeSeconds > 0)
+    .map((entry) => ({
+      at: entry.ratingUpdateTimeSeconds * 1000,
+      rating: entry.newRating,
+      contest: entry.contestName ?? "",
+    }))
+    .sort((a, b) => a.at - b.at);
+}
+
+/** Merge two histories onto one time axis for a two-line chart. */
+export function mergeRatingHistories(
+  first: readonly RatingPoint[],
+  second: readonly RatingPoint[],
+): { at: number; first: number | null; second: number | null }[] {
+  const times = [...new Set([...first, ...second].map((point) => point.at))].sort((a, b) => a - b);
+  const atOrBefore = (points: readonly RatingPoint[], at: number): number | null => {
+    let value: number | null = null;
+    for (const point of points) {
+      if (point.at > at) break;
+      value = point.rating;
+    }
+    return value;
+  };
+  return times.map((at) => ({ at, first: atOrBefore(first, at), second: atOrBefore(second, at) }));
+}
+
+export async function fetchRatingHistory(handle: string): Promise<RatingPoint[]> {
+  const payload: unknown = await fetchJson(
+    `${CODING_URLS.codeforcesApi}user.rating?handle=${encodeURIComponent(handle)}`,
+  );
+  return parseRatingHistory(payload);
+}

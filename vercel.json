@@ -95,5 +95,11 @@
             "destination": "/:path",
             "permanent": false
         }
+    ],
+    "crons": [
+        {
+            "path": "/api/cron/alerts",
+            "schedule": "30 1 * * *"
+        }
     ]
 }

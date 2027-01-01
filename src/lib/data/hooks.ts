@@ -154,3 +154,29 @@ export function usePushState(): [PushState, (state: PushState) => void] {
   }, []);
   return [state, setState];
 }
+
+/**
+ * Honest "updated X ago" age for a query's dataUpdatedAt, shown on
+ * the dashboard when offline / a refresh failed so saved data never
+ * pretends to be live. Null when there is no real update time yet
+ * (initialDataUpdatedAt: 0 placeholders, invalid or future stamps).
+ */
+export function formatUpdatedAge(updatedAt: number, now: number = Date.now()): string | null {
+  if (!Number.isFinite(updatedAt) || updatedAt <= 0) return null;
+  const ageMs = now - updatedAt;
+  if (ageMs < 0) return null;
+  const minutes = Math.floor(ageMs / 60_000);
+  if (minutes < 1) return "updated just now";
+  if (minutes < 60) return `updated ${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `updated ${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `updated ${days}d ago`;
+}
+
+/** Offline/error status line with the data age, e.g. "Offline · updated 5 min ago". */
+export function offlineUpdatedText(updatedAt: number, options: { online: boolean; now?: number }): string {
+  const age = formatUpdatedAge(updatedAt, options.now);
+  const base = options.online ? "Couldn't refresh" : "Offline";
+  return age ? `${base} · ${age}` : `${base} · saved data`;
+}

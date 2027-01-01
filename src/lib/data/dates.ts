@@ -225,3 +225,46 @@ export async function fetchAcademicDates(): Promise<AcademicDate[]> {
     ),
   ]);
 }
+
+// --- Week / list views + today timeline ---
+export interface WeekDay {
+  iso: string;
+  weekday: number;
+  events: AcademicDate[];
+  isToday: boolean;
+}
+/** Monday-first week containing todayIso, events from real rows only. */
+export function weekView(rows: AcademicDate[], todayIso: string): WeekDay[] {
+  const today = dateByISO(todayIso);
+  const monday = plusDays(today, -((today.getUTCDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = plusDays(monday, i);
+    const iso = isoDate(day);
+    const events = rows.filter((r) => r.starts_on <= iso && (r.ends_on ?? r.starts_on) >= iso);
+    return { iso, weekday: day.getUTCDay(), events: sortByPriority(events), isToday: iso === todayIso };
+  });
+}
+export interface ListEntry extends AcademicDate {
+  daysAway: number;
+  ongoing: boolean;
+}
+/** Upcoming + ongoing dates, soonest first, no cap. */
+export function listView(rows: AcademicDate[], todayIso: string): ListEntry[] {
+  return rows
+    .filter((r) => (r.ends_on ?? r.starts_on) >= todayIso)
+    .sort(
+      (a, b) =>
+        a.starts_on.localeCompare(b.starts_on) || typePriority(a.date_type) - typePriority(b.date_type),
+    )
+    .map((r) => ({
+      ...r,
+      ongoing: r.starts_on <= todayIso,
+      daysAway: Math.max(0, differenceInCalendarDays(dateByISO(r.starts_on), dateByISO(todayIso))),
+    }));
+}
+/** Today's entries for the timeline strip; empty means a plain day. */
+export function todayTimeline(rows: AcademicDate[], todayIso: string): AcademicDate[] {
+  return sortByPriority(
+    rows.filter((r) => r.starts_on <= todayIso && (r.ends_on ?? r.starts_on) >= todayIso),
+  );
+}

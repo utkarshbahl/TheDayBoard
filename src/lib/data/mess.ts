@@ -137,3 +137,56 @@ export async function fetchMessMenu(): Promise<MessMenu> {
   if (!menu) throw new Error("Saved mess menu has an invalid format.");
   return menu;
 }
+
+// --- Swipe, own ratings, meal photo (device-local; sync table in migration) ---
+export const MESS_RATINGS_KEY = "thedayboard-mess-ratings-v1";
+export const MESS_PHOTO_KEY = "thedayboard-mess-photo-v1";
+export type MessRatings = Record<string, number>; // "YYYY-MM-DD|Meal" -> 1..5
+export function swipeDayDelta(startX: number, endX: number, threshold = 48): -1 | 0 | 1 {
+  const dx = endX - startX;
+  return dx <= -threshold ? 1 : dx >= threshold ? -1 : 0;
+}
+export const wrapDayIndex = (day: number) => ((day % 7) + 7) % 7;
+export function ratingKey(dateIso: string, meal: string): string {
+  return `${dateIso}|${meal}`;
+}
+export function parseMessRatings(raw: unknown): MessRatings {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).filter(
+      ([, v]) => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 5,
+    ),
+  ) as MessRatings;
+}
+export function setMessRating(
+  ratings: MessRatings,
+  dateIso: string,
+  meal: string,
+  stars: number,
+): MessRatings {
+  const next = { ...ratings };
+  if (stars >= 1 && stars <= 5) next[ratingKey(dateIso, meal)] = stars;
+  else delete next[ratingKey(dateIso, meal)];
+  return next;
+}
+/** Own average for a meal across days rated on this device; null if none. */
+export function ownMealAverage(ratings: MessRatings, meal: string): { average: number; days: number } | null {
+  const values = Object.entries(ratings)
+    .filter(([k]) => k.endsWith(`|${meal}`))
+    .map(([, v]) => v);
+  return values.length
+    ? { average: values.reduce((a, b) => a + b, 0) / values.length, days: values.length }
+    : null;
+}
+export function readMessRatings(): MessRatings {
+  try {
+    return parseMessRatings(JSON.parse(localStorage.getItem(MESS_RATINGS_KEY) || "{}"));
+  } catch {
+    return {};
+  }
+}
+export function writeMessRatings(ratings: MessRatings): void {
+  try {
+    localStorage.setItem(MESS_RATINGS_KEY, JSON.stringify(ratings));
+  } catch {}
+}

@@ -5,9 +5,14 @@
 // bests as plain text on the hub and cards. Nine games, all local
 // play; scores persist to localStorage bests + game_events.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { UI_CONSTANTS } from "@/lib/config/site";
 import {
+  clearWeeklyEntries,
+  deriveAchievements,
+  GAME_BEST_KEYS,
   GAME_IDS,
   GAME_META,
   GAMES_CONFIG,
@@ -17,10 +22,19 @@ import {
   type GameStreak,
   type GamesIdentity,
   heartbeatGamePresence,
+  isPersonalBest,
   loadGamePersonalBests,
   loadGameStreak,
   loadGamesIdentity,
+  loadWeeklyEntries,
+  loadWeeklyOptIn,
+  readBest,
+  readLocalBest,
   recordGameEvent,
+  recordWeeklyEntry,
+  saveWeeklyOptIn,
+  type WeeklyEntry,
+  weeklyLeaderboard,
 } from "@/lib/data/games";
 import { cn } from "@/lib/utils";
 import { MergeGame, MinesGame, SnakeGame } from "./merge-snake-mines";
@@ -75,6 +89,14 @@ export function GamesPage() {
   });
   const [streak, setStreak] = useState<GameStreak | null>(null);
   const [bests, setBests] = useState<GamePersonalBests | null>(null);
+  const [weeklyOptIn, setWeeklyOptIn] = useState(false);
+  const [weeklyEntries, setWeeklyEntries] = useState<WeeklyEntry[]>([]);
+  const bestBeforeRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setWeeklyOptIn(loadWeeklyOptIn());
+    setWeeklyEntries(loadWeeklyEntries());
+  }, []);
   const altRef = useRef<(() => void) | null>(null);
   const stageRef = useRef<HTMLElement>(null);
   const identityRef = useRef(identity);
@@ -155,6 +177,7 @@ export function GamesPage() {
       return;
     }
     const meta = GAME_META[game];
+    bestBeforeRef.current = readLocalBest(game);
     setOverlay({
       kind: "start",
       icon: meta.icon,
@@ -169,6 +192,16 @@ export function GamesPage() {
 
   const onRecord = useCallback(
     (event: GameEvent) => {
+      // Weekly board is opt-in and device-local; recordWeeklyEntry
+      // itself enforces the opt-in.
+      setWeeklyEntries(
+        recordWeeklyEntry({
+          game: event.game,
+          score: event.score,
+          label: identityRef.current.label,
+          at: new Date().toISOString(),
+        }),
+      );
       void recordGameEvent(event, identityRef.current).then((recorded) => {
         if (recorded) void refreshStats(identityRef.current);
       });
@@ -191,6 +224,8 @@ export function GamesPage() {
         actionLabel: "Play again",
         altLabel: end.altLabel,
         burst: true,
+        personalBest:
+          end.personalBest ?? isPersonalBest(current, bestBeforeRef.current, readLocalBest(current)),
       });
     },
     [current],
@@ -281,6 +316,20 @@ export function GamesPage() {
               );
             })}
           </div>
+          <WeeklyAndAchievements
+            optIn={weeklyOptIn}
+            entries={weeklyEntries}
+            streak={streak}
+            bests={bests}
+            onToggleOptIn={(next) => {
+              saveWeeklyOptIn(next);
+              setWeeklyOptIn(next);
+            }}
+            onClear={() => {
+              clearWeeklyEntries();
+              setWeeklyEntries([]);
+            }}
+          />
         </>
       ) : (
         <>
@@ -325,5 +374,117 @@ export function GamesPage() {
         />
       ) : null}
     </section>
+  );
+}
+
+function WeeklyAndAchievements({
+  optIn,
+  entries,
+  streak,
+  bests,
+  onToggleOptIn,
+  onClear,
+}: {
+  optIn: boolean;
+  entries: WeeklyEntry[];
+  streak: GameStreak | null;
+  bests: GamePersonalBests | null;
+  onToggleOptIn: (next: boolean) => void;
+  onClear: () => void;
+}) {
+  const board = weeklyLeaderboard(entries, new Date());
+  const localBests = Object.fromEntries(
+    (Object.keys(GAME_BEST_KEYS) as (keyof typeof GAME_BEST_KEYS)[]).map((game) => [game, readBest(game)]),
+  );
+  const achievements = deriveAchievements({
+    streakCurrent: Number(streak?.current) || 0,
+    streakLongest: Number(streak?.longest) || 0,
+    totalPlays: Number(bests?.totalPlays) || 0,
+    gamesPlayed: (bests?.games ?? []).filter((entry) => Number(entry.plays) > 0).length,
+    localBests,
+  });
+  return (
+    <div className="grid gap-3 compact:grid-cols-2">
+      <Card className="glass">
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">This week</h2>
+            <Button
+              type="button"
+              variant={optIn ? "primary" : "secondary"}
+              size="compact"
+              aria-pressed={optIn}
+              onClick={() => onToggleOptIn(!optIn)}
+            >
+              {optIn ? "Weekly board on" : "Join weekly board"}
+            </Button>
+          </div>
+          <p className="text-sm font-medium text-cobalt-muted">
+            Opt-in and stored on this device only — it ranks scores played here this week, not the whole
+            campus.
+          </p>
+          {!optIn ? (
+            <p className="text-sm font-medium text-cobalt-muted">
+              Turn it on and finished games start counting from your next game.
+            </p>
+          ) : board.length === 0 ? (
+            <p className="text-sm font-medium text-cobalt-muted">
+              No finished games yet this week. Play one to get on the board.
+            </p>
+          ) : (
+            <div className="grid gap-3">
+              {board.map(({ game, entries: gameEntries }) => (
+                <div key={game}>
+                  <p className="font-extrabold">
+                    {GAME_META[game].icon} {GAME_META[game].name}
+                  </p>
+                  <ol className="mt-1 grid gap-1">
+                    {gameEntries.map((entry, index) => (
+                      <li
+                        key={`${entry.at}-${entry.label}-${entry.score}`}
+                        className="flex items-baseline justify-between gap-3 text-sm font-medium text-cobalt-muted"
+                      >
+                        <span className="min-w-0 truncate">
+                          {index + 1}. {entry.label}
+                        </span>
+                        <span className="font-extrabold text-cobalt-text tabular-nums">
+                          {entry.score} {GAME_META[game].unit}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+              <Button type="button" variant="secondary" size="compact" onClick={onClear}>
+                Clear this device&apos;s weekly scores
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      <Card className="glass">
+        <CardContent className="flex flex-col gap-3">
+          <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">Achievements</h2>
+          <ul className="flex flex-wrap gap-2">
+            {achievements.map((achievement) => (
+              <li key={achievement.id}>
+                <Badge
+                  variant={achievement.earned ? "default" : "outline"}
+                  className={achievement.earned ? undefined : "opacity-60"}
+                  title={achievement.detail}
+                >
+                  <span aria-hidden>{achievement.icon}</span> {achievement.label}
+                  {achievement.earned ? " ✓" : ""}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm font-medium text-cobalt-muted">
+            Badges come from your real streak, plays, and personal bests — hover or long-press a badge to see
+            what earns it.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

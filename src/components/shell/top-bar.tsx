@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Brand, BrandMark } from "@/components/shell/brand";
+import { QuickSearch } from "@/components/shell/quick-search";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { FrostGlass } from "@/components/ui/liquid-glass";
 import { ROUTES } from "@/lib/config/routes";
@@ -133,8 +134,9 @@ export function TopBar() {
           })}
         </div>
 
-        {/* Actions, legacy order: profile first, then theme. */}
+        {/* Actions: search, then legacy order profile, theme. */}
         <div className="ml-auto flex shrink-0 items-center gap-2 min901:max1200:gap-[var(--space-md)] max700:gap-[var(--space-xs)]">
+          <QuickSearch />
           {identity ? (
             <Link
               href={ROUTES.profile}

@@ -14,6 +14,8 @@ const JamPlayerHost = dynamic(
   { ssr: false },
 );
 
+import { InstallPrompt } from "@/components/shell/install-prompt";
+import { PullToRefresh } from "@/components/shell/pull-to-refresh";
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
@@ -125,6 +127,8 @@ export function AppShell({
         </div>
         <SiteFooter />
         <QuickNav />
+        <PullToRefresh />
+        <InstallPrompt />
         <JamHandyBar />
         <JamPlayerHost />
       </div>

@@ -268,23 +268,41 @@ export function CustomisationPanel() {
     setDepth(next.customisation.depth !== "off");
   };
 
-  const choose = async (next: SiteCustomisationState) => {
-    const previous = state;
+  // Preview before publishing: choosing only previews on this
+  // device; nothing reaches everyone until Publish is pressed, and
+  // Discard restores the published look.
+  const [publishing, setPublishing] = useState(false);
+  const published = query.data ?? null;
+  const hasUnpublished =
+    draft !== null && published !== null && JSON.stringify(draft) !== JSON.stringify(published);
+
+  const choose = (next: SiteCustomisationState) => {
     setDraft(next);
     applyPreview(next);
-    setMessage("");
+    setMessage("Previewing on this device only — publish to apply it for everyone.");
+  };
+
+  const publish = async () => {
+    if (!draft) return;
+    setPublishing(true);
     try {
-      await saveSiteCustomisation(next);
-      setMessage("Saved. Everyone picks this up on next load.");
+      await saveSiteCustomisation(draft);
+      setMessage("Published. Everyone picks this up on next load.");
       await query.refetch();
       setDraft(null);
     } catch (error) {
-      if (previous) {
-        setDraft(previous);
-        applyPreview(previous);
-      }
-      setMessage(`Could not save: ${error instanceof Error ? error.message : "unknown error"}`);
+      setMessage(
+        `Could not publish: ${error instanceof Error ? error.message : "unknown error"} Your preview is still only on this device.`,
+      );
+    } finally {
+      setPublishing(false);
     }
+  };
+
+  const discardPreview = () => {
+    if (published) applyPreview(published);
+    setDraft(null);
+    setMessage("Preview discarded. The published look is unchanged.");
   };
 
   let currentSection = "";
@@ -292,7 +310,7 @@ export function CustomisationPanel() {
     <Panel
       kicker="Website look"
       title="Customisation"
-      blurb="Default look for the entire website. The wallpaper and every other choice apply to everyone, in light and dark mode."
+      blurb="Default look for the entire website. Choices preview on this device first; Publish applies them to everyone, in light and dark mode."
     >
       <QueryState query={query} loadingLabel="Loading customisation defaults...">
         {() =>
@@ -326,7 +344,7 @@ export function CustomisationPanel() {
                       size="compact"
                       variant={state.wallpaperTheme === theme.id ? "primary" : "secondary"}
                       aria-pressed={state.wallpaperTheme === theme.id}
-                      onClick={() => void choose({ ...state, wallpaperTheme: theme.id })}
+                      onClick={() => choose({ ...state, wallpaperTheme: theme.id })}
                     >
                       {theme.label}
                     </Button>
@@ -377,7 +395,7 @@ export function CustomisationPanel() {
                   variant="secondary"
                   className="w-full compact:w-auto"
                   onClick={() =>
-                    void choose({
+                    choose({
                       wallpaperTheme: DEFAULT_WALLPAPER_THEME,
                       customisation: { ...DEFAULT_CUSTOMISATION },
                     })
@@ -385,6 +403,28 @@ export function CustomisationPanel() {
                 >
                   Reset to defaults
                 </Button>
+                {hasUnpublished ? (
+                  <>
+                    <Button
+                      type="button"
+                      className="w-full compact:w-auto"
+                      disabled={publishing}
+                      aria-busy={publishing || undefined}
+                      onClick={() => void publish()}
+                    >
+                      {publishing ? "Publishing…" : "Publish for everyone"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="w-full compact:w-auto"
+                      disabled={publishing}
+                      onClick={discardPreview}
+                    >
+                      Discard preview
+                    </Button>
+                  </>
+                ) : null}
                 <StatusMessage text={message} />
               </div>
             </div>
