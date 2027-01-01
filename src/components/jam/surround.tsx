@@ -109,7 +109,7 @@ function normalizeLabel(label: string): string {
 }
 
 export function Surround({ supabase }: { supabase: JamClient }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<JamSearchResult[]>([]);

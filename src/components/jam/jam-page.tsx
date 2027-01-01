@@ -156,7 +156,7 @@ export function JamPage() {
   const [joinCode, setJoinCode] = useState("");
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(true);
 
   const [room, setRoom] = useState<JamRoom | null>(null);
   const [queue, setQueue] = useState<JamQueueItem[]>([]);
@@ -1448,7 +1448,7 @@ export function JamPage() {
 
       {phase === "lobby" && (
         <>
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-4 min701:grid-cols-2">
             {myRoom ? (
               <Card className="glass">
                 <CardContent className="flex flex-col gap-3 p-4">
