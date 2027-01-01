@@ -7,7 +7,7 @@ import {
   inQuietHours,
   parseAlertPrefs,
 } from "@/lib/data/alerts";
-import { makeBusReport, parsePinnedRoute, todayTimeline } from "@/lib/data/bus";
+import { parsePinnedRoute, todayTimeline } from "@/lib/data/bus";
 import { type AcademicDate, todayTimeline as datesToday, listView, weekView } from "@/lib/data/dates";
 import { DEFAULT_BUS_SCHEDULE } from "@/lib/data/defaults";
 import { appendLaundrySample, busyByHour, laundryQrValue } from "@/lib/data/laundry";
@@ -45,7 +45,7 @@ describe("mess swipe + ratings", () => {
   });
 });
 
-describe("bus pin/timeline/report", () => {
+describe("bus pin/timeline", () => {
   it("pin parse rejects junk", () => {
     expect(parsePinnedRoute({ from: "A", to: "B" })).toEqual({ from: "A", to: "B" });
     expect(parsePinnedRoute({ from: "" })).toBeNull();
@@ -66,9 +66,6 @@ describe("bus pin/timeline/report", () => {
       route,
     );
     expect(late.every((e) => e.state === "past")).toBe(true);
-  });
-  it("report trims note", () => {
-    expect(makeBusReport("late", { from: "A", to: "B", time: "09:30" }, "  x  ", 1).note).toBe("x");
   });
 });
 

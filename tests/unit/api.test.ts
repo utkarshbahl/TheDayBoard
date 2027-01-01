@@ -114,7 +114,7 @@ describe("GET /api/site-config", () => {
     const { GET } = await import("@/app/api/site-config/route");
     const response = GET(new Request("https://example.com/api/site-config"));
     expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(response.headers.get("Cache-Control")).toBe("public, s-maxage=3600, stale-while-revalidate=86400");
     const body = await response.json();
     expect(body).toEqual({
       supabaseUrl: FAKE_ENV.SUPABASE_URL,

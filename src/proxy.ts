@@ -26,14 +26,30 @@ import {
 // through and everything else redirects to
 // /signin?config=unavailable. API routes get a 401 JSON body.
 
-const VISIBILITY_CACHE_MS = 10_000;
+const VISIBILITY_CACHE_MS = 60_000;
 let visibilityCache: { at: number; rows: Record<string, boolean> | null } | null = null;
 
 /** site_section_visibility rows (anyone-can-view RLS), briefly cached. */
+let visibilityRefreshing = false;
+
 async function fetchVisibility(): Promise<Record<string, boolean> | null> {
-  if (visibilityCache && Date.now() - visibilityCache.at < VISIBILITY_CACHE_MS) {
+  // Stale-while-revalidate: this runs in the proxy on EVERY page
+  // request, so never make navigation wait on a Sydney round-trip
+  // when we already have rows — serve them and refresh behind.
+  // Only a cold instance (no cache at all) waits, once.
+  if (visibilityCache) {
+    if (Date.now() - visibilityCache.at >= VISIBILITY_CACHE_MS && !visibilityRefreshing) {
+      visibilityRefreshing = true;
+      void refreshVisibility().finally(() => {
+        visibilityRefreshing = false;
+      });
+    }
     return visibilityCache.rows;
   }
+  return refreshVisibility();
+}
+
+async function refreshVisibility(): Promise<Record<string, boolean> | null> {
   const config = getSupabaseEnvConfig();
   if (!config) return null;
   try {

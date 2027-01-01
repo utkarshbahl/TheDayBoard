@@ -1123,15 +1123,6 @@ html[data-glassstyle="prism"] {
 html[data-theme="dusk"][data-glassstyle="prism"] {
   --glass-fill: var(--nav-frosted-fill);
 }
-/* Phone GPUs: backdrop blur is the most expensive paint on the
-   site (fixed nav/rail/dock re-blur every scroll frame). Cap the
-   radius on coarse pointers — same frosted look, far less work.
-   Desktop keeps the Admin-chosen blur exactly. */
-@media (pointer: coarse) {
-  html[data-glass][data-blur][data-glassstyle] {
-    --glass-blur: blur(12px) saturate(1.2);
-  }
-}
 html[data-borders="default"] {
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
 }

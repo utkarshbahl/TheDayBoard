@@ -195,9 +195,8 @@ export async function fetchBusSchedule(): Promise<BusSchedule> {
   return schedule;
 }
 
-// --- Pin route, faded timeline, ICS export, delay report ---
+// --- Pin route, faded timeline ---
 export const BUS_PIN_KEY = "thedayboard-bus-pin-v1";
-export const BUS_REPORTS_KEY = "thedayboard-bus-reports-v1";
 export interface PinnedRoute {
   from: string;
   to: string;
@@ -240,22 +239,4 @@ export function todayTimeline(
     if (state === "next") nextMarked = true;
     return { ...e, state, waitMinutes };
   });
-}
-export const BUS_REPORT_KINDS = ["late", "missed", "crowded", "wrong-time"] as const;
-export type BusReportKind = (typeof BUS_REPORT_KINDS)[number];
-export interface BusReport {
-  at: number;
-  kind: BusReportKind;
-  from: string;
-  to: string;
-  time: string;
-  note: string;
-}
-export function makeBusReport(
-  kind: BusReportKind,
-  entry: { from: string; to: string; time: string },
-  note = "",
-  at = Date.now(),
-): BusReport {
-  return { at, kind, from: entry.from, to: entry.to, time: entry.time, note: note.trim().slice(0, 280) };
 }

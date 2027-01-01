@@ -38,17 +38,7 @@ import {
   useShareFeedback,
   WALK_BUFFER_OPTIONS,
 } from "@/lib/data";
-import {
-  BUS_PIN_KEY,
-  BUS_REPORT_KINDS,
-  BUS_REPORTS_KEY,
-  type BusReportKind,
-  makeBusReport,
-  type PinnedRoute,
-  parsePinnedRoute,
-  todayTimeline,
-} from "@/lib/data/bus";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { BUS_PIN_KEY, type PinnedRoute, parsePinnedRoute, todayTimeline } from "@/lib/data/bus";
 import { cn } from "@/lib/utils";
 
 function NextBusCard({ title, next }: { title: string; next: NextBus | undefined }) {
@@ -96,9 +86,6 @@ export function BusPage() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [buffer, setBuffer] = useState<number>(() => (typeof window === "undefined" ? 10 : readWalkBuffer()));
   const [pin, setPin] = useState<PinnedRoute | null>(null);
-  const [reportNote, setReportNote] = useState("");
-  const [reportKind, setReportKind] = useState<BusReportKind>("late");
-  const [reportState, setReportState] = useState("");
   useEffect(() => {
     try {
       setPin(parsePinnedRoute(JSON.parse(localStorage.getItem(BUS_PIN_KEY) || "null")));
@@ -148,32 +135,6 @@ export function BusPage() {
       if (next) localStorage.setItem(BUS_PIN_KEY, JSON.stringify(next));
       else localStorage.removeItem(BUS_PIN_KEY);
     } catch {}
-  }
-  async function submitReport() {
-    if (!nextFromCampus) return;
-    const report = makeBusReport(reportKind, nextFromCampus, reportNote);
-    try {
-      const saved = JSON.parse(localStorage.getItem(BUS_REPORTS_KEY) || "[]") as unknown[];
-      localStorage.setItem(BUS_REPORTS_KEY, JSON.stringify([...saved, report]));
-    } catch {}
-    try {
-      const supabase = await getSupabaseBrowserClient();
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) throw new Error("signed out");
-      const { error } = await supabase.from("bus_reports").insert({
-        user_id: data.user.id,
-        kind: report.kind,
-        from_stop: report.from,
-        to_stop: report.to,
-        departure_time: report.time,
-        note: report.note,
-      });
-      if (error) throw error;
-      setReportState("Report sent. Thank you.");
-    } catch {
-      setReportState("Report saved on this device; sending is not available yet.");
-    }
-    setReportNote("");
   }
   function pickBuffer(minutes: number) {
     setBuffer(minutes);
@@ -313,50 +274,6 @@ export function BusPage() {
           Pin a route in the full schedule to see its day timeline here.
         </p>
       )}
-
-      {nextFromCampus ? (
-        <Card className="glass" aria-label="Report a bus">
-          <CardContent className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-[length:var(--type-small)] font-bold">
-                Report
-                <select
-                  aria-label="Report type"
-                  value={reportKind}
-                  onChange={(e) => setReportKind(e.target.value as BusReportKind)}
-                  className="min-h-[var(--control-height)] rounded-[var(--radius-inner)] border border-border bg-transparent px-2"
-                >
-                  {BUS_REPORT_KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {k.replace("-", " ")}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <input
-                aria-label="Report note"
-                value={reportNote}
-                onChange={(e) => setReportNote(e.target.value)}
-                placeholder="Optional note"
-                maxLength={280}
-                className="min-h-[var(--control-height)] min-w-40 flex-1 rounded-[var(--radius-inner)] border border-border bg-transparent px-3"
-              />
-              <Button
-                type="button"
-                className="min-h-[var(--control-height)] px-[var(--button-pad-x)]"
-                onClick={() => void submitReport()}
-              >
-                Send report
-              </Button>
-            </div>
-            {reportState ? (
-              <p aria-live="polite" className="text-[length:var(--type-small)] text-cobalt-muted">
-                {reportState}
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
-      ) : null}
 
       <AlertsPanel kind="bus" />
 

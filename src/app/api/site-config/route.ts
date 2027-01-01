@@ -22,7 +22,12 @@ function handler(request: Request): Response {
       vapidPublicKey: requireServerEnv("VAPID_PUBLIC_KEY"),
       vapidSubject: requireServerEnv("VAPID_SUBJECT"),
     };
-    return jsonResponse(cfg, 200, { "Cache-Control": "private, no-store" });
+    // Public browser config only (anon key + VAPID public key — the
+    // same values every browser receives). CDN-cache it so page
+    // loading never waits on a function invocation for config.
+    return jsonResponse(cfg, 200, {
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+    });
   } catch (error) {
     if (isMissingServerEnvError(error)) return errorResponse("Not configured", 503);
     throw error;
