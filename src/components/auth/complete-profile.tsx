@@ -95,7 +95,7 @@ export function CompleteProfile({
     <Dialog open={open} onOpenChange={() => undefined}>
       <DialogContent
         hideClose
-        className="glass max-w-[var(--dimension-modal-sm)]"
+        className="max-w-[var(--dimension-modal-sm)]"
         onEscapeKeyDown={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}

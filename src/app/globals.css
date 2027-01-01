@@ -137,6 +137,7 @@
   --z-overlay: 50;
   --z-popup: 60;
   --z-top: 100;
+  --z-dropdown: 110;
   /* Sign-in Google button exact legacy slim height. */
   --google-button-height: 52px;
   /* Central layout grid templates — never grid-cols-[...] literals. */
@@ -1076,10 +1077,10 @@ html[data-glow="strong"] {
     0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
 }
 html[data-wallpaperdim="soft"] {
-  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 38%, transparent);
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 78%, transparent);
 }
 html[data-wallpaperdim="strong"] {
-  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 66%, transparent);
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 92%, transparent);
 }
 html[data-corners="less"] {
   --radius: 16px;
@@ -1153,8 +1154,9 @@ html[data-docklabels="hide"] .dock-label {
    (cells need their fill), frosted pills and solid CTAs keep
    theirs. */
 :is(.glass, .glass-card):not([data-keep-inner])
-  :is(.glass, .bg-cobalt-inner, [class~="bg-[var(--glass-fill)]"]) {
+  :is(.glass, .glass-card, .bg-cobalt-inner, [class~="bg-[var(--glass-fill)]"]) {
   background-color: transparent;
+  border-color: transparent;
   box-shadow: none;
 }
 

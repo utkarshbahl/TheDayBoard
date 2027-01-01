@@ -26,6 +26,9 @@ const withSerwist = withSerwistInit({
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  compress: true,
+  productionBrowserSourceMaps: false,
+  poweredByHeader: false,
   experimental: {
     optimizePackageImports: [
       "lucide-react",

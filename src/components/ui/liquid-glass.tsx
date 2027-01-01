@@ -95,7 +95,7 @@ export const FrostGlass = React.forwardRef<
       }}
       className={[VARIANT_FILL[variant], className].filter(Boolean).join(" ")}
       contentClassName={`relative z-10 ${contentClassName}`}
-      backdropBlur={backdropBlur}
+      backdropBlur={variant === "nav" || variant === "rail" ? backdropBlur : Math.min(backdropBlur, BLUR_PX.frost)}
       tintColor="transparent"
       displacementScale={0}
       refraction={0}
