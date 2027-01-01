@@ -27,6 +27,10 @@ const PullToRefresh = dynamic(
 const GsapSitewide = dynamic(() => import("@/components/ui/gsap").then((m) => m.GsapSitewide), {
   ssr: false,
 });
+// Lenis smooth scroll: lazy chunk, Lenis itself idle-imported inside.
+const SmoothScroll = dynamic(() => import("@/components/ui/lenis").then((m) => m.SmoothScroll), {
+  ssr: false,
+});
 
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
@@ -155,6 +159,7 @@ export function AppShell({
           <QuickNav />
           <PullToRefresh />
           <GsapSitewide />
+          <SmoothScroll />
           <InstallPrompt />
           {jamActive ? (
             <>

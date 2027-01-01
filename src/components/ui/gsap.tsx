@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Central GSAP system — the one place GSAP runs, uniformly sitewide:
- * every page heading (h1) rises in, every section heading (h2) reveals
+ * Central GSAP + SplitType system — the one place both run, uniformly
+ * sitewide: every page heading (h1) splits into letters with SplitType
+ * and rises in letter by letter, every section heading (h2) reveals
  * on scroll via ScrollTrigger. GSAP itself is dynamic-imported after
  * the browser is idle, so it never blocks first paint or loading.
  * Reduced-motion users get no animation at all. Transform/opacity
@@ -15,6 +16,7 @@ export const GSAP = {
   headingSeconds: 0.55,
   sectionSeconds: 0.5,
   risePx: 14,
+  charStaggerSeconds: 0.02,
   ease: "power3.out",
 } as const;
 
@@ -38,20 +40,29 @@ export function GsapSitewide() {
 
     const cancelIdle = whenIdle(() => {
       void (async () => {
-        const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        const [{ gsap }, { ScrollTrigger }, { default: SplitType }] = await Promise.all([
           import("gsap"),
           import("gsap/ScrollTrigger"),
+          import("split-type"),
         ]);
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         const ctx = gsap.context(() => {
-          // Uniform page heading entrance on every route.
-          gsap.from("h1:not(.sr-only)", {
-            y: GSAP.risePx,
-            opacity: 0,
-            duration: GSAP.headingSeconds,
-            ease: GSAP.ease,
-            clearProps: "transform,opacity",
+          // Uniform page heading entrance on every route: SplitType
+          // letters rise in sequence, then the split is reverted so
+          // the heading DOM/accessibility tree is exactly as authored.
+          gsap.utils.toArray<HTMLElement>("h1:not(.sr-only)").forEach((heading) => {
+            const split = new SplitType(heading, { types: "words,chars" });
+            const targets = split.chars?.length ? split.chars : [heading];
+            gsap.from(targets, {
+              y: GSAP.risePx,
+              opacity: 0,
+              duration: GSAP.headingSeconds,
+              ease: GSAP.ease,
+              stagger: GSAP.charStaggerSeconds,
+              clearProps: "transform,opacity",
+              onComplete: () => split.revert(),
+            });
           });
           // Uniform section-heading reveal as each scrolls into view.
           gsap.utils.toArray<HTMLElement>("h2").forEach((heading) => {

@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDown, Star } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { AlertsPanel } from "@/components/dates/alerts-panel";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
@@ -37,13 +38,17 @@ import {
   ownMealAverage,
   readMessRatings,
   setMessRating,
-  swipeDayDelta,
-  wrapDayIndex,
   writeMessRatings,
 } from "@/lib/data/mess";
 import { useMessFavourites } from "@/lib/store/mess-favourites";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+
+// Swiper day carousel: lazy chunk, loads only when the weekly
+// menu is opened — Swiper never weighs down first paint.
+const SwipeCarousel = dynamic(() => import("@/components/ui/swiper").then((m) => m.SwipeCarousel), {
+  ssr: false,
+});
 
 /** Weekly day: heading + its four meals as a 2x2 grid (one
  * column on mobile), same cards as today's menu. No table. */
@@ -92,7 +97,6 @@ export function MessPage() {
   const [weeklyDay, setWeeklyDay] = useState<number | null>(null);
   const [ratings, setRatings] = useState<MessRatings>({});
   const [ratingNote, setRatingNote] = useState("");
-  const touchX = useRef<number | null>(null);
   useEffect(() => {
     setRatings(readMessRatings());
   }, []);
@@ -376,20 +380,7 @@ export function MessPage() {
       </div>
 
       {weeklyOpen ? (
-        <section
-          id="weeklyMenu"
-          aria-label="Full weekly menu"
-          className="flex flex-col gap-4"
-          onTouchStart={(e) => {
-            touchX.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return;
-            const delta = swipeDayDelta(touchX.current, e.changedTouches[0].clientX);
-            touchX.current = null;
-            if (delta) setWeeklyDay(wrapDayIndex((weeklyDay ?? todayDayIndex(ist.day)) + delta));
-          }}
-        >
+        <section id="weeklyMenu" aria-label="Full weekly menu" className="flex flex-col gap-4">
           {/* Day selector: all seven days visible, no scroll. */}
           <fieldset className="m-0 grid min-w-0 grid-cols-7 gap-1.5 border-0 p-0">
             <legend className="sr-only">Week day</legend>
@@ -411,14 +402,24 @@ export function MessPage() {
               );
             })}
           </fieldset>
-          <DayCard
-            day={MESS_DAYS[weeklyDay ?? todayDayIndex(ist.day)]}
-            meals={menu.meals.map((meal) => ({
-              name: meal.name,
-              shared: meal.shared,
-              items: meal.dailyItems[weeklyDay ?? todayDayIndex(ist.day)],
-            }))}
-          />
+          {/* Swipe between days (Swiper), selector above stays in sync. */}
+          <SwipeCarousel
+            ariaLabel="Weekly menu days"
+            index={weeklyDay ?? todayDayIndex(ist.day)}
+            onIndexChange={setWeeklyDay}
+          >
+            {MESS_DAYS.map((day, dayIndex) => (
+              <DayCard
+                key={day}
+                day={day}
+                meals={menu.meals.map((meal) => ({
+                  name: meal.name,
+                  shared: meal.shared,
+                  items: meal.dailyItems[dayIndex],
+                }))}
+              />
+            ))}
+          </SwipeCarousel>
         </section>
       ) : null}
     </section>
