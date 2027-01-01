@@ -270,8 +270,8 @@
   --space-signin-inset: calc(34px * var(--spacing-scale, 1));
   --space-hero-gap: calc(37px * var(--spacing-scale, 1));
   --space-page-top: calc(38px * var(--spacing-scale, 1));
-  --space-home-top: calc(64px * var(--spacing-scale, 1));
-  --space-home-top-mobile: calc(48px * var(--spacing-scale, 1));
+  --space-home-top: calc(88px * var(--spacing-scale, 1));
+  --space-home-top-mobile: calc(64px * var(--spacing-scale, 1));
   --space-card-inset-lg: calc(38px * var(--spacing-scale, 1));
   --space-page-bottom-mobile: calc(58px * var(--spacing-scale, 1));
   --space-home-bottom-mobile: calc(60px * var(--spacing-scale, 1));
