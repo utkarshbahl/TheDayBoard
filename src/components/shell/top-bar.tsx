@@ -12,6 +12,7 @@ import { ROUTES } from "@/lib/config/routes";
 import { isActivePath } from "@/lib/config/site";
 import { useNavItems } from "@/lib/data/nav-config";
 import { useProfileIdentity } from "@/lib/data/profile-identity";
+import { lockScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,9 +38,10 @@ export function TopBar() {
 
   React.useEffect(() => {
     if (!menuOpen) return;
-    // Popup rule: background scroll locks while the menu bubble is open.
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Popup rule: background scroll locks while the menu bubble is
+    // open. Lock on <html> via lockScroll — body overflow hidden
+    // un-sticks the sticky bar and the nav disappears.
+    const unlockScroll = lockScroll();
     const onPointerDown = (event: PointerEvent) => {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
@@ -51,7 +53,7 @@ export function TopBar() {
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      unlockScroll();
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
@@ -171,7 +173,8 @@ export function TopBar() {
         >
           <nav
             aria-label="Navigation"
-            className="glass grid grid-cols-2 gap-2 p-[var(--space-xl)] max380:grid-cols-1"
+            data-keep-inner
+            className="glass grid grid-cols-2 gap-2 p-[var(--space-xl)] shadow-depth-overlay backdrop-filter-[var(--glass-blur)] max380:grid-cols-1"
           >
             <span className="col-span-full mx-[var(--space-xs)] mt-[var(--space-3xs)] mb-1 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
               Menu

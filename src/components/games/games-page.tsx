@@ -36,6 +36,7 @@ import {
   type WeeklyEntry,
   weeklyLeaderboard,
 } from "@/lib/data/games";
+import { lockScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 import { MergeGame, MinesGame, SnakeGame } from "./merge-snake-mines";
 import { type GameEnd, GameOverlay, type GameProps, type OverlayState } from "./shared";
@@ -160,11 +161,9 @@ export function GamesPage() {
   // Popup scroll lock while the start/end prompt is up.
   useEffect(() => {
     if (!overlay) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
+    // Lock on <html> (lockScroll): body overflow hidden un-sticks
+    // the sticky nav bar.
+    return lockScroll();
   }, [overlay]);
 
   const selectGame = useCallback((game: GameId | "hub") => {

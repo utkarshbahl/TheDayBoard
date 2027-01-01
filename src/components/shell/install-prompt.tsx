@@ -105,7 +105,7 @@ export function InstallPrompt() {
   return (
     <section
       aria-label="Install TheDayBoard"
-      className="glass animate-fade fixed inset-x-0 bottom-[calc(var(--space-3xl)+env(safe-area-inset-bottom))] z-[var(--z-overlay)] mx-auto flex w-[calc(100%-(2*var(--mobile-gutter)))] max-w-[var(--dimension-modal)] items-center gap-3 rounded-[var(--radius)] border border-border px-5 py-3 shadow-depth-overlay motion-reduce:animate-none max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--space-2xl)+env(safe-area-inset-bottom))]"
+      className="glass animate-fade fixed backdrop-filter-[var(--glass-blur)] inset-x-0 bottom-[calc(var(--space-3xl)+env(safe-area-inset-bottom))] z-[var(--z-overlay)] mx-auto flex w-[calc(100%-(2*var(--mobile-gutter)))] max-w-[var(--dimension-modal)] items-center gap-3 rounded-[var(--radius)] border border-border px-5 py-3 shadow-depth-overlay motion-reduce:animate-none max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--space-2xl)+env(safe-area-inset-bottom))]"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-[length:var(--type-small)] font-extrabold">Install TheDayBoard</span>

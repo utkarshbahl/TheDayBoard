@@ -33,7 +33,6 @@ import {
 } from "@/lib/data";
 import { todayInIndia } from "@/lib/data/date-format";
 import {
-  MESS_PHOTO_KEY,
   type MessRatings,
   ownMealAverage,
   readMessRatings,
@@ -92,14 +91,10 @@ export function MessPage() {
   const [weeklyOpen, setWeeklyOpen] = useState(false);
   const [weeklyDay, setWeeklyDay] = useState<number | null>(null);
   const [ratings, setRatings] = useState<MessRatings>({});
-  const [photo, setPhoto] = useState<string | null>(null);
   const [ratingNote, setRatingNote] = useState("");
   const touchX = useRef<number | null>(null);
   useEffect(() => {
     setRatings(readMessRatings());
-    try {
-      setPhoto(localStorage.getItem(MESS_PHOTO_KEY));
-    } catch {}
   }, []);
   const favourites = useMessFavourites((state) => state.favourites);
   const toggleFavourite = useMessFavourites((state) => state.toggle);
@@ -163,20 +158,6 @@ export function MessPage() {
     } catch {
       setRatingNote("Rating saved on this device.");
     }
-  }
-  function onPhoto(file: File | undefined) {
-    if (!file || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = String(reader.result);
-      setPhoto(url);
-      try {
-        localStorage.setItem(MESS_PHOTO_KEY, url);
-      } catch {
-        setRatingNote("Photo shown here; too large to keep on this device.");
-      }
-    };
-    reader.readAsDataURL(file);
   }
   function todayDayIndex(istDay: number): number {
     return (istDay + 6) % 7;
@@ -370,55 +351,12 @@ export function MessPage() {
         </div>
       </section>
 
-      <Card className="glass" aria-label="Meal photo">
-        <CardContent className="grid gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <strong className="font-extrabold tracking-tight">Your meal photo</strong>
-              <p className="text-[length:var(--type-small)] text-cobalt-muted">Kept on this device only.</p>
-            </div>
-            <label className="inline-flex min-h-[var(--control-height)] cursor-pointer items-center rounded-[var(--radius)] border border-border px-[var(--button-pad-x)] font-bold">
-              {photo ? "Change photo" : "Add photo"}
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                aria-label="Add a meal photo"
-                onChange={(e) => onPhoto(e.target.files?.[0])}
-              />
-            </label>
-            {photo ? (
-              <Button
-                type="button"
-                variant="secondary"
-                className="min-h-[var(--control-height)] px-[var(--button-pad-x)]"
-                onClick={() => {
-                  setPhoto(null);
-                  try {
-                    localStorage.removeItem(MESS_PHOTO_KEY);
-                  } catch {}
-                }}
-              >
-                Remove
-              </Button>
-            ) : null}
-          </div>
-          {photo ? (
-            // Device-local data URL the user just picked; next/image cannot optimise it.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photo}
-              alt="Your meal"
-              className="max-h-80 w-full rounded-[var(--radius)] object-cover"
-            />
-          ) : null}
-          {ratingNote ? (
-            <p aria-live="polite" className="text-[length:var(--type-small)] text-cobalt-muted">
-              {ratingNote}
-            </p>
-          ) : null}
-        </CardContent>
-      </Card>
+
+      {ratingNote ? (
+        <p aria-live="polite" className="text-[length:var(--type-small)] text-cobalt-muted">
+          {ratingNote}
+        </p>
+      ) : null}
 
       <AlertsPanel kind="mess" />
 

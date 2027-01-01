@@ -15,8 +15,6 @@ import { NativeSelect } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import {
   ACADEMICS_STORAGE_KEYS,
-  type AttendanceMap,
-  attendanceStatus,
   type CgpaSaved,
   CURRICULUM_ORDER,
   type Curriculum,
@@ -26,9 +24,7 @@ import {
   GRADE_POINTS,
   GRADES,
   normalizeBranch,
-  readAttendance,
   sgpaTargetPlan,
-  writeAttendance,
 } from "@/lib/data/academics";
 import { cn } from "@/lib/utils";
 
@@ -102,21 +98,6 @@ export function SgpaCalculator({
   const semester = curriculum[branch].semesters[semesterIndex];
   const [grades, setGrades] = useState<Record<number, string>>({});
   const [target, setTarget] = useState(8);
-  const [attendance, setAttendance] = useState<AttendanceMap>({});
-  useEffect(() => {
-    setAttendance(readAttendance());
-  }, []);
-  const bumpAttendance = (code: string, field: "attended" | "held" | "both", delta: number) => {
-    const current = attendance[code] ?? { attended: 0, held: 0 };
-    const nextEntry =
-      field === "both"
-        ? { attended: Math.max(0, current.attended + delta), held: Math.max(0, current.held + delta) }
-        : { ...current, [field]: Math.max(0, current[field] + delta) };
-    if (nextEntry.attended > nextEntry.held) nextEntry.held = nextEntry.attended;
-    const next = { ...attendance, [code]: nextEntry };
-    setAttendance(next);
-    writeAttendance(next);
-  };
   // Legacy rebuilt the rows (clearing grades) on selection change.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset key
   useEffect(() => setGrades({}), [branch, semesterIndex]);
@@ -192,66 +173,6 @@ export function SgpaCalculator({
                   ? `Average ${plan.requiredAverage.toFixed(2)} grade points across the remaining ${plan.remainingCredits} credits to reach ${target.toFixed(1)}.`
                   : `Not reachable now: the remaining courses would need to average ${plan.requiredAverage.toFixed(2)}, above the 10-point maximum.`}
           </p>
-        </CardContent>
-      </Card>
-      <Card className="glass" aria-label="Attendance tracker">
-        <CardContent className="grid gap-3">
-          <div>
-            <h3 className="font-extrabold tracking-tight">Attendance</h3>
-            <p className="text-[length:var(--type-small)] text-cobalt-muted">
-              Counted by you, saved on this device. 75% guide.
-            </p>
-          </div>
-          {semester.courses.map((course) => {
-            const entry = attendance[course.code] ?? { attended: 0, held: 0 };
-            const status = attendanceStatus(entry);
-            return (
-              <div
-                key={course.code}
-                className="flex flex-wrap items-center gap-2 rounded-[var(--radius-inner)] border border-border px-3 py-2.5"
-              >
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-[length:var(--type-body)] font-bold break-words">
-                    {course.course}
-                  </strong>
-                  <span className="text-[length:var(--type-small)] text-cobalt-muted" aria-live="polite">
-                    {status.percent === null
-                      ? "No classes counted yet"
-                      : `${status.percent.toFixed(0)}% · ${entry.attended}/${entry.held}` +
-                        (status.canSkip ? ` · can skip ${status.canSkip}` : "") +
-                        (status.mustAttend ? ` · attend next ${status.mustAttend} to reach 75%` : "")}
-                  </span>
-                </span>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="min-h-[var(--control-height)] px-3"
-                  aria-label={`Mark attended ${course.course}`}
-                  onClick={() => bumpAttendance(course.code, "both", 1)}
-                >
-                  Attended
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="min-h-[var(--control-height)] px-3"
-                  aria-label={`Mark missed ${course.course}`}
-                  onClick={() => bumpAttendance(course.code, "held", 1)}
-                >
-                  Missed
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="min-h-[var(--control-height)] px-3"
-                  aria-label={`Undo last count for ${course.course}`}
-                  onClick={() => bumpAttendance(course.code, "held", -1)}
-                >
-                  Undo
-                </Button>
-              </div>
-            );
-          })}
         </CardContent>
       </Card>
       <ResultCard

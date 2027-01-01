@@ -162,8 +162,14 @@ describe("top bar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Campus menu" }));
     expect(screen.getByText("Menu")).toBeInTheDocument();
+    // Scroll lock must sit on <html>, never body: body overflow
+    // hidden un-sticks the sticky nav bar (it disappeared).
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(document.body.style.overflow).not.toBe("hidden");
     // Desktop link + menu row.
     expect(screen.getAllByRole("link", { name: /Laundry/ }).length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(screen.getByRole("button", { name: "Campus menu" }));
+    expect(document.documentElement.style.overflow).toBe("");
   });
 });
 

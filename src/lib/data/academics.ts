@@ -286,8 +286,7 @@ export async function fetchGradeCutoffs(): Promise<GradeCutoffs> {
   return parseGradeCutoffs(await response.json());
 }
 
-// --- Target CGPA planner + attendance tracker (device-local) ---
-export const ATTENDANCE_KEY = "thedayboard-attendance-v1";
+// --- Target CGPA planner (device-local) ---
 export interface CgpaTargetPlan {
   target: number;
   doneCredits: number;
@@ -323,52 +322,4 @@ export function cgpaTargetPlan(
     achievable: requiredAverage === null ? weighted >= target * totalCredits : requiredAverage <= 10,
     alreadySecured: requiredAverage !== null && requiredAverage <= 0,
   };
-}
-export interface AttendanceEntry {
-  attended: number;
-  held: number;
-}
-export type AttendanceMap = Record<string, AttendanceEntry>; // course code -> counts
-export function parseAttendance(raw: unknown): AttendanceMap {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const out: AttendanceMap = {};
-  for (const [code, v] of Object.entries(raw as Record<string, unknown>)) {
-    const e = v as AttendanceEntry | null;
-    if (
-      e &&
-      Number.isInteger(e.attended) &&
-      Number.isInteger(e.held) &&
-      e.attended >= 0 &&
-      e.held >= e.attended
-    )
-      out[code] = { attended: e.attended, held: e.held };
-  }
-  return out;
-}
-export interface AttendanceStatus {
-  percent: number | null;
-  canSkip: number;
-  mustAttend: number;
-}
-/** Against a threshold (default 75%): classes skippable / needed in a row. */
-export function attendanceStatus(entry: AttendanceEntry, threshold = 75): AttendanceStatus {
-  const { attended, held } = entry;
-  if (held === 0) return { percent: null, canSkip: 0, mustAttend: 0 };
-  const percent = (attended / held) * 100;
-  const t = threshold / 100;
-  const canSkip = percent >= threshold ? Math.floor(attended / t - held) : 0;
-  const mustAttend = percent >= threshold ? 0 : Math.ceil((t * held - attended) / (1 - t));
-  return { percent, canSkip, mustAttend };
-}
-export function readAttendance(): AttendanceMap {
-  try {
-    return parseAttendance(JSON.parse(localStorage.getItem(ATTENDANCE_KEY) || "{}"));
-  } catch {
-    return {};
-  }
-}
-export function writeAttendance(map: AttendanceMap): void {
-  try {
-    localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(map));
-  } catch {}
 }

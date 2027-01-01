@@ -807,9 +807,18 @@ html[data-contrast="high"] :focus-visible {
     }
   }
 
-  /* Popup scroll lock (Radix sets data-scroll-locked on body too). */
+  /* Popup scroll lock. Radix (react-remove-scroll) sets inline
+     overflow:hidden on body — that makes body the scroll container
+     and the sticky top bar un-sticks, so the nav bar disappeared
+     whenever a popup/menu opened while scrolled (2027-01-01).
+     Keep body overflow clip (sticky-safe, beats the inline style)
+     and lock scrolling on <html> instead. */
   body[data-scroll-locked],
-  .scroll-locked {
+  body.scroll-locked {
+    overflow: clip !important;
+  }
+  html:has(> body[data-scroll-locked]),
+  html:has(> body.scroll-locked) {
     overflow: hidden;
   }
 

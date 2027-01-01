@@ -138,9 +138,8 @@ export async function fetchMessMenu(): Promise<MessMenu> {
   return menu;
 }
 
-// --- Swipe, own ratings, meal photo (device-local; sync table in migration) ---
+// --- Swipe, own ratings (device-local; sync table in migration) ---
 export const MESS_RATINGS_KEY = "thedayboard-mess-ratings-v1";
-export const MESS_PHOTO_KEY = "thedayboard-mess-photo-v1";
 export type MessRatings = Record<string, number>; // "YYYY-MM-DD|Meal" -> 1..5
 export function swipeDayDelta(startX: number, endX: number, threshold = 48): -1 | 0 | 1 {
   const dx = endX - startX;

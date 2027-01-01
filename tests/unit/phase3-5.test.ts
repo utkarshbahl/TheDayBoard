@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceStatus, cgpaTargetPlan, DEFAULT_CURRICULUM, parseAttendance } from "@/lib/data/academics";
+import { cgpaTargetPlan, DEFAULT_CURRICULUM } from "@/lib/data/academics";
 import {
   alertDedupeKey,
   DEFAULT_ALERT_PREFS,
@@ -79,7 +79,7 @@ describe("bus pin/timeline/ics/report", () => {
   });
 });
 
-describe("academics target CGPA + attendance", () => {
+describe("academics target CGPA", () => {
   it("target plan over remaining credits", () => {
     const plan = cgpaTargetPlan(DEFAULT_CURRICULUM, "CSE", {}, 8.5);
     expect(plan.doneCredits).toBe(0);
@@ -92,12 +92,6 @@ describe("academics target CGPA + attendance", () => {
       10,
     );
     expect(impossible.achievable).toBe(false);
-  });
-  it("attendance skip/must-attend math", () => {
-    expect(attendanceStatus({ attended: 0, held: 0 }).percent).toBeNull();
-    expect(attendanceStatus({ attended: 30, held: 30 }).canSkip).toBe(10);
-    expect(attendanceStatus({ attended: 6, held: 10 }).mustAttend).toBe(6); // 12/16=75
-    expect(parseAttendance({ X: { attended: 5, held: 3 } })).toEqual({});
   });
 });
 
