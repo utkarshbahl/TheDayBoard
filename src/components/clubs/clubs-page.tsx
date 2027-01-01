@@ -58,7 +58,7 @@ export function ClubsPage() {
   }, []);
 
   return (
-    <section className="wrap flex flex-col gap-5 page-shell">
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <h1 className="text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
           Find your people.

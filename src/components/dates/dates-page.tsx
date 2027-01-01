@@ -257,7 +257,7 @@ export function DatesPage() {
   }, [pinnedKey]);
 
   return (
-    <section className="wrap flex flex-col gap-4 page-shell">
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <p className="kicker">Holidays &amp; academic dates</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">

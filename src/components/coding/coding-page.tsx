@@ -438,7 +438,7 @@ export function CodingPage() {
   }, []);
 
   return (
-    <section className="wrap flex flex-col gap-5 page-shell">
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header className="min-w-0">
         <p className="kicker">{labels.kicker}</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">

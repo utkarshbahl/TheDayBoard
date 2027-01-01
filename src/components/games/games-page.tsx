@@ -199,7 +199,7 @@ export function GamesPage() {
   const ActiveGame = current === "hub" ? null : GAME_COMPONENTS[current];
 
   return (
-    <section className="wrap flex flex-col gap-5 page-shell">
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <p className="text-xs font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
           Games Corner

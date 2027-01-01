@@ -93,7 +93,7 @@ export function MessPage() {
 
   if (!menu) {
     return (
-      <section className="wrap flex flex-col gap-5 page-shell">
+      <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
         <header>
           <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
             Mess menu
@@ -125,7 +125,7 @@ export function MessPage() {
   }
 
   return (
-    <section className="wrap flex flex-col gap-5 page-shell">
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
           Mess menu
