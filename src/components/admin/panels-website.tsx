@@ -48,6 +48,7 @@ import {
   WALLPAPER_THEMES,
 } from "@/lib/data/admin";
 import { QUERY_KEYS } from "@/lib/data/central-keys";
+import { clientErrorKindLabel, clientErrorLabel } from "@/lib/data/client-errors";
 import { applyCustomisation, applyWallpaperTheme } from "@/lib/data/customisation";
 import { formatLocalDateTime } from "@/lib/data/date-format";
 import { applySiteIdentity } from "@/lib/data/site-identity";
@@ -1219,14 +1220,15 @@ export function HealthPanel() {
                     >
                       <span className="min-w-0 text-sm text-cobalt-text">
                         <span className="break-words">
-                          {row.page_path} · {row.message}
+                          {row.page_path} · {clientErrorLabel(row.message)}
+                          {row.count > 1 ? ` · ×${row.count}` : ""}
                         </span>
                         <small className="block text-xs text-cobalt-muted">
-                          {row.created_at ? formatLocalDateTime(new Date(row.created_at)) : ""}
+                          {row.created_at ? `Last seen ${formatLocalDateTime(new Date(row.created_at))}` : ""}
                         </small>
                       </span>
                       <Badge variant="alert" className="shrink-0">
-                        {row.kind}
+                        {clientErrorKindLabel(row.kind)}
                       </Badge>
                     </div>
                   ))}

@@ -1787,7 +1787,14 @@ export interface ClientErrorsPage {
   today: number;
   week: number;
   total: number;
-  rows: { page_path: string; message: string; kind: string; created_at: string }[];
+  rows: {
+    page_path: string;
+    message: string;
+    kind: string;
+    created_at: string;
+    /** Identical rows grouped in this page of results. */
+    count: number;
+  }[];
 }
 
 export async function fetchClientErrors(offset: number): Promise<ClientErrorsPage> {
@@ -1799,12 +1806,25 @@ export async function fetchClientErrors(offset: number): Promise<ClientErrorsPag
     today: num(data.today),
     week: num(data.week),
     total: num(data.total),
-    rows: asArray(data.rows).map((row) => ({
-      page_path: str(row.page_path),
-      message: str(row.message),
-      kind: str(row.kind),
-      created_at: str(row.created_at),
-    })),
+    // Group identical errors so one repeated fault reads as a
+    // single line with a count, newest occurrence first.
+    rows: (() => {
+      const grouped = new Map<string, ClientErrorsPage["rows"][number]>();
+      for (const row of asArray(data.rows)) {
+        const entry = {
+          page_path: str(row.page_path),
+          message: str(row.message),
+          kind: str(row.kind),
+          created_at: str(row.created_at),
+          count: 1,
+        };
+        const key = `${entry.kind}|${entry.page_path}|${entry.message}`;
+        const existing = grouped.get(key);
+        if (existing) existing.count += 1;
+        else grouped.set(key, entry);
+      }
+      return [...grouped.values()];
+    })(),
   };
 }
 

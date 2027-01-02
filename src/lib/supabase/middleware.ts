@@ -64,17 +64,31 @@ export async function updateSession(request: NextRequest): Promise<SessionUpdate
   // Do not run code between createServerClient and getClaims(): a stray
   // await here can desync the refreshed cookies from the response.
   let user: SessionUpdate["user"] = null;
+  // A stale/malformed auth cookie (bad exp claim, revoked refresh
+  // token) must not linger: clear it so the browser stops replaying
+  // it on every request and the user gets one clean sign-in.
+  const clearStaleAuthCookies = () => {
+    for (const cookie of request.cookies.getAll()) {
+      if (cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token")) {
+        response.cookies.set(cookie.name, "", { path: "/", maxAge: 0 });
+      }
+    }
+  };
   try {
-    const { data } = await supabase.auth.getClaims();
+    const { data, error } = await supabase.auth.getClaims();
     if (data?.claims?.sub) {
       user = {
         id: data.claims.sub,
         email: typeof data.claims.email === "string" ? data.claims.email : null,
       };
+    } else if (error) {
+      clearStaleAuthCookies();
     }
   } catch {
     // Auth server unreachable: treat as signed out rather than crashing
     // every route. Public paths still pass; the gate redirects the rest.
+    // Keep cookies here: a transient Auth outage must not sign
+    // everyone out. Only a definite invalid-token error clears them.
     user = null;
   }
 

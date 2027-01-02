@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import * as React from "react";
 import { PwaUpdates } from "@/components/shell/pwa-updates";
 import { QUERY_TIMING } from "@/lib/data/central-keys";
+import { installClientErrorReporter } from "@/lib/data/client-errors";
 import { SitewidePresence } from "@/lib/data/presence";
 import { SiteIdentitySync } from "@/lib/data/site-identity";
 import { initObservability } from "@/lib/observability";
@@ -40,8 +41,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const cleanupPrefs = initPrefs();
+    const cleanupErrors = installClientErrorReporter();
     void initObservability();
-    return cleanupPrefs;
+    return () => {
+      cleanupPrefs();
+      cleanupErrors();
+    };
   }, []);
 
   return (
