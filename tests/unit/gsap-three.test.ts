@@ -17,13 +17,13 @@ describe("gsap + three lazy", () => {
     expect(read("src/components/shell/app-shell.tsx")).toContain("<GsapSitewide />");
   });
 
-  it("three is idle dynamic-imported in the home hero only", () => {
-    const src = read("src/components/ui/three-hero.tsx");
+  it("three orb lives in Jam ambient visual, not the home hero", () => {
+    const src = read("src/components/jam/ambient-visual.tsx");
     expect(src).toContain('import("three")');
-    expect(src).toContain("requestIdleCallback");
     expect(src).toContain("prefers-reduced-motion");
-    expect(src).toContain("pointer-events-none");
     expect(src).not.toContain('from "three"');
-    expect(read("src/components/home/home-page.tsx")).toContain("<ThreeHero />");
+    const home = read("src/components/home/home-page.tsx");
+    expect(home).not.toContain("ThreeHero");
+    expect(home).not.toContain("HeroParticles");
   });
 });

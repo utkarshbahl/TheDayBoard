@@ -62,11 +62,11 @@ export function DatePickerField({
         {required && !value ? <span aria-hidden> *</span> : null}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[var(--dimension-card-md)]">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-[var(--dimension-card-md)] overflow-x-hidden">
           <DialogHeader>
             <DialogTitle>{label}</DialogTitle>
           </DialogHeader>
-          <div className="dayboard-daypicker grid justify-items-center">
+          <div className="dayboard-daypicker">
             <DayPickerLazy
               mode="single"
               selected={selected}

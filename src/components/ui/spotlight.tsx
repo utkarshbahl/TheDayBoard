@@ -14,7 +14,7 @@ export function Spotlight({ children, className }: { children: React.ReactNode; 
   const reduce = useReducedMotion();
   const x = useMotionValue(-400);
   const y = useMotionValue(-400);
-  const background = useMotionTemplate`radial-gradient(320px circle at ${x}px ${y}px, color-mix(in srgb, var(--cobalt-cta) 16%, transparent), transparent 70%)`;
+  const background = useMotionTemplate`radial-gradient(240px circle at ${x}px ${y}px, color-mix(in srgb, var(--cobalt-cta) 7%, transparent), transparent 70%)`;
 
   return (
     <div
@@ -42,7 +42,7 @@ export function Spotlight({ children, className }: { children: React.ReactNode; 
         className="pointer-events-none absolute inset-0 overflow-hidden rounded-[var(--radius)] motion-reduce:hidden"
       >
         <m.span
-          className="absolute top-0 left-0 h-px w-24 bg-gradient-to-r from-transparent via-cobalt-cta to-transparent opacity-70"
+          className="absolute top-0 left-0 h-px w-24 bg-gradient-to-r from-transparent via-cobalt-cta to-transparent opacity-35"
           animate={reduce ? undefined : { x: ["-100%", "420%"] }}
           transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 2.4, ease: "easeInOut" }}
         />

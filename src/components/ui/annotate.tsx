@@ -58,7 +58,7 @@ export function Annotate({
             type: kind,
             color: cobaltColour(),
             strokeWidth: kind === "highlight" ? 1 : 2,
-            padding: kind === "highlight" ? 2 : 4,
+            padding: 2,
             iterations: 2,
             multiline: true,
             animate: !reduce,

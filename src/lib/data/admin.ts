@@ -401,12 +401,6 @@ export const ADMIN_TOGGLES = {
     "One-time highlight tour on Home for people who have not seen it, plus a Take the tour replay in the footer. Off hides both; seen state stays saved on the device.",
     "Guided tour",
   ),
-  homeParticles: toggle(
-    ADMIN_SETTING_KEYS.homeParticlesEnabled,
-    "Home hero particles",
-    "Slow floating particles in the Home greeting hero, loaded after the page is idle. Off removes them; the shader hero stays.",
-    "Home particles",
-  ),
   gamesSound: toggle(
     ADMIN_SETTING_KEYS.gamesSoundEnabled,
     "Games sound effects",
@@ -502,7 +496,7 @@ export const FEATURE_PANELS: readonly {
     id: "home",
     label: "Home Page",
     blurb: "Home dashboard and first-visit experience.",
-    toggles: [ADMIN_TOGGLES.homeDashboard, ADMIN_TOGGLES.tour, ADMIN_TOGGLES.homeParticles],
+    toggles: [ADMIN_TOGGLES.homeDashboard, ADMIN_TOGGLES.tour],
   },
   {
     id: "games-clubs",

@@ -181,7 +181,6 @@ export const useMessShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.messMe
 export const useBusShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busShareEnabled);
 export const useBusLeaveByEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busLeaveByEnabled);
 export const useTourEnabled = () => useSettingFlag(SITE_SETTING_KEYS.tourEnabled);
-export const useHomeParticlesEnabled = () => useSettingFlag(SITE_SETTING_KEYS.homeParticlesEnabled);
 export const useJamAmbientEnabled = () => useSettingFlag(SITE_SETTING_KEYS.jamAmbientEnabled);
 export const useGamesSoundEnabled = () => useSettingFlag(SITE_SETTING_KEYS.gamesSoundEnabled);
 export const useClubsBoardsEnabled = () => useSettingFlag(SITE_SETTING_KEYS.clubsBoardsEnabled);

@@ -127,7 +127,6 @@ export const SITE_SETTING_KEYS = {
   siteName: "site_name",
   themeEnabled: "theme_enabled",
   tourEnabled: "tour_enabled",
-  homeParticlesEnabled: "home_particles_enabled",
   jamAmbientEnabled: "jam_ambient_enabled",
   gamesSoundEnabled: "games_sound_enabled",
   clubsBoardsEnabled: "clubs_boards_enabled",
