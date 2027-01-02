@@ -37,6 +37,17 @@ describe("remaining libraries batch", () => {
     expect(read("src/components/ui/annotate.tsx")).toContain('import("rough-notation")');
   });
 
+  it("annotation stays anchored to its word (2027-01-02 detached underline)", () => {
+    const read = (path: string) => readFileSync(path, "utf8");
+    const annotate = read("src/components/ui/annotate.tsx");
+    // Rough Notation's SVG is absolutely positioned; the relative
+    // wrapper is its containing block, not the page transition.
+    expect(annotate).toContain('data-annotate className={cn("relative inline-block"');
+    // GSAP must never SplitType an annotated heading: its revert
+    // rewrites heading HTML and would wipe/duplicate the SVG.
+    expect(read("src/components/ui/gsap.tsx")).toContain('heading.querySelector("[data-annotate]")');
+  });
+
   it("no duplicate systems installed", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
       dependencies: Record<string, string>;

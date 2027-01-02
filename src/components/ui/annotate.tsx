@@ -7,12 +7,27 @@
  * central Cobalt tokens, and reduced-motion users get the finished
  * mark with no drawing animation. One component, used everywhere a
  * key word deserves emphasis — never per-page copies.
+ *
+ * Anchoring (2027-01-02 glitch): Rough Notation inserts its SVG as an
+ * absolutely-positioned sibling (top/left 0). Without a positioned
+ * ancestor it anchors to the nearest transformed ancestor — the
+ * Motion page transition — and jumps to the top of the document the
+ * moment that transform ends. The relative wrapper below is that
+ * ancestor, so the mark is anchored to the word itself and moves
+ * with it through transitions, scroll, resize and layout shifts.
+ * The GSAP heading system likewise never SplitTypes a heading that
+ * contains an annotation, because SplitType's revert rewrites the
+ * heading HTML and would wipe/duplicate the annotation SVG.
  */
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
 type AnnotateKind = "underline" | "highlight" | "box" | "circle";
+
+function cobaltColour(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--cobalt-cta").trim() || "#b4c5ff";
+}
 
 export function Annotate({
   children,
@@ -29,20 +44,19 @@ export function Annotate({
     const el = ref.current;
     if (!el) return;
     let cancelled = false;
-    let annotation: { show: () => void; remove: () => void } | undefined;
+    let annotation: { show: () => void; remove: () => void; color?: string } | undefined;
+    let themeObserver: MutationObserver | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
         void (async () => {
-          const { annotate } = await import("rough-notation");
+          const [{ annotate }] = await Promise.all([import("rough-notation"), document.fonts.ready]);
           if (cancelled || !ref.current) return;
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const colour =
-            getComputedStyle(document.documentElement).getPropertyValue("--cobalt-cta").trim() || "#b4c5ff";
           annotation = annotate(ref.current, {
             type: kind,
-            color: colour,
+            color: cobaltColour(),
             strokeWidth: kind === "highlight" ? 1 : 2,
             padding: kind === "highlight" ? 2 : 4,
             iterations: 2,
@@ -51,6 +65,15 @@ export function Annotate({
             animationDuration: 700,
           });
           annotation.show();
+          // Keep the mark on-token when the theme flips light/dusk.
+          themeObserver = new MutationObserver(() => {
+            const current = annotation;
+            if (current) current.color = cobaltColour();
+          });
+          themeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+          });
         })();
       },
       { threshold: 0.4 },
@@ -59,13 +82,14 @@ export function Annotate({
     return () => {
       cancelled = true;
       observer.disconnect();
+      themeObserver?.disconnect();
       annotation?.remove();
     };
   }, [kind]);
 
   return (
-    <span ref={ref} className={cn("inline-block", className)}>
-      {children}
+    <span data-annotate className={cn("relative inline-block", className)}>
+      <span ref={ref}>{children}</span>
     </span>
   );
 }

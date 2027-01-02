@@ -52,6 +52,19 @@ export function GsapSitewide() {
           // letters rise in sequence, then the split is reverted so
           // the heading DOM/accessibility tree is exactly as authored.
           gsap.utils.toArray<HTMLElement>("h1:not(.sr-only)").forEach((heading) => {
+            // Headings with a Rough Notation annotation rise whole:
+            // SplitType's revert rewrites heading HTML, which would
+            // wipe or duplicate the annotation SVG (2027-01-02).
+            if (heading.querySelector("[data-annotate]")) {
+              gsap.from(heading, {
+                y: GSAP.risePx,
+                opacity: 0,
+                duration: GSAP.headingSeconds,
+                ease: GSAP.ease,
+                clearProps: "transform,opacity",
+              });
+              return;
+            }
             const split = new SplitType(heading, { types: "words,chars" });
             const targets = split.chars?.length ? split.chars : [heading];
             gsap.from(targets, {
