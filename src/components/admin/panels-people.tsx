@@ -324,7 +324,6 @@ export function UsersPanel({ currentAdminId }: { currentAdminId: string | null }
                 estimateSize={76}
                 getKey={(user) => user.id}
                 ariaLabel="Users"
-                className="max-h-[min(70dvh,45rem)]"
                 renderItem={(user) => {
                   const role = effectiveRole(user, currentAdminId);
                   return (
@@ -609,7 +608,6 @@ export function AccessLogsPanel() {
             estimateSize={76}
             getKey={(entry) => entry.key}
             ariaLabel="Access logs"
-            className="max-h-[min(70dvh,45rem)]"
             renderItem={({ row: entry }) => (
               <div className="pb-2">
                 <div className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner">
@@ -864,7 +862,6 @@ export function ReportsPanel() {
                 estimateSize={92}
                 getKey={(report) => report.id}
                 ariaLabel="Content reports"
-                className="max-h-[min(70dvh,45rem)]"
                 renderItem={(report) => (
                   <div className="pb-2">
                     <div className="flex items-start gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner">

@@ -548,7 +548,6 @@ export function CodingPage() {
               estimateSize={72}
               getKey={(row) => row.original.profile.userId}
               ariaLabel="Campus coding leaderboard"
-              className="max-h-[min(70dvh,calc(var(--row-min-height)*12))] overscroll-contain"
               renderItem={(row) => {
                 const entry = row.original;
                 return (

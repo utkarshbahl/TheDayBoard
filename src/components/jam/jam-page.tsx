@@ -73,7 +73,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { SimpleScroll } from "@/components/ui/simple-scroll";
 import { Slider } from "@/components/ui/slider";
 import { SortableList } from "@/components/ui/sortable-list";
 import { WidgetBoundary } from "@/components/ui/widget-boundary";
@@ -2024,7 +2023,7 @@ export function JamPage() {
                 {lyricsOpen && (
                   <div
                     ref={lyricsBodyRef}
-                    className="relative max-h-72 overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+                    className="relative rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
                   >
                     {lyricsLoading && lyrics?.key !== lyricsKey ? (
                       <p className="font-medium text-cobalt-muted">{JAM_COPY.lyrics.loading}</p>
@@ -2493,7 +2492,7 @@ export function JamPage() {
 
             <section aria-label="Room chat" className="flex flex-col gap-3">
               <h3 className="text-base font-extrabold tracking-tight">Room chat</h3>
-              <SimpleScroll className="max-h-64 overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
+              <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
                 <ul ref={chatListRef} className="flex flex-col gap-2">
                   {messages.map((message) => (
                     <li key={message.id} className="flex min-w-0 flex-wrap items-center gap-x-2">
@@ -2524,7 +2523,7 @@ export function JamPage() {
                     <li className="font-medium text-cobalt-muted">No messages yet.</li>
                   )}
                 </ul>
-              </SimpleScroll>
+              </div>
               {chatStatus && (
                 <p className="text-sm font-semibold text-cobalt-muted" role="status">
                   {chatStatus}
