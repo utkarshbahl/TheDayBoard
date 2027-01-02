@@ -129,7 +129,6 @@ export const SITE_SETTING_KEYS = {
   tourEnabled: "tour_enabled",
   jamAmbientEnabled: "jam_ambient_enabled",
   gamesSoundEnabled: "games_sound_enabled",
-  clubsBoardsEnabled: "clubs_boards_enabled",
 } as const;
 
 /**

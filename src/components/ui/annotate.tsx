@@ -58,7 +58,10 @@ export function Annotate({
             type: kind,
             color: cobaltColour(),
             strokeWidth: kind === "highlight" ? 1 : 2,
-            padding: 2,
+            // Underline: negative bottom padding pulls the mark tight
+            // under the word (rect bottom + padding) so it never
+            // crosses the text below the heading.
+            padding: kind === "underline" ? [0, 2, -4, 2] : 2,
             iterations: 2,
             multiline: true,
             animate: !reduce,

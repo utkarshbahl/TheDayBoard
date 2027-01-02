@@ -407,12 +407,6 @@ export const ADMIN_TOGGLES = {
     "Optional synth sounds in Games, off until a player turns sound on in Games. Off here hides the sound control for everyone.",
     "Games sound",
   ),
-  clubsBoards: toggle(
-    ADMIN_SETTING_KEYS.clubsBoardsEnabled,
-    "Club boards and notes",
-    "Sketch board, planning whiteboard, live notes and offline notes on Clubs. Off hides the board buttons; saved boards stay in the database.",
-    "Club boards",
-  ),
 } as const;
 
 /** Jam Controls switches (legacy jam panel toggles, same order). */
@@ -502,7 +496,7 @@ export const FEATURE_PANELS: readonly {
     id: "games-clubs",
     label: "Games & Clubs",
     blurb: "Games sound and club boards/notes.",
-    toggles: [ADMIN_TOGGLES.gamesSound, ADMIN_TOGGLES.clubsBoards],
+    toggles: [ADMIN_TOGGLES.gamesSound],
   },
   {
     id: "coding",

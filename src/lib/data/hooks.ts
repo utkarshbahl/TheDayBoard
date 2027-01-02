@@ -183,7 +183,6 @@ export const useBusLeaveByEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busLe
 export const useTourEnabled = () => useSettingFlag(SITE_SETTING_KEYS.tourEnabled);
 export const useJamAmbientEnabled = () => useSettingFlag(SITE_SETTING_KEYS.jamAmbientEnabled);
 export const useGamesSoundEnabled = () => useSettingFlag(SITE_SETTING_KEYS.gamesSoundEnabled);
-export const useClubsBoardsEnabled = () => useSettingFlag(SITE_SETTING_KEYS.clubsBoardsEnabled);
 
 /** Honest push-alerts state; "loading" until the device is checked. */
 export function usePushState(): [PushState, (state: PushState) => void] {

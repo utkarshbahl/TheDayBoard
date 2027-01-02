@@ -11,21 +11,6 @@ import { ReportButton } from "@/components/lost/content-report";
 const ClubGraph = dynamic(() => import("@/components/clubs/club-graph").then((m) => m.ClubGraph), {
   ssr: false,
 });
-// Board buttons load after first paint (2027-01-02 first-load trim):
-// the Dialog shell must not weigh every club card's first load. The
-// placeholder is the same button row, so nothing shifts.
-const ClubBoards = dynamic(() => import("@/components/clubs/club-boards").then((m) => m.ClubBoards), {
-  ssr: false,
-  loading: () => (
-    <div className="flex flex-wrap gap-1.5" aria-hidden>
-      {["Sketch", "Whiteboard", "Live notes", "Offline note"].map((label) => (
-        <Button key={label} type="button" variant="secondary" size="compact" disabled>
-          {label}
-        </Button>
-      ))}
-    </div>
-  ),
-});
 
 import { Annotate } from "@/components/ui/annotate";
 import { AnimatedList } from "@/components/ui/auto-animate";
@@ -207,7 +192,6 @@ export function ClubsPage() {
                         </div>
                       ) : null}
                       <div className="mt-auto grid gap-2 pt-4">
-                        <ClubBoards clubName={club.name} />
                         <p className="font-mono text-[length:var(--type-caption)] font-bold tracking-wide uppercase">
                           {club.focus}
                         </p>
