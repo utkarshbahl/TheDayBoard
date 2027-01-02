@@ -34,7 +34,21 @@ export function SitewideEnhancements() {
       void (async () => {
         const { default: VanillaTilt } = await import("vanilla-tilt");
         if (cancelled) return;
-        const cards = Array.from(document.querySelectorAll<HTMLElement>(".glass-card"));
+        // Small individual cards only: page-shell/biggest bubbles
+        // (Jam room, section containers) must never wobble on click
+        // or hover — exclude large surfaces and any card that
+        // contains another card.
+        const cards = Array.from(document.querySelectorAll<HTMLElement>(".glass-card")).filter(
+          (card) => {
+            const rect = card.getBoundingClientRect();
+            return (
+              rect.width <= 560 &&
+              rect.height <= 440 &&
+              !card.querySelector(".glass-card") &&
+              !card.closest("main, section")?.classList.contains("wrap")
+            );
+          },
+        );
         if (!cards.length) return;
         // No tilt delay: speed/transition easing made every hover
         // feel laggy (350ms ease chasing the cursor). Instant

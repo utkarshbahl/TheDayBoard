@@ -109,7 +109,7 @@
     inset 0 1px 3px color-mix(in srgb, var(--cobalt-text) 14%, transparent), 0 1px 2px -1px var(--depth-color);
 
   /* Shell dimensions (locked UI). */
-  --container: 1160px;
+  --container: 1360px;
   --radius: 28px;
   --radius-inner: max(0px, calc(var(--radius) - 8px));
   /* Central leading scale — components reference these, never
@@ -359,7 +359,7 @@
   --dimension-content-sm: 560px;
   --dimension-content: 650px;
   --dimension-content-lg: 860px;
-  --dimension-container: 1160px;
+  --dimension-container: 1360px;
   /* shadcn variables mapped to Cobalt. */
   --background: var(--cobalt-bg);
   --foreground: var(--cobalt-text);
@@ -849,7 +849,7 @@ html[data-contrast="high"] :focus-visible {
 }
 
 @layer components {
-  /* Page container: 1160px, whole width used inside it. */
+  /* Page container: 1360px default (2027-01-02 expansion), whole width used inside it. */
   body .wrap {
     width: min(100%, var(--container));
     margin-inline: auto;
@@ -1193,7 +1193,7 @@ html[data-width="narrow"] {
   --container: 980px;
 }
 html[data-width="wide"] {
-  --container: 1360px;
+  --container: 1560px;
 }
 /* Spacing exact legacy: --spacing-scale 1 / compact .75 / comfy
    1.25 drives Tailwind --spacing AND every calc(Npx*scale)
@@ -1202,7 +1202,7 @@ html[data-width="wide"] {
 :root {
   --spacing: 0.225rem;
   --spacing-scale: 0.9; /* unslop rhythm: 4px grid, grouping gaps > inner gaps */
-  --page-pad: calc(32px * var(--spacing-scale));
+  --page-pad: calc(24px * var(--spacing-scale));
   --page-pad-mobile: calc(18px * var(--spacing-scale));
   --card-pad: var(--space-5xl);
   --card-pad-mobile: var(--space-3xl);
