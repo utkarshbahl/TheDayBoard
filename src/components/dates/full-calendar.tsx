@@ -16,6 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { AcademicDate } from "@/lib/data/dates";
 import { DATE_TYPE_LABELS } from "@/lib/data/dates";
+import "@fullcalendar/react/skeleton.css";
+import "@fullcalendar/react/themes/classic/theme.css";
+import "@fullcalendar/react/themes/classic/palette.css";
 import "./full-calendar.css";
 
 export function DatesFullCalendar({

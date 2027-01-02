@@ -27,12 +27,16 @@ export function SimpleScroll({
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let cancelled = false;
     void (async () => {
-      const [{ default: SimpleBar }] = await Promise.all([
-        import("simplebar-react"),
-        import("simplebar-react/dist/simplebar.min.css"),
-        import("./simple-scroll.css"),
-      ]);
-      if (!cancelled) setBar(() => SimpleBar as never);
+      try {
+        const [{ default: SimpleBar }] = await Promise.all([
+          import("simplebar-react"),
+          import("simplebar-react/dist/simplebar.min.css"),
+          import("./simple-scroll.css"),
+        ]);
+        if (!cancelled) setBar(() => SimpleBar as never);
+      } catch {
+        /* widget load failure: page stays up */
+      }
     })();
     return () => {
       cancelled = true;

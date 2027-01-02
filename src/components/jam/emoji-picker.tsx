@@ -16,27 +16,31 @@ export function JamEmojiPicker({ onPick }: { onPick: (emoji: string) => void }) 
     if (!open) return;
     let cancelled = false;
     void (async () => {
-      const [{ default: Picker }, { default: data }] = await Promise.all([
-        import("@emoji-mart/react"),
-        import("@emoji-mart/data"),
-      ]);
-      if (cancelled || !hostRef.current) return;
-      const { createRoot } = await import("react-dom/client");
-      const root = createRoot(hostRef.current);
-      const dark = document.documentElement.dataset.theme !== "light";
-      root.render(
-        React.createElement(Picker as React.ComponentType<Record<string, unknown>>, {
-          data,
-          theme: dark ? "dark" : "light",
-          previewPosition: "none",
-          skinTonePosition: "search",
-          onEmojiSelect: (emoji: { native?: string }) => {
-            if (emoji.native) onPick(emoji.native);
-            setOpen(false);
-          },
-        }),
-      );
-      return () => root.unmount();
+      try {
+        const [{ default: Picker }, { default: data }] = await Promise.all([
+          import("@emoji-mart/react"),
+          import("@emoji-mart/data"),
+        ]);
+        if (cancelled || !hostRef.current) return;
+        const { createRoot } = await import("react-dom/client");
+        const root = createRoot(hostRef.current);
+        const dark = document.documentElement.dataset.theme !== "light";
+        root.render(
+          React.createElement(Picker as React.ComponentType<Record<string, unknown>>, {
+            data,
+            theme: dark ? "dark" : "light",
+            previewPosition: "none",
+            skinTonePosition: "search",
+            onEmojiSelect: (emoji: { native?: string }) => {
+              if (emoji.native) onPick(emoji.native);
+              setOpen(false);
+            },
+          }),
+        );
+        return () => root.unmount();
+      } catch {
+        /* widget load failure: page stays up */
+      }
     })();
     return () => {
       cancelled = true;

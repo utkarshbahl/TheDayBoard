@@ -235,24 +235,56 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
       </header>
 
       <nav aria-label="Admin sections" className="glass mb-5 rounded-[var(--radius)] p-3">
-        <label className="sr-only" htmlFor="admin-section-picker">
-          Admin section
-        </label>
-        <NativeSelect
-          id="admin-section-picker"
-          value={section}
-          onValueChange={(value) => setSection(value as AdminSectionId)}
-        >
-          {ADMIN_SECTION_GROUPS.map((group) => (
-            <optgroup key={group.label} label={group.label}>
-              {group.sections.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </NativeSelect>
+        {/* Desktop: one native dropdown per group, not one giant
+            select. Mobile keeps the compact single picker. */}
+        <div className="grid grid-cols-3 gap-2 max900:grid-cols-2 max700:hidden">
+          {ADMIN_SECTION_GROUPS.map((group) => {
+            const active = group.sections.some((item) => item.id === section);
+            return (
+              <label key={group.label} className="grid min-w-0 gap-1">
+                <span className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
+                  {group.label}
+                </span>
+                <NativeSelect
+                  aria-label={`${group.label} sections`}
+                  value={active ? section : ""}
+                  onValueChange={(value) => {
+                    if (value) setSection(value as AdminSectionId);
+                  }}
+                >
+                  <option value="" disabled>
+                    {group.label}
+                  </option>
+                  {group.sections.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+            );
+          })}
+        </div>
+        <div className="hidden max700:block">
+          <label className="sr-only" htmlFor="admin-section-picker">
+            Admin section
+          </label>
+          <NativeSelect
+            id="admin-section-picker"
+            value={section}
+            onValueChange={(value) => setSection(value as AdminSectionId)}
+          >
+            {ADMIN_SECTION_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.sections.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </NativeSelect>
+        </div>
       </nav>
 
       {ADMIN_SECTION_GROUPS.flatMap((group) => group.sections)

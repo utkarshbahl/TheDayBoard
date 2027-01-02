@@ -36,7 +36,7 @@ export function CtcBrushChart({ data }: { data: readonly CtcDatum[] }) {
     if (!host || !sorted.length) return;
     const width = host.clientWidth || 720;
     const height = 220;
-    const margin = { top: 12, right: 12, bottom: 34, left: 12 };
+    const margin = { top: 26, right: 16, bottom: 34, left: 16 };
     const x = scaleBand<string>()
       .domain(sorted.map((d) => d.label))
       .range([margin.left, width - margin.right])
@@ -52,7 +52,7 @@ export function CtcBrushChart({ data }: { data: readonly CtcDatum[] }) {
       .html("")
       .append("svg")
       .attr("viewBox", `0 0 ${width} ${height}`)
-      .attr("class", "block w-full")
+      .attr("class", "block h-auto w-full max-w-full")
       .attr("role", "img")
       .attr(
         "aria-label",
@@ -108,12 +108,17 @@ export function CtcBrushChart({ data }: { data: readonly CtcDatum[] }) {
         }
       });
     svg.append("g").call(brush as never);
+    const observer = new ResizeObserver(() => {
+      if (host.clientWidth && Math.abs(host.clientWidth - width) > 8) setRange((r) => r);
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
   }, [sorted]);
 
   if (!sorted.length) return null;
   return (
     <div className="grid gap-2">
-      <div ref={hostRef} className="min-w-0 touch-pan-y" />
+      <div ref={hostRef} className="min-w-0 touch-pan-y overflow-hidden" />
       <p aria-live="polite" className="text-sm font-medium text-cobalt-muted">
         {range
           ? `${inRange.length} compan${inRange.length === 1 ? "y" : "ies"} between ${range[0]} and ${range[1]} LPA: ${inRange.map((d) => d.label).join(", ")}. Tap outside the brush to clear.`

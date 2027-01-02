@@ -460,15 +460,15 @@ html[data-depth="off"] {
    themes, without changing the Cobalt Ink hues. Set by prefs as
    html[data-text-size] / html[data-contrast="high"]. */
 html[data-text-size="small"] {
-  font-size: 93.75%;
+  font-size: 87.5%;
 }
 html[data-text-size="large"] {
-  font-size: 112.5%;
+  font-size: 118.75%;
 }
 html[data-text-size="xlarge"] {
-  font-size: 125%;
+  font-size: 137.5%;
 }
-html[data-contrast="high"] {
+html[data-a11y-contrast="high"] {
   --cobalt-text: #000000;
   --cobalt-muted: #232838;
   --cobalt-cta: #00349e;
@@ -479,7 +479,7 @@ html[data-contrast="high"] {
   --danger-border: color-mix(in srgb, var(--cobalt-error) 80%, transparent);
   --wallpaper-image: none;
 }
-html[data-theme="dusk"][data-contrast="high"] {
+html[data-theme="dusk"][data-a11y-contrast="high"] {
   --cobalt-bg: #0a0a0c;
   --cobalt-text: #ffffff;
   --cobalt-muted: #e6e9f4;
@@ -489,7 +489,7 @@ html[data-theme="dusk"][data-contrast="high"] {
   --cobalt-error: #ffc4bc;
   --cobalt-success: #5eeaa5;
 }
-html[data-contrast="high"] :focus-visible {
+html[data-a11y-contrast="high"] :focus-visible {
   outline-width: 3px;
 }
 

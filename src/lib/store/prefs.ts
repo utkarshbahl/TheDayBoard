@@ -16,7 +16,7 @@ import { STORAGE_KEYS } from "@/lib/data/central-keys";
  * Depth convention: data-depth="on" | "off" — off removes all depth
  * shadows in both modes (see globals.css).
  * Accessibility conventions: data-text-size="small" | "normal" |
- * "large" | "xlarge" and data-contrast="high" (absent = normal);
+ * "large" | "xlarge" and data-a11y-contrast="high" (absent = normal; separate from Admin data-contrast);
  * the token overrides live in globals.css.
  */
 
@@ -78,8 +78,8 @@ export function applyPrefs(
   root.dataset.depth = depth ? "on" : "off";
   if (accessibility) {
     root.dataset.textSize = accessibility.textSize;
-    if (accessibility.highContrast) root.dataset.contrast = "high";
-    else delete root.dataset.contrast;
+    if (accessibility.highContrast) root.dataset.a11yContrast = "high";
+    else delete root.dataset.a11yContrast;
   }
   root.style.backgroundColor = THEME_COLORS[resolved];
   root.style.colorScheme = resolved === "dusk" ? "dark" : "light";

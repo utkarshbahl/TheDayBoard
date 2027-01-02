@@ -50,17 +50,14 @@ const CodeInput = dynamic(() => import("@/components/ui/code-input").then((m) =>
     </div>
   ),
 });
-const QrScannerButton = dynamic(
-  () => import("@/components/ui/qr-scanner").then((m) => m.QrScannerButton),
-  {
-    ssr: false,
-    loading: () => (
-      <Button type="button" variant="secondary" disabled>
-        Scan room QR
-      </Button>
-    ),
-  },
-);
+const QrScannerButton = dynamic(() => import("@/components/ui/qr-scanner").then((m) => m.QrScannerButton), {
+  ssr: false,
+  loading: () => (
+    <Button type="button" variant="secondary" disabled>
+      Scan room QR
+    </Button>
+  ),
+});
 
 import { Surround } from "@/components/jam/surround";
 import { ReportButton } from "@/components/lost/content-report";
@@ -79,6 +76,7 @@ import { Input } from "@/components/ui/input";
 import { SimpleScroll } from "@/components/ui/simple-scroll";
 import { Slider } from "@/components/ui/slider";
 import { SortableList } from "@/components/ui/sortable-list";
+import { WidgetBoundary } from "@/components/ui/widget-boundary";
 import { ROUTES } from "@/lib/config/routes";
 import { formatEnInTime } from "@/lib/data/date-format";
 import {
@@ -1876,10 +1874,12 @@ export function JamPage() {
                       {playbackStatus}
                     </span>
                   </div>
-                  <JamAmbientVisual
-                    playing={Boolean(room.is_playing)}
-                    progress={knownDuration ? Math.min(1, position / knownDuration) : 0}
-                  />
+                  <WidgetBoundary>
+                    <JamAmbientVisual
+                      playing={Boolean(room.is_playing)}
+                      progress={knownDuration ? Math.min(1, position / knownDuration) : 0}
+                    />
+                  </WidgetBoundary>
                   {knownDuration ? (
                     <div className="flex items-center gap-2">
                       <Button
@@ -2551,7 +2551,9 @@ export function JamPage() {
                 })}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <JamEmojiPicker onPick={(emoji) => void sendReaction(emoji)} />
+                <WidgetBoundary>
+                  <JamEmojiPicker onPick={(emoji) => void sendReaction(emoji)} />
+                </WidgetBoundary>
                 {reactionCounts(messages)
                   .filter((entry) => !(JAM_REACTIONS as readonly string[]).includes(entry.emoji))
                   .map((entry) => (
