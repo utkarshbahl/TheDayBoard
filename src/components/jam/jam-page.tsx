@@ -29,6 +29,7 @@ import { ReportButton } from "@/components/lost/content-report";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CodeInput } from "@/components/ui/code-input";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { QrScannerButton } from "@/components/ui/qr-scanner";
 import { Slider } from "@/components/ui/slider";
 import { SortableList } from "@/components/ui/sortable-list";
 import { ROUTES } from "@/lib/config/routes";
@@ -1629,23 +1631,32 @@ export function JamPage() {
                     void joinRoom(joinCode);
                   }}
                 >
-                  <Input
+                  <CodeInput
                     value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, "").slice(0, JAM.codeLength))}
-                    maxLength={JAM.codeLength}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    enterKeyHint="go"
-                    placeholder="Room code (6 digits)"
-                    aria-label="Room code"
-                    required
+                    onChange={setJoinCode}
+                    length={JAM.codeLength}
                     disabled={joining}
-                    className="min-w-0 flex-1 tracking-[length:var(--tracking-wide)] tabular-nums"
+                    ariaLabel="Room code, 6 digits"
+                    onComplete={(code) => void joinRoom(code)}
                   />
-                  <Button type="submit" className="shrink-0" disabled={joining}>
+                  <Button
+                    type="submit"
+                    className="shrink-0"
+                    disabled={joining || joinCode.length !== JAM.codeLength}
+                  >
                     {joining ? "Joining…" : "Join"}
                   </Button>
                 </form>
+                {flags.qr ? (
+                  <QrScannerButton
+                    codeLength={JAM.codeLength}
+                    disabled={joining}
+                    onCode={(code) => {
+                      setJoinCode(code);
+                      void joinRoom(code);
+                    }}
+                  />
+                ) : null}
               </CardContent>
             </Card>
           </div>

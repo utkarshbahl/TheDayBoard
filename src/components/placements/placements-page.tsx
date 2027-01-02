@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Annotate } from "@/components/ui/annotate";
+import { AnimatedList } from "@/components/ui/auto-animate";
 
 const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart), {
   ssr: false,
@@ -177,7 +179,7 @@ export function PlacementsPage() {
       <header>
         <p className="kicker">{PLACEMENTS_BATCH}</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Placements
+          <Annotate>Placements</Annotate>
         </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
@@ -339,16 +341,18 @@ export function PlacementsPage() {
             </CardContent>
           </Card>
         ) : (
-          visible.map((item, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
-            <ListItem key={`${item.companyName}-${item.role}-${index}`} index={index}>
-              <RecordCard
-                item={item}
-                selected={compareKeys.includes(recordKey(item))}
-                onToggleCompare={() => toggleCompare(item)}
-              />
-            </ListItem>
-          ))
+          <AnimatedList className="grid gap-3.5">
+            {visible.map((item, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
+              <ListItem key={`${item.companyName}-${item.role}-${index}`} index={index}>
+                <RecordCard
+                  item={item}
+                  selected={compareKeys.includes(recordKey(item))}
+                  onToggleCompare={() => toggleCompare(item)}
+                />
+              </ListItem>
+            ))}
+          </AnimatedList>
         )}
       </section>
     </section>

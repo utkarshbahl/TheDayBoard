@@ -5,10 +5,11 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AlertsPanel } from "@/components/dates/alerts-panel";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { Annotate } from "@/components/ui/annotate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-// Mess menu (legacy mess-menu.html + mess-menu-runtime.js +
+// Mess <Annotate>menu</Annotate> (legacy mess-menu.html + mess-menu-runtime.js +
 // service-tables.js): next-meal card, today's meals as a 2x2 grid
 // on desktop / one column on mobile (Utkarsh's preview preference,
 // overriding legacy stacked), with timings and Now/Up-next badges,
@@ -119,7 +120,7 @@ export function MessPage() {
       <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
         <header>
           <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
-            Mess menu
+            Mess <Annotate>menu</Annotate>
           </h1>
           <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">Weekly dining menu.</p>
         </header>
@@ -171,7 +172,7 @@ export function MessPage() {
     <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
-          Mess menu
+          Mess <Annotate>menu</Annotate>
         </h1>
         <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">Weekly dining menu.</p>
         <p className="glass mt-3 rounded-[var(--radius)] px-[var(--space-3xl)] py-[var(--space-xl)] text-[length:var(--type-small)] text-cobalt-muted">
@@ -255,7 +256,7 @@ export function MessPage() {
               className="share-text-btn shadow-none hover:border-transparent hover:bg-transparent"
               onClick={() =>
                 void share.share(
-                  `Mess menu — ${todayName}`,
+                  `Mess <Annotate>menu</Annotate> — ${todayName}`,
                   buildMessShareText(
                     menu,
                     todayDayIndex(ist.day),

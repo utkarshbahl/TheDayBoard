@@ -256,6 +256,7 @@
   --space-xs: calc(6px * var(--spacing-scale, 1));
   --space-sm: calc(8px * var(--spacing-scale, 1));
   --space-md: calc(10px * var(--spacing-scale, 1));
+  --grid-gap: calc(14px * var(--spacing-scale, 1));
   --space-lg: calc(12px * var(--spacing-scale, 1));
   --space-xl: calc(14px * var(--spacing-scale, 1));
   --space-2xl: calc(16px * var(--spacing-scale, 1));
@@ -1306,4 +1307,46 @@ ol.divide-y > li {
   padding-block: var(--row-pad-y);
   /* Legacy menu-meal/route-entry: text clears the corner arc. */
   padding-inline: max(var(--corner-clearance), var(--row-pad-x));
+}
+
+/* Central Masonry grid (Lost & Found variable-height cards): same
+   gap as every other card grid, full width, no clipping. */
+.masonry-grid {
+  display: flex;
+  width: 100%;
+  margin-left: calc(-1 * var(--grid-gap, 0.875rem));
+}
+.masonry-grid-column {
+  padding-left: var(--grid-gap, 0.875rem);
+  background-clip: padding-box;
+}
+.masonry-grid-column > * {
+  margin-bottom: var(--grid-gap, 0.875rem);
+}
+
+/* View Transitions page morph (enhances the Motion page transition;
+   unsupported browsers simply skip it). Transform/opacity only. */
+::view-transition-old(root) {
+  animation: vt-out 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985) translateY(-8px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: scale(1.01) translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }

@@ -64,6 +64,26 @@ export function GsapSitewide() {
               onComplete: () => split.revert(),
             });
           });
+          // Parallax depth (existing GSAP/ScrollTrigger system, no
+          // second parallax library): [data-parallax] layers drift
+          // slower than scroll — hero backdrop, section bands.
+          gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((layer) => {
+            const depth = Number(layer.dataset.parallax || 40);
+            gsap.fromTo(
+              layer,
+              { y: -depth },
+              {
+                y: depth,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: layer.parentElement ?? layer,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              },
+            );
+          });
           // Uniform section-heading reveal as each scrolls into view.
           gsap.utils.toArray<HTMLElement>("h2").forEach((heading) => {
             gsap.from(heading, {

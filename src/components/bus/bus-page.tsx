@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown, Pin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AlertsPanel } from "@/components/dates/alerts-panel";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { Annotate } from "@/components/ui/annotate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 // Bus timings (legacy bus-timings.html + bus-runtime.js +
@@ -106,7 +107,7 @@ export function BusPage() {
       <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
         <header>
           <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
-            Bus timetable
+            Bus <Annotate>timetable</Annotate>
           </h1>
         </header>
         <Card className="glass">
@@ -149,7 +150,7 @@ export function BusPage() {
     <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
-          Bus timetable
+          Bus <Annotate>timetable</Annotate>
         </h1>
         {/* Bus data is the one place the campus name belongs. */}
         <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">

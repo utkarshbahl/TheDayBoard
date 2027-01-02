@@ -31,6 +31,11 @@ const GsapSitewide = dynamic(() => import("@/components/ui/gsap").then((m) => m.
 const SmoothScroll = dynamic(() => import("@/components/ui/lenis").then((m) => m.SmoothScroll), {
   ssr: false,
 });
+// Tilt + View Transitions: lazy chunk, libraries idle-imported inside.
+const SitewideEnhancements = dynamic(
+  () => import("@/components/ui/enhancements").then((m) => m.SitewideEnhancements),
+  { ssr: false },
+);
 
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
@@ -160,6 +165,7 @@ export function AppShell({
           <PullToRefresh />
           <GsapSitewide />
           <SmoothScroll />
+          <SitewideEnhancements />
           <InstallPrompt />
           {jamActive ? (
             <>

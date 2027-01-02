@@ -5,6 +5,8 @@
 // bests as plain text on the hub and cards. Nine games, all local
 // play; scores persist to localStorage bests + game_events.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Annotate } from "@/components/ui/annotate";
+import { AnimatedList } from "@/components/ui/auto-animate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -239,7 +241,7 @@ export function GamesPage() {
           Games Corner
         </p>
         <h1 className="mt-1 text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
-          Games
+          <Annotate>Games</Annotate>
         </h1>
         <p className="mt-1 max-w-2xl text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Pick your game — nine ways to waste a perfectly good break.
@@ -262,7 +264,7 @@ export function GamesPage() {
               ) : null}
             </div>
           ) : null}
-          <div className="grid w-full grid-cols-2 gap-3 compact:gap-4 wide:grid-cols-3">
+          <AnimatedList className="grid w-full grid-cols-2 gap-3 compact:gap-4 wide:grid-cols-3">
             {GAME_IDS.map((game, index) => {
               const meta = GAME_META[game];
               const streakEntry = streak?.games?.find((entry) => entry.game === game);
@@ -314,7 +316,7 @@ export function GamesPage() {
                 </button>
               );
             })}
-          </div>
+          </AnimatedList>
           <WeeklyAndAchievements
             optIn={weeklyOptIn}
             entries={weeklyEntries}

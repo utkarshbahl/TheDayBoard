@@ -11,20 +11,28 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import confetti from "canvas-confetti";
 import { Check, Expand, HelpCircle, Share2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { ReportButton } from "@/components/lost/content-report";
+import { Annotate } from "@/components/ui/annotate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { MasonryGrid } from "@/components/ui/masonry";
+import { PhotoDropzone } from "@/components/ui/photo-dropzone";
+
+const ImageCropDialog = dynamic(() => import("@/components/ui/image-crop").then((m) => m.ImageCropDialog), {
+  ssr: false,
+});
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePhotoGallery } from "@/components/ui/photo-gallery";
 import { formatIstNumericDate } from "@/lib/data/date-format";
 import {
-  cropPhotoToCard,
   LOST_FOUND_COPY,
   type LostFoundFilter,
   type LostFoundItem,
@@ -70,8 +78,10 @@ function ItemCard({
   watchEnabled,
   userId,
   existingWatch,
+  onEnlargePhoto,
 }: {
   item: LostFoundItem;
+  onEnlargePhoto?: () => void;
   isSharedTarget: boolean;
   shareEnabled: boolean;
   watchEnabled: boolean;
@@ -134,38 +144,24 @@ function ItemCard({
     >
       <div className="flex aspect-video items-center justify-center bg-[image:var(--glass-fill)]">
         {item.photo_url ? (
-          <Dialog>
-            <DialogTrigger asChild>
-              <button
-                type="button"
-                className="group relative block h-full w-full cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
-                aria-label={`Enlarge photo of ${item.title}`}
-              >
-                <Image
-                  src={item.photo_url}
-                  alt={`Photo of ${item.title}`}
-                  width={800}
-                  height={600}
-                  unoptimized
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text">
-                  <Expand aria-hidden className="size-5" />
-                </span>
-              </button>
-            </DialogTrigger>
-            <DialogContent className="max-w-[var(--dimension-modal-xl)] p-3">
-              <DialogTitle className="sr-only">Photo of {item.title}</DialogTitle>
-              <Image
-                src={item.photo_url}
-                alt={`Photo of ${item.title}`}
-                width={1600}
-                height={1200}
-                unoptimized
-                className="max-h-[var(--dialog-max-height)] w-full rounded-[var(--radius-inner)] object-contain"
-              />
-            </DialogContent>
-          </Dialog>
+          <button
+            type="button"
+            onClick={onEnlargePhoto}
+            className="group relative block h-full w-full cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            aria-label={`Enlarge photo of ${item.title} — swipe through all listing photos`}
+          >
+            <Image
+              src={item.photo_url}
+              alt={`Photo of ${item.title}`}
+              width={800}
+              height={600}
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+            <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text">
+              <Expand aria-hidden className="size-5" />
+            </span>
+          </button>
         ) : item.item_type === "lost" ? (
           <HelpCircle aria-hidden className="size-13 text-cobalt-muted" />
         ) : (
@@ -255,7 +251,7 @@ function ReportForm() {
   const submitReport = useSubmitLostFoundReport();
   const [status, setStatus] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
-  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const {
     register,
     handleSubmit,
@@ -274,20 +270,18 @@ function ReportForm() {
     [previewUrl],
   );
 
+  // Choosing/dropping a photo opens the central cropper (16:9 card
+  // frame); the preview below is exactly what gets uploaded.
   const onPhotoChange = (file: File | null) => {
-    if (!file && photoInputRef.current) photoInputRef.current.value = "";
-    // Centre-crop to the listing card's 16:9 frame first, so the
-    // preview below is exactly what gets uploaded and shown.
-    void (async () => {
-      const cropped = file ? await cropPhotoToCard(file) : null;
-      setValue("photo", cropped, { shouldValidate: true });
-      // Revoke/create outside the state updater: updaters must stay
-      // pure (StrictMode double-invokes them, leaking object URLs).
-      setPreviewUrl((previous) => {
-        if (previous) URL.revokeObjectURL(previous);
-        return cropped ? URL.createObjectURL(cropped) : "";
-      });
-    })();
+    if (file) {
+      setCropFile(file);
+      return;
+    }
+    setValue("photo", null, { shouldValidate: true });
+    setPreviewUrl((previous) => {
+      if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+      return "";
+    });
   };
 
   const onSubmit = async (values: LostFoundReportValues) => {
@@ -371,34 +365,39 @@ function ReportForm() {
 
       <div className="grid gap-1.5">
         <Label htmlFor="lfPhoto">Photo (optional)</Label>
-        <Input
-          ref={photoInputRef}
+        <PhotoDropzone
           id="lfPhoto"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          aria-invalid={Boolean(errors.photo)}
-          className="file:mr-3 file:font-bold"
-          onChange={(event) => onPhotoChange(event.target.files?.[0] ?? null)}
+          label="Drag & drop a photo, or choose a file"
+          hint="One JPEG, PNG, or WebP photo, up to 2 MB. You frame it to the card shape next — the preview shows exactly what will be posted."
+          invalid={Boolean(errors.photo)}
+          onFile={onPhotoChange}
         />
-        <small className="text-sm font-medium text-cobalt-muted">
-          One JPEG, PNG, or WebP photo, up to 2 MB. It is centre-cropped to the card frame — the preview shows
-          exactly what will be posted.
-        </small>
         {previewUrl ? (
-          // Local object-URL preview of the chosen file (legacy behaviour).
-          // biome-ignore lint/performance/noImgElement: blob preview, not a remote asset
+          // biome-ignore lint/performance/noImgElement: local cropped preview, not a remote asset
           <img
             src={previewUrl}
             alt="Selected upload preview"
             className="aspect-video w-full max-w-md rounded-[var(--radius-inner)] object-cover"
-            onError={() => {
-              onPhotoChange(null);
-              setStatus("That photo could not be previewed. Choose a JPEG, PNG, or WebP photo.");
-            }}
           />
         ) : null}
         {fieldError(errors.photo?.message)}
       </div>
+
+      <ImageCropDialog
+        file={cropFile}
+        title="Frame your photo"
+        description="Drag to reposition, pinch or use zoom. This is exactly how it will appear on the listing card."
+        aspect={16 / 9}
+        exportWidth={1200}
+        applyLabel="Use this photo"
+        onClose={() => setCropFile(null)}
+        onError={(message) => setStatus(message)}
+        onApply={(image) => {
+          setValue("photo", image.file, { shouldValidate: true });
+          setPreviewUrl(image.dataUrl);
+          setCropFile(null);
+        }}
+      />
 
       <Button type="submit" size="wide" disabled={isSubmitting} className="w-full">
         Send for approval
@@ -444,6 +443,24 @@ export function LostFoundPage() {
     () => (filter === "all" ? items : items.filter((item) => item.item_type === filter)),
     [items, filter],
   );
+  // PhotoSwipe gallery over every visible listing photo: tap one,
+  // swipe/zoom through all of them.
+  const galleryPhotos = useMemo(
+    () =>
+      filtered
+        .filter((item) => item.photo_url)
+        .map((item) => ({ src: item.photo_url as string, alt: `Photo of ${item.title}` })),
+    [filtered],
+  );
+  const openGallery = usePhotoGallery(galleryPhotos);
+  const photoIndexById = useMemo(() => {
+    const map = new Map<string, number>();
+    let index = 0;
+    for (const item of filtered) {
+      if (item.photo_url) map.set(item.id, index++);
+    }
+    return map;
+  }, [filtered]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retry once the shared listing is rendered
   useEffect(() => {
@@ -513,7 +530,7 @@ export function LostFoundPage() {
       <header>
         <p className="kicker">Campus community</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Lost &amp; Found
+          Lost &amp; <Annotate>Found</Annotate>
         </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Browse approved posts or report an item. New posts appear after approval.
@@ -658,11 +675,14 @@ export function LostFoundPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid w-full grid-cols-[var(--grid-lost-listings)] gap-3.5" aria-live="polite">
+          <MasonryGrid ariaLabel="Campus listings">
             {filtered.map((item) => (
               <ItemCard
                 key={item.id}
                 item={item}
+                onEnlargePhoto={
+                  item.photo_url ? () => openGallery(photoIndexById.get(item.id) ?? 0) : undefined
+                }
                 isSharedTarget={item.id === sharedItemId}
                 shareEnabled={shareEnabled}
                 watchEnabled={watchEnabled}
@@ -670,7 +690,7 @@ export function LostFoundPage() {
                 existingWatch={watchByItemId.get(item.id)}
               />
             ))}
-          </div>
+          </MasonryGrid>
         )}
       </section>
 

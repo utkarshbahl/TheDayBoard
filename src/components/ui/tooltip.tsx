@@ -18,7 +18,7 @@ const TooltipContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "animate-fade motion-reduce:animate-none z-[var(--z-dropdown)] rounded-full border border-border bg-[image:var(--glass-fill)] px-3.5 py-2 text-[length:var(--type-small)] font-bold whitespace-nowrap text-popover-foreground shadow-depth-raised backdrop-filter-[var(--glass-blur)]",
+        "animate-pop motion-reduce:animate-none z-[var(--z-dropdown)] rounded-full border border-cobalt-cta bg-[image:var(--glass-fill)] px-3.5 py-2 text-[length:var(--type-small)] font-extrabold whitespace-nowrap text-popover-foreground shadow-depth-raised backdrop-filter-[var(--glass-blur)]",
         className,
       )}
       {...props}
@@ -26,5 +26,30 @@ const TooltipContent = React.forwardRef<
   </TooltipPrimitive.Portal>
 ));
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
+
+/**
+ * Central icon-button tooltip (existing Radix system, enhanced —
+ * Tippy would duplicate it): wrap any icon-only control, label
+ * shows on hover/focus, aria-label on the control stays the
+ * accessible name. Touch taps still activate the control directly.
+ */
+export function IconTooltip({
+  label,
+  side = "bottom",
+  children,
+}: {
+  label: string;
+  side?: "top" | "bottom" | "left" | "right";
+  children: React.ReactNode;
+}) {
+  return (
+    <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent side={side}>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
 
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

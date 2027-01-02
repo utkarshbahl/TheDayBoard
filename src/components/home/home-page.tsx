@@ -10,6 +10,7 @@ const ThreeHero = dynamic(() => import("@/components/ui/three-hero").then((m) =>
   ssr: false,
 });
 
+import { Annotate } from "@/components/ui/annotate";
 import { useProfileIdentity } from "@/lib/data/profile-identity";
 import { AlertsButton } from "./alerts-button";
 import { DashboardCards, DashboardStatus } from "./dashboard-cards";
@@ -28,7 +29,11 @@ export function HomePage() {
           Campus dayboard
         </p>
         <h1 className="text-[length:var(--type-hero)] max700:text-[length:var(--type-hero-mobile)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Hi, <span className="text-cobalt-cta">{identity?.firstName || "there"}</span>.
+          Hi,{" "}
+          <Annotate>
+            <span className="text-cobalt-cta">{identity?.firstName || "there"}</span>
+          </Annotate>
+          .
         </h1>
         <WeatherGreeting />
         <div className="flex flex-col items-center justify-center gap-[var(--space-md)]">

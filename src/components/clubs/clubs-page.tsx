@@ -6,6 +6,8 @@
 // grouped directory. No interest/share buttons.
 import { useEffect, useMemo, useState } from "react";
 import { ReportButton } from "@/components/lost/content-report";
+import { Annotate } from "@/components/ui/annotate";
+import { AnimatedList } from "@/components/ui/auto-animate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AnimatedNumber, ListItem } from "@/components/ui/motion";
@@ -50,7 +52,7 @@ export function ClubsPage() {
     <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
       <header>
         <h1 className="text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Find your people.
+          Find your <Annotate>people</Annotate>.
         </h1>
         <p className="mt-1 max-w-[var(--measure-copy)] text-[length:var(--type-body)] font-medium text-cobalt-muted">
           From late-night builds to centre-stage performances, there is a campus club waiting for your
@@ -136,7 +138,7 @@ export function ClubsPage() {
                 {group.clubs.length} clubs
               </p>
             </div>
-            <div className="grid w-full grid-cols-1 gap-3.5 min701:grid-cols-2 min901:grid-cols-3">
+            <AnimatedList className="grid w-full grid-cols-1 gap-3.5 min701:grid-cols-2 min901:grid-cols-3">
               {group.clubs.map((club, clubIndex) => (
                 <ListItem key={club.name} index={clubIndex} className="h-full">
                   <Card className="glass h-full hover:border-cobalt-cta">
@@ -172,7 +174,7 @@ export function ClubsPage() {
                   </Card>
                 </ListItem>
               ))}
-            </div>
+            </AnimatedList>
           </section>
         ))}
       </section>

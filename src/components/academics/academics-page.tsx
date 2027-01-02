@@ -8,6 +8,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CgpaCalculator, SgpaCalculator } from "@/components/academics/calculators";
 import { GradeTracker } from "@/components/academics/grade-tracker";
+import { Annotate } from "@/components/ui/annotate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
@@ -312,7 +313,7 @@ export function AcademicsPage() {
       <header>
         <p className="kicker">B.Tech &amp; integrated programs</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Academic help
+          Academic <Annotate>help</Annotate>
         </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Semester-wise curricula, SGPA, CGPA and grade cutoffs.

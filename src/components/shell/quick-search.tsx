@@ -9,6 +9,7 @@
 // keyboard/selection; our ranked filter stays source of truth.
 // Whole module lazy-loads from top bar, cmdk included.
 import { Command } from "cmdk";
+import Fuse from "fuse.js";
 import { Search, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -67,7 +68,11 @@ export function visibleSearchEntries(
   return entries;
 }
 
-/** Ranked filter: title prefix, then title match, then subtitle/kind. */
+/**
+ * Ranked filter: title prefix, then title match, then subtitle/kind —
+ * then Fuse.js fuzzy matches for typos ("laudnry" still finds
+ * Laundry). Enhances the existing ranking; exact matches always win.
+ */
 export function filterSearchEntries(entries: readonly SearchEntry[], query: string): SearchEntry[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [...entries];
@@ -81,7 +86,17 @@ export function filterSearchEntries(entries: readonly SearchEntry[], query: stri
     else if (entry.subtitle.toLowerCase().includes(needle)) score = 3;
     if (score >= 0) scored.push({ entry, score, index });
   });
-  return scored.sort((a, b) => a.score - b.score || a.index - b.index).map((row) => row.entry);
+  const ranked = scored.sort((a, b) => a.score - b.score || a.index - b.index).map((row) => row.entry);
+  const seen = new Set(ranked.map((entry) => entry.href));
+  const fuzzy = new Fuse(entries, {
+    keys: ["title", "subtitle", "kind"],
+    threshold: 0.4,
+    ignoreLocation: true,
+  })
+    .search(needle)
+    .map((result) => result.item)
+    .filter((entry) => !seen.has(entry.href));
+  return [...ranked, ...fuzzy];
 }
 
 function useSessionRole(): string | null {

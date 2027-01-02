@@ -6,14 +6,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Brand, BrandMark } from "@/components/shell/brand";
+
 // Search dialog (Radix dialog + entries) loads on first open only;
 // the button + Ctrl/Cmd+K listener below are all first paint needs.
-const QuickSearch = dynamic(
-  () => import("@/components/shell/quick-search").then((m) => m.QuickSearch),
-  { ssr: false },
-);
+const QuickSearch = dynamic(() => import("@/components/shell/quick-search").then((m) => m.QuickSearch), {
+  ssr: false,
+});
+
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { FrostGlass } from "@/components/ui/liquid-glass";
+import { IconTooltip } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/config/routes";
 import { isActivePath } from "@/lib/config/site";
 import { useNavItems } from "@/lib/data/nav-config";
@@ -166,39 +168,41 @@ export function TopBar() {
 
         {/* Actions: search, then legacy order profile, theme. */}
         <div className="ml-auto flex shrink-0 items-center gap-2 min901:max1200:gap-[var(--space-md)] max700:gap-[var(--space-xs)]">
-          <button
-            type="button"
-            aria-label="Search"
-            aria-keyshortcuts="Control+K Meta+K"
-            title="Search (Ctrl+K)"
-            onClick={openSearch}
-            className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta hover:text-cobalt-cta motion-reduce:transform-none"
-          >
-            <Search aria-hidden className="size-[var(--dimension-icon-sm)]" strokeWidth={1.8} />
-          </button>
-          {searchMounted ? (
-            <QuickSearch open={searchOpen} onOpenChange={setSearchOpen} hideTrigger />
-          ) : null}
-          {identity ? (
-            <Link
-              href={ROUTES.profile}
-              aria-label={`Profile for ${identity.label}`}
-              title={`Edit profile (${identity.label})`}
-              aria-current={isActivePath(pathname, ROUTES.profile) ? "page" : undefined}
-              className="group grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta motion-reduce:transform-none max700:size-[var(--dimension-control)]"
+          <IconTooltip label="Search (Ctrl+K)">
+            <button
+              type="button"
+              aria-label="Search"
+              aria-keyshortcuts="Control+K Meta+K"
+              title="Search (Ctrl+K)"
+              onClick={openSearch}
+              className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta hover:text-cobalt-cta motion-reduce:transform-none"
             >
-              <span
-                aria-hidden
-                className="grid size-[var(--dimension-avatar-sm)] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-[image:var(--glass-fill)] text-[length:var(--type-micro)] leading-none font-bold transition-transform duration-[var(--motion-base)] group-hover:scale-110 motion-reduce:transform-none max700:size-[var(--dimension-avatar-sm)]"
+              <Search aria-hidden className="size-[var(--dimension-icon-sm)]" strokeWidth={1.8} />
+            </button>
+          </IconTooltip>
+          {searchMounted ? <QuickSearch open={searchOpen} onOpenChange={setSearchOpen} hideTrigger /> : null}
+          {identity ? (
+            <IconTooltip label={`Profile (${identity.label})`}>
+              <Link
+                href={ROUTES.profile}
+                aria-label={`Profile for ${identity.label}`}
+                title={`Edit profile (${identity.label})`}
+                aria-current={isActivePath(pathname, ROUTES.profile) ? "page" : undefined}
+                className="group grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta motion-reduce:transform-none max700:size-[var(--dimension-control)]"
               >
-                {identity.avatarUrl ? (
-                  // biome-ignore lint/performance/noImgElement: Google/Supabase avatar URLs
-                  <img src={identity.avatarUrl} alt="" className="size-full object-cover" />
-                ) : (
-                  identity.initials
-                )}
-              </span>
-            </Link>
+                <span
+                  aria-hidden
+                  className="grid size-[var(--dimension-avatar-sm)] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-[image:var(--glass-fill)] text-[length:var(--type-micro)] leading-none font-bold transition-transform duration-[var(--motion-base)] group-hover:scale-110 motion-reduce:transform-none max700:size-[var(--dimension-avatar-sm)]"
+                >
+                  {identity.avatarUrl ? (
+                    // biome-ignore lint/performance/noImgElement: Google/Supabase avatar URLs
+                    <img src={identity.avatarUrl} alt="" className="size-full object-cover" />
+                  ) : (
+                    identity.initials
+                  )}
+                </span>
+              </Link>
+            </IconTooltip>
           ) : null}
           <ThemeToggle />
         </div>

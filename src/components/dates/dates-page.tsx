@@ -8,6 +8,7 @@
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AlertsPanel } from "@/components/dates/alerts-panel";
+import { Annotate } from "@/components/ui/annotate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -254,7 +255,7 @@ export function DatesPage() {
       <header>
         <p className="kicker">Holidays &amp; academic dates</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Plan your year
+          Plan your <Annotate>year</Annotate>
         </h1>
         <p className="mt-1 max-w-[var(--measure-copy)] text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
           Holidays, institute breaks and academic dates across the year. Each colored day marks a holiday or

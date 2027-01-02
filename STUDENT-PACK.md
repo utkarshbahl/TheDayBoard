@@ -60,3 +60,25 @@ these; adding them would only add cost/complexity later.
   (none exists) and ships a heavy WASM runtime; Lottie covers the one
   celebration spot at a fraction of the weight. Add it only with a
   real Rive file to play.
+
+## Remaining libraries (2027-01-02, enhance existing — no duplicates)
+- **View Transitions** — native page morph on navigation, Motion fallback.
+- **Rough Notation** — hand-drawn underline on key heading words, lazy.
+- **AutoAnimate** — Clubs/Placements/Games grids animate on filter/update.
+- **PhotoSwipe** — Lost & Found photos: tap, pinch-zoom, swipe all photos.
+- **QR scanner (html5-qrcode)** — Jam lobby "Scan room QR" joins the room;
+  camera only after tap, manual code stays, Admin Jam QR toggle gates it.
+- **Tilt (vanilla-tilt)** — glass cards tilt toward cursor, desktop only.
+- **Parallax** — existing GSAP ScrollTrigger system (no second library):
+  Home hero backdrop drifts on scroll; Three shader sphere leans to cursor.
+- **Masonry (react-masonry-css)** — Lost & Found variable-height cards.
+  Clubs/Games keep equal grids on purpose.
+- **Cropper (react-easy-crop)** — one central crop dialog: Profile photo
+  (square) + Lost & Found photo (16:9), replacing hand-rolled/centre-crop.
+- **Fuse.js** — Quick Search fuzzy fallback for typos, exact ranking first.
+- **input-otp** — Jam join code as big segmented digit boxes.
+- **react-dropzone** — Lost & Found photo drag & drop target.
+- **Tippy — not added**: Radix tooltips already do this job; enhanced
+  instead (stronger central styling, labels on top-bar icon buttons).
+- **Spline — not added**: needs a real scene asset/account; the existing
+  Three.js hero got a WebGL shader + parallax instead. No placeholder.
