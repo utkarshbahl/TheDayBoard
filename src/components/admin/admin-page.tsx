@@ -5,6 +5,7 @@
 // and one panel per section. The server page has already verified the
 // admin role before this renders the console; a non-admin only ever
 // sees the blocked card below — never the panels, never signed out.
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,22 +21,36 @@ import {
   resolveAdminSection,
 } from "@/lib/data/admin";
 import { signOut } from "@/lib/data/profile";
-import { CurriculumPanel, DatesPanel } from "./panels-academics";
-import { BusPanel, LaundryPanel, LostFoundPanel, MessPanel } from "./panels-campus";
-import { ClubNotesPanel } from "./panels-clubs";
-import { OverviewPanel, TrafficPanel } from "./panels-dashboard";
-import { AccessLogsPanel, ReportsPanel, RolesPanel, UsersPanel } from "./panels-people";
-import { GamesPanel, JamControlsPanel, JamRoomsPanel, JamStatsPanel } from "./panels-social";
-import {
-  CustomisationPanel,
-  FeaturesPanel,
-  HealthPanel,
-  IdentityPanel,
-  OrderPanel,
-  ProfileRulesPanel,
-  PushPanel,
-  VisibilityPanel,
-} from "./panels-website";
+// Panels load per section, not all with the console shell
+// (2027-01-02 first-load trim): one section is ever on screen.
+const panelLoading = () => (
+  <div aria-hidden className="glass min-h-[var(--dimension-panel-sm)] rounded-[var(--radius)]" />
+);
+const CurriculumPanel = dynamic(() => import("./panels-academics").then((m) => m.CurriculumPanel), { ssr: false, loading: panelLoading });
+const DatesPanel = dynamic(() => import("./panels-academics").then((m) => m.DatesPanel), { ssr: false, loading: panelLoading });
+const BusPanel = dynamic(() => import("./panels-campus").then((m) => m.BusPanel), { ssr: false, loading: panelLoading });
+const LaundryPanel = dynamic(() => import("./panels-campus").then((m) => m.LaundryPanel), { ssr: false, loading: panelLoading });
+const LostFoundPanel = dynamic(() => import("./panels-campus").then((m) => m.LostFoundPanel), { ssr: false, loading: panelLoading });
+const MessPanel = dynamic(() => import("./panels-campus").then((m) => m.MessPanel), { ssr: false, loading: panelLoading });
+const ClubNotesPanel = dynamic(() => import("./panels-clubs").then((m) => m.ClubNotesPanel), { ssr: false, loading: panelLoading });
+const OverviewPanel = dynamic(() => import("./panels-dashboard").then((m) => m.OverviewPanel), { ssr: false, loading: panelLoading });
+const TrafficPanel = dynamic(() => import("./panels-dashboard").then((m) => m.TrafficPanel), { ssr: false, loading: panelLoading });
+const AccessLogsPanel = dynamic(() => import("./panels-people").then((m) => m.AccessLogsPanel), { ssr: false, loading: panelLoading });
+const ReportsPanel = dynamic(() => import("./panels-people").then((m) => m.ReportsPanel), { ssr: false, loading: panelLoading });
+const RolesPanel = dynamic(() => import("./panels-people").then((m) => m.RolesPanel), { ssr: false, loading: panelLoading });
+const UsersPanel = dynamic(() => import("./panels-people").then((m) => m.UsersPanel), { ssr: false, loading: panelLoading });
+const GamesPanel = dynamic(() => import("./panels-social").then((m) => m.GamesPanel), { ssr: false, loading: panelLoading });
+const JamControlsPanel = dynamic(() => import("./panels-social").then((m) => m.JamControlsPanel), { ssr: false, loading: panelLoading });
+const JamRoomsPanel = dynamic(() => import("./panels-social").then((m) => m.JamRoomsPanel), { ssr: false, loading: panelLoading });
+const JamStatsPanel = dynamic(() => import("./panels-social").then((m) => m.JamStatsPanel), { ssr: false, loading: panelLoading });
+const CustomisationPanel = dynamic(() => import("./panels-website").then((m) => m.CustomisationPanel), { ssr: false, loading: panelLoading });
+const FeaturesPanel = dynamic(() => import("./panels-website").then((m) => m.FeaturesPanel), { ssr: false, loading: panelLoading });
+const HealthPanel = dynamic(() => import("./panels-website").then((m) => m.HealthPanel), { ssr: false, loading: panelLoading });
+const IdentityPanel = dynamic(() => import("./panels-website").then((m) => m.IdentityPanel), { ssr: false, loading: panelLoading });
+const OrderPanel = dynamic(() => import("./panels-website").then((m) => m.OrderPanel), { ssr: false, loading: panelLoading });
+const ProfileRulesPanel = dynamic(() => import("./panels-website").then((m) => m.ProfileRulesPanel), { ssr: false, loading: panelLoading });
+const PushPanel = dynamic(() => import("./panels-website").then((m) => m.PushPanel), { ssr: false, loading: panelLoading });
+const VisibilityPanel = dynamic(() => import("./panels-website").then((m) => m.VisibilityPanel), { ssr: false, loading: panelLoading });
 
 export type AdminGate =
   | { status: "admin"; adminId: string; identityLabel: string }

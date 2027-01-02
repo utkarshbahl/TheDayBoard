@@ -5,6 +5,7 @@
 // (legacy re-rendered the rows); CGPA has its own branch picker and
 // saves grades on this device per branch, direct semester SGPA wins.
 import { ChevronDown } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,11 @@ import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+
+const Sparkline = dynamic(() => import("@/components/ui/sparkline").then((m) => m.Sparkline), {
+  ssr: false,
+});
+
 import {
   ACADEMICS_STORAGE_KEYS,
   type CgpaSaved,
@@ -390,7 +396,13 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
       {trend.length >= 2 ? (
         <Card className="glass">
           <CardContent className="grid gap-2">
-            <h3 className="font-extrabold tracking-tight">Semester SGPA trend</h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="font-extrabold tracking-tight">Semester SGPA trend</h3>
+              <Sparkline
+                values={trend.map((entry) => entry.sgpa)}
+                label={`SGPA sparkline: ${trend.map((entry) => entry.sgpa.toFixed(2)).join(", ")}`}
+              />
+            </div>
             <div
               role="img"
               aria-label={`Semester SGPA trend: ${trend.map((entry) => `${entry.semester} ${entry.sgpa.toFixed(2)}`).join(", ")}`}

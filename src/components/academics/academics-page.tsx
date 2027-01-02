@@ -5,14 +5,40 @@
 // Branch/semester pills on desktop, dropdowns on mobile (v1024) —
 // both bound to the same state, so they stay in sync.
 import { ArrowLeftRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { CgpaCalculator, SgpaCalculator } from "@/components/academics/calculators";
-import { GradeTracker } from "@/components/academics/grade-tracker";
 import { Annotate } from "@/components/ui/annotate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
 import { NativeSelect } from "@/components/ui/select";
+
+const ResizableCompare = dynamic(
+  () => import("@/components/ui/resizable-compare").then((m) => m.ResizableCompare),
+  { ssr: false },
+);
+const CreditsHeatmap = dynamic(
+  () => import("@/components/academics/credits-heatmap").then((m) => m.CreditsHeatmap),
+  { ssr: false },
+);
+// Calculator/tracker tabs load on selection (2027-01-02 first-load
+// trim): Recharts and the tracker never weigh the curriculum tab.
+const tabLoading = () => (
+  <div aria-hidden className="glass min-h-[var(--dimension-panel-sm)] rounded-[var(--radius)]" />
+);
+const SgpaCalculator = dynamic(
+  () => import("@/components/academics/calculators").then((m) => m.SgpaCalculator),
+  { ssr: false, loading: tabLoading },
+);
+const CgpaCalculator = dynamic(
+  () => import("@/components/academics/calculators").then((m) => m.CgpaCalculator),
+  { ssr: false, loading: tabLoading },
+);
+const GradeTracker = dynamic(
+  () => import("@/components/academics/grade-tracker").then((m) => m.GradeTracker),
+  { ssr: false, loading: tabLoading },
+);
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ACADEMICS_STORAGE_KEYS,
@@ -246,10 +272,11 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
               Courses marked shared match by equivalent title. Generic elective placeholders are listed
               separately.
             </p>
-            <div className="grid grid-cols-2 gap-2 medium:gap-3">
-              {side(branchA, clamp(branchA, semesterA), semA)}
-              {side(branchB, clamp(branchB, semesterB), semB)}
-            </div>
+            <ResizableCompare
+              label="Compare curricula"
+              left={side(branchA, clamp(branchA, semesterA), semA)}
+              right={side(branchB, clamp(branchB, semesterB), semB)}
+            />
           </CardContent>
         </Card>
       ) : null}
@@ -431,6 +458,7 @@ export function AcademicsPage() {
           </Card>
 
           <ComparePanel curriculum={curriculum} />
+          <CreditsHeatmap curriculum={curriculum} />
         </TabsContent>
 
         <TabsContent value="sgpa" className="mt-5">

@@ -1,0 +1,23 @@
+/* Central Cobalt styling for this lazy library surface — imported
+   only when the library loads, never with first paint (2027-01-02). */
+/* React Flow controls (Clubs map) */
+.react-flow__controls {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--depth-shadow);
+}
+.react-flow__controls-button {
+  background: var(--cobalt-card);
+  color: var(--cobalt-text);
+  border-bottom: 1px solid var(--hairline);
+  width: 36px;
+  height: 36px;
+}
+.react-flow__controls-button:hover {
+  background: var(--cobalt-cta);
+  color: var(--cobalt-cta-ink);
+}
+.react-flow__attribution {
+  display: none;
+}

@@ -1249,20 +1249,23 @@ export function playlistFromTracks(
 export const JAM_REACTIONS = ["❤️", "🔥", "👏", "😂", "🎉"] as const;
 export type JamReaction = (typeof JAM_REACTIONS)[number];
 
-export function isReactionMessage(body: string): body is JamReaction {
-  return (JAM_REACTIONS as readonly string[]).includes(body.trim());
+/** Quick reactions plus any single emoji from the full picker. */
+export function isReactionMessage(body: string): boolean {
+  const text = body.trim();
+  if ((JAM_REACTIONS as readonly string[]).includes(text)) return true;
+  // One grapheme that is an emoji (picker sends exactly one).
+  return /^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(text);
 }
 
 export function reactionCounts(
   messages: readonly Pick<JamMessage, "body">[],
-): { emoji: JamReaction; count: number }[] {
-  const counts = new Map<JamReaction, number>();
+): { emoji: string; count: number }[] {
+  const counts = new Map<string, number>();
   for (const message of messages) {
     const body = message.body.trim();
     if (isReactionMessage(body)) counts.set(body, (counts.get(body) ?? 0) + 1);
   }
-  return JAM_REACTIONS.filter((emoji) => counts.has(emoji)).map((emoji) => ({
-    emoji,
-    count: counts.get(emoji) ?? 0,
-  }));
+  const quick = JAM_REACTIONS.filter((emoji) => counts.has(emoji));
+  const extra = [...counts.keys()].filter((emoji) => !(JAM_REACTIONS as readonly string[]).includes(emoji));
+  return [...quick, ...extra].map((emoji) => ({ emoji, count: counts.get(emoji) ?? 0 }));
 }

@@ -395,6 +395,30 @@ export const ADMIN_TOGGLES = {
       ["lostFoundWatchesResolved", "Resolved watches"],
     ],
   ),
+  tour: toggle(
+    ADMIN_SETTING_KEYS.tourEnabled,
+    "Guided tour for new users",
+    "One-time highlight tour on Home for people who have not seen it, plus a Take the tour replay in the footer. Off hides both; seen state stays saved on the device.",
+    "Guided tour",
+  ),
+  homeParticles: toggle(
+    ADMIN_SETTING_KEYS.homeParticlesEnabled,
+    "Home hero particles",
+    "Slow floating particles in the Home greeting hero, loaded after the page is idle. Off removes them; the shader hero stays.",
+    "Home particles",
+  ),
+  gamesSound: toggle(
+    ADMIN_SETTING_KEYS.gamesSoundEnabled,
+    "Games sound effects",
+    "Optional synth sounds in Games, off until a player turns sound on in Games. Off here hides the sound control for everyone.",
+    "Games sound",
+  ),
+  clubsBoards: toggle(
+    ADMIN_SETTING_KEYS.clubsBoardsEnabled,
+    "Club boards and notes",
+    "Sketch board, planning whiteboard, live notes and offline notes on Clubs. Off hides the board buttons; saved boards stay in the database.",
+    "Club boards",
+  ),
 } as const;
 
 /** Jam Controls switches (legacy jam panel toggles, same order). */
@@ -454,6 +478,12 @@ export const JAM_TOGGLES: readonly AdminToggleDef[] = [
     "Play next",
   ),
   toggle(
+    ADMIN_SETTING_KEYS.jamAmbientEnabled,
+    "Jam ambient visual",
+    "Ambient animated visual in a Jam room that follows play/pause. It is decoration synced to playback state, not audio analysis. Off hides it.",
+    "Ambient visual",
+  ),
+  toggle(
     ADMIN_SETTING_KEYS.jamQrEnabled,
     "Jam QR invite",
     "Show QR button in a room; scanning joins the room. Off hides it.",
@@ -472,7 +502,13 @@ export const FEATURE_PANELS: readonly {
     id: "home",
     label: "Home Page",
     blurb: "Home dashboard and first-visit experience.",
-    toggles: [ADMIN_TOGGLES.homeDashboard],
+    toggles: [ADMIN_TOGGLES.homeDashboard, ADMIN_TOGGLES.tour, ADMIN_TOGGLES.homeParticles],
+  },
+  {
+    id: "games-clubs",
+    label: "Games & Clubs",
+    blurb: "Games sound and club boards/notes.",
+    toggles: [ADMIN_TOGGLES.gamesSound, ADMIN_TOGGLES.clubsBoards],
   },
   {
     id: "coding",

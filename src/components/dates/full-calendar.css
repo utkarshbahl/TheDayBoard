@@ -1,0 +1,40 @@
+/* Central Cobalt styling for this lazy library surface — imported
+   only when the library loads, never with first paint (2027-01-02). */
+/* FullCalendar (Dates month/week) */
+.dayboard-fullcalendar {
+  --fc-border-color: var(--hairline);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--cobalt-inner);
+  --fc-today-bg-color: color-mix(in srgb, var(--cobalt-cta) 14%, transparent);
+  --fc-event-bg-color: var(--cobalt-cta);
+  --fc-event-border-color: var(--cobalt-cta);
+  --fc-event-text-color: var(--cobalt-cta-ink);
+  --fc-button-bg-color: var(--button-bg, #2a2a30);
+  --fc-button-border-color: var(--hairline);
+  --fc-button-text-color: var(--cobalt-text);
+  --fc-button-hover-bg-color: var(--cobalt-cta);
+  --fc-button-hover-border-color: var(--cobalt-cta);
+  --fc-button-active-bg-color: var(--cobalt-cta);
+  --fc-button-active-border-color: var(--cobalt-cta);
+  color: var(--cobalt-text);
+  font-weight: 600;
+}
+.dayboard-fullcalendar .fc-toolbar-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.dayboard-fullcalendar .fc-button {
+  border-radius: 999px;
+  font-weight: 800;
+  min-height: 40px;
+}
+.dayboard-fullcalendar .fc-daygrid-day-number,
+.dayboard-fullcalendar .fc-col-header-cell-cushion {
+  color: var(--cobalt-text);
+  font-weight: 700;
+}
+.dayboard-fullcalendar .fc-event {
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}

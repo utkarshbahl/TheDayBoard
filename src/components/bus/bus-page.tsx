@@ -1,8 +1,13 @@
 "use client";
 
 import { ArrowRight, ChevronDown, Pin } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { AlertsPanel } from "@/components/dates/alerts-panel";
+// Alerts panel sits at the page foot: chunk loads after first paint.
+const AlertsPanel = dynamic(
+  () => import("@/components/dates/alerts-panel").then((m) => m.AlertsPanel),
+  { ssr: false },
+);
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Annotate } from "@/components/ui/annotate";
 import { Button } from "@/components/ui/button";
@@ -208,7 +213,7 @@ export function BusPage() {
       ) : null}
 
       {shareEnabled.data !== false ? (
-        <div className="flex justify-center">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             className="inline-flex min-h-[var(--control-height)] cursor-pointer items-center border-0 bg-transparent px-0 py-[var(--space-sm)] share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
@@ -222,6 +227,47 @@ export function BusPage() {
           >
             {share.label}
           </button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="compact"
+            onClick={() =>
+              void import("@/lib/data/share-actions").then(({ linesFromText, shareImageAction }) =>
+                shareImageAction(
+                  "Next buses",
+                  istDateLabel(ist),
+                  linesFromText(
+                    "Bus",
+                    buildBusShareText(schedule, ist, istDateLabel(ist), `${window.location.origin}${ROUTES.bus}`),
+                  ),
+                  "next-buses.png",
+                  () => recordShare(RPCS.recordBusShare),
+                ),
+              )
+            }
+          >
+            Share image
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="compact"
+            onClick={() =>
+              void import("@/lib/data/share-actions").then(({ downloadPdfAction, linesFromText }) =>
+                downloadPdfAction(
+                  "Bus timetable",
+                  istDateLabel(ist),
+                  linesFromText(
+                    "Bus",
+                    buildBusShareText(schedule, ist, istDateLabel(ist), `${window.location.origin}${ROUTES.bus}`),
+                  ),
+                  "bus-timetable.pdf",
+                ),
+              )
+            }
+          >
+            Download PDF
+          </Button>
         </div>
       ) : null}
 

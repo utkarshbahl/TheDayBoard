@@ -32,6 +32,9 @@ const SmoothScroll = dynamic(() => import("@/components/ui/lenis").then((m) => m
   ssr: false,
 });
 // Tilt + View Transitions: lazy chunk, libraries idle-imported inside.
+const GuidedTour = dynamic(() => import("@/components/ui/tour").then((m) => m.GuidedTour), {
+  ssr: false,
+});
 const SitewideEnhancements = dynamic(
   () => import("@/components/ui/enhancements").then((m) => m.SitewideEnhancements),
   { ssr: false },
@@ -69,6 +72,7 @@ export function AppShell({
   // is actually live or saved for restore — not on every page.
   const jamRoom = useJamPlayerStore((state) => state.room);
   const [jamSaved, setJamSaved] = React.useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-check saved room whenever the live room changes
   React.useEffect(() => {
     try {
       setJamSaved(Boolean(sessionStorage.getItem(STORAGE_KEYS.jamRoom)));
@@ -166,6 +170,7 @@ export function AppShell({
           <GsapSitewide />
           <SmoothScroll />
           <SitewideEnhancements />
+          <GuidedTour />
           <InstallPrompt />
           {jamActive ? (
             <>

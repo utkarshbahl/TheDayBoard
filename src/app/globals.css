@@ -1320,6 +1320,7 @@ ol.divide-y > li {
   padding-left: var(--grid-gap, 0.875rem);
   background-clip: padding-box;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: masonry column children must keep their gap */
 .masonry-grid-column > * {
   margin-bottom: var(--grid-gap, 0.875rem);
 }

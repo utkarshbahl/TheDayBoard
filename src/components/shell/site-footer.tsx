@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { SITE, UI_CONSTANTS } from "@/lib/config/site";
 import { formatIstClock } from "@/lib/data/date-format";
+import { useTourEnabled } from "@/lib/data/hooks";
 import { useSiteIdentity } from "@/lib/data/site-identity";
 
 const istClock = () => formatIstClock();
@@ -18,6 +19,7 @@ const istClock = () => formatIstClock();
  */
 export function SiteFooter() {
   const identity = useSiteIdentity();
+  const tourEnabled = useTourEnabled();
   const [clock, setClock] = useState("");
   useEffect(() => {
     setClock(istClock());
@@ -53,6 +55,21 @@ export function SiteFooter() {
         >
           {clock}
         </span>
+        {tourEnabled.data !== false ? (
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center rounded-full border border-border bg-[image:var(--glass-fill)] px-5 py-2 text-[length:var(--type-label)] font-extrabold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max900:col-start-2 max900:row-start-2 max900:justify-self-center"
+            onClick={() => {
+              if (window.location.pathname === "/") {
+                window.dispatchEvent(new CustomEvent("dayboard:replay-tour"));
+              } else {
+                window.location.assign("/?tour=1");
+              }
+            }}
+          >
+            Take the tour
+          </button>
+        ) : null}
         {SITE.footerLinks.map((link) => (
           <Link
             key={link.href}

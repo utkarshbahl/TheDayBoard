@@ -10,8 +10,15 @@
 // chain: delay -> 5-band EQ -> stereo pan -> volume ->
 // MediaStreamDestination
 // -> <audio setSinkId(device)>.
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+
+// Brand icon paths load after first paint; same-size placeholder.
+const BrandIcon = dynamic(() => import("@/components/ui/brand-icon").then((m) => m.BrandIcon), {
+  ssr: false,
+  loading: () => <span aria-hidden className="inline-block size-5 shrink-0" />,
+});
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -545,7 +552,10 @@ export function Surround({ supabase }: { supabase: JamClient }) {
   return (
     <Card className="glass">
       <CardContent className="flex flex-col gap-[var(--space-xl)] p-[var(--card-pad)] max700:p-[var(--card-pad-mobile)]">
-        <h2 className="text-lg font-extrabold tracking-tight">{MS.title}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+          {MS.title}
+          <BrandIcon brand="youtube" className="size-5" />
+        </h2>
 
         <p className="text-sm font-medium text-cobalt-muted">{MS.intro}</p>
         <form className="flex gap-[var(--space-md)]" onSubmit={onSearchSubmit}>

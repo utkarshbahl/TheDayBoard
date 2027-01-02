@@ -36,13 +36,16 @@ export function SitewideEnhancements() {
         if (cancelled) return;
         const cards = Array.from(document.querySelectorAll<HTMLElement>(".glass-card"));
         if (!cards.length) return;
+        // No tilt delay: speed/transition easing made every hover
+        // feel laggy (350ms ease chasing the cursor). Instant
+        // transform response, tiny enter/leave ease only via speed.
         VanillaTilt.init(cards, {
           max: 4,
-          speed: 350,
+          speed: 120,
           scale: 1.01,
           glare: false,
           perspective: 1200,
-          transition: true,
+          transition: false,
         });
         destroy = () => {
           for (const card of cards) {
@@ -53,10 +56,10 @@ export function SitewideEnhancements() {
     };
     let cancelIdle: () => void;
     if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(start, { timeout: 700 });
+      const id = window.requestIdleCallback(start, { timeout: 200 });
       cancelIdle = () => window.cancelIdleCallback(id);
     } else {
-      const id = window.setTimeout(start, 350);
+      const id = window.setTimeout(start, 60);
       cancelIdle = () => window.clearTimeout(id);
     }
     return () => {

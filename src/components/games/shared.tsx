@@ -3,9 +3,8 @@
 // Shared Games Corner pieces: big stats, panel head, D-pad, swipe,
 // reduced-motion and the central start/end overlay with confetti burst
 // (legacy gameOverlay). Emoji/confetti/animation live in Games only.
-import confetti from "canvas-confetti";
 import { motion, useReducedMotion as useMotionReduced } from "motion/react";
-import { type ReactNode, type TouchEvent, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { CelebrationLottie } from "@/components/ui/lottie";
 import { GAME_META, GAMES_CONFIG, type GameEvent, type GameId } from "@/lib/data/games";
@@ -79,26 +78,6 @@ export function useDirectionKeys(active: boolean, onDirection: (dir: Direction) 
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [active]);
-}
-
-/** Touch swipe -> direction (legacy 24px threshold). */
-export function useSwipe(onDirection: (dir: Direction) => void) {
-  const start = useRef<[number, number] | null>(null);
-  return {
-    onTouchStart: (event: TouchEvent) => {
-      const touch = event.touches[0];
-      start.current = [touch.clientX, touch.clientY];
-    },
-    onTouchEnd: (event: TouchEvent) => {
-      if (!start.current) return;
-      const touch = event.changedTouches[0];
-      const dx = touch.clientX - start.current[0];
-      const dy = touch.clientY - start.current[1];
-      start.current = null;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-      onDirection(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
-    },
-  };
 }
 
 export function GameHead({ game, blurb, children }: { game: GameId; blurb: string; children?: ReactNode }) {
@@ -221,22 +200,26 @@ export function GameOverlay({
   // Confetti: canvas-confetti library (no hand-rolled burst pieces),
   // Cobalt token colours read from the central theme, Games only.
   useEffect(() => {
+    if (overlay.kind === "end")
+      void import("./game-sound").then(({ playGameSound }) => playGameSound(overlay.burst ? "win" : "lose"));
     if (!overlay.burst || reduced) return;
     const styles = getComputedStyle(document.documentElement);
     const colors = BURST_COLORS.map((token) => styles.getPropertyValue(token.slice(4, -1)).trim()).filter(
       Boolean,
     );
     const burst = (particleCount: number, angle: number, originX: number) =>
-      void confetti({
-        particleCount,
-        angle,
-        spread: 75,
-        startVelocity: 38,
-        origin: { x: originX, y: 0.6 },
-        colors: colors.length ? colors : undefined,
-        disableForReducedMotion: true,
-        zIndex: 90,
-      });
+      void import("canvas-confetti").then(({ default: confetti }) =>
+        confetti({
+          particleCount,
+          angle,
+          spread: 75,
+          startVelocity: 38,
+          origin: { x: originX, y: 0.6 },
+          colors: colors.length ? colors : undefined,
+          disableForReducedMotion: true,
+          zIndex: 90,
+        }),
+      );
     if (overlay.personalBest) {
       // Personal best: triple burst, unmistakably bigger than a finish.
       burst(GAMES_CONFIG.overlayBurstPieces * 2, 90, 0.5);
@@ -245,7 +228,7 @@ export function GameOverlay({
     } else {
       burst(GAMES_CONFIG.overlayBurstPieces, 90, 0.5);
     }
-  }, [overlay.burst, overlay.personalBest, reduced]);
+  }, [overlay.burst, overlay.kind, overlay.personalBest, reduced]);
 
   return (
     <dialog

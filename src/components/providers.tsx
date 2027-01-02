@@ -5,7 +5,6 @@ import { Analytics } from "@vercel/analytics/next";
 import dynamic from "next/dynamic";
 import * as React from "react";
 import { PwaUpdates } from "@/components/shell/pwa-updates";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QUERY_TIMING } from "@/lib/data/central-keys";
 import { SitewidePresence } from "@/lib/data/presence";
 import { SiteIdentitySync } from "@/lib/data/site-identity";
@@ -47,14 +46,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-        <PwaUpdates />
-        <SitewidePresence />
-        <SiteIdentitySync />
-        <Analytics />
-        {children}
-        {hasToasts ? <ToastViewport /> : null}
-      </TooltipProvider>
+      <PwaUpdates />
+      <SitewidePresence />
+      <SiteIdentitySync />
+      <Analytics />
+      {children}
+      {hasToasts ? <ToastViewport /> : null}
     </QueryClientProvider>
   );
 }

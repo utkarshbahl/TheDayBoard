@@ -9,22 +9,29 @@
 // listing renders, exactly like legacy — no paging, no public
 // count. A shared ?item= link highlights and scrolls to it.
 import { zodResolver } from "@hookform/resolvers/zod";
-import confetti from "canvas-confetti";
 import { Check, Expand, HelpCircle, Share2 } from "lucide-react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { ReportButton } from "@/components/lost/content-report";
+import { PhotoCardMedia } from "@/components/lost/photo-card-media";
 import { Annotate } from "@/components/ui/annotate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MasonryGrid } from "@/components/ui/masonry";
-import { PhotoDropzone } from "@/components/ui/photo-dropzone";
 
 const ImageCropDialog = dynamic(() => import("@/components/ui/image-crop").then((m) => m.ImageCropDialog), {
+  ssr: false,
+});
+const FabricAnnotate = dynamic(
+  () => import("@/components/lost/fabric-annotate").then((m) => m.FabricAnnotate),
+  { ssr: false },
+);
+// Upload dropzone (react-dropzone) loads after first paint; the
+// report form is below the listings.
+const PhotoDropzone = dynamic(() => import("@/components/ui/photo-dropzone").then((m) => m.PhotoDropzone), {
   ssr: false,
 });
 
@@ -144,24 +151,17 @@ function ItemCard({
     >
       <div className="flex aspect-video items-center justify-center bg-[image:var(--glass-fill)]">
         {item.photo_url ? (
-          <button
-            type="button"
-            onClick={onEnlargePhoto}
-            className="group relative block h-full w-full cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
-            aria-label={`Enlarge photo of ${item.title} — swipe through all listing photos`}
-          >
-            <Image
+          <span className="relative block h-full w-full">
+            <PhotoCardMedia
               src={item.photo_url}
-              alt={`Photo of ${item.title}`}
-              width={800}
-              height={600}
-              unoptimized
-              className="h-full w-full object-cover"
+              alt={`photo of ${item.title}`}
+              blurhash={item.photo_blurhash}
+              onEnlarge={onEnlargePhoto}
             />
-            <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text">
+            <span className="pointer-events-none absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text">
               <Expand aria-hidden className="size-5" />
             </span>
-          </button>
+          </span>
         ) : item.item_type === "lost" ? (
           <HelpCircle aria-hidden className="size-13 text-cobalt-muted" />
         ) : (
@@ -373,12 +373,21 @@ function ReportForm() {
           onFile={onPhotoChange}
         />
         {previewUrl ? (
-          // biome-ignore lint/performance/noImgElement: local cropped preview, not a remote asset
-          <img
-            src={previewUrl}
-            alt="Selected upload preview"
-            className="aspect-video w-full max-w-md rounded-[var(--radius-inner)] object-cover"
-          />
+          <>
+            {/* biome-ignore lint/performance/noImgElement: local cropped preview, not a remote asset */}
+            <img
+              src={previewUrl}
+              alt="Selected upload preview"
+              className="aspect-video w-full max-w-md rounded-[var(--radius-inner)] object-cover"
+            />
+            <FabricAnnotate
+              imageUrl={previewUrl}
+              onApply={(file, dataUrl) => {
+                setValue("photo", file, { shouldValidate: true });
+                setPreviewUrl(dataUrl);
+              }}
+            />
+          </>
         ) : null}
         {fieldError(errors.photo?.message)}
       </div>
@@ -488,15 +497,17 @@ export function LostFoundPage() {
     const colors = ["--cobalt-cta", "--cobalt-badge", "--cobalt-success"]
       .map((token) => styles.getPropertyValue(token).trim())
       .filter(Boolean);
-    void confetti({
-      particleCount: 70,
-      spread: 80,
-      startVelocity: 36,
-      origin: { y: 0.35 },
-      colors: colors.length ? colors : undefined,
-      disableForReducedMotion: true,
-      zIndex: 90,
-    });
+    void import("canvas-confetti").then(({ default: confetti }) =>
+      confetti({
+        particleCount: 70,
+        spread: 80,
+        startVelocity: 36,
+        origin: { y: 0.35 },
+        colors: colors.length ? colors : undefined,
+        disableForReducedMotion: true,
+        zIndex: 90,
+      }),
+    );
   }, [resolvedWatches.map((entry) => entry.id).join(",")]);
 
   const pendingMatches = useMemo(

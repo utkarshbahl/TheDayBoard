@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import {
   type AcademicDateRow,
@@ -18,6 +19,7 @@ import {
   saveAcademicDate,
   saveCurriculumSetting,
 } from "@/lib/data/admin";
+import { type CsvDatePreview, validateCsvDateRows } from "@/lib/data/csv-dates";
 import { CURRICULUM_ORDER, DEFAULT_CURRICULUM } from "@/lib/data/curriculum-defaults";
 import { formatIstIsoDayMonthYear } from "@/lib/data/date-format";
 import {
@@ -355,6 +357,69 @@ export function DatesPanel() {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [csvPreview, setCsvPreview] = useState<CsvDatePreview | null>(null);
+  const [csvBusy, setCsvBusy] = useState(false);
+
+  // PapaParse loads only on export/import use. Import previews first
+  // and only ever inserts new dates — never overwrites or deletes.
+  const exportCsv = async () => {
+    const Papa = (await import("papaparse")).default;
+    const csv = Papa.unparse(
+      (dates.data ?? []).map((row) => ({
+        title: row.title,
+        date_type: row.date_type,
+        starts_on: row.starts_on,
+        ends_on: row.ends_on,
+        details: row.details,
+        source_url: row.source_url,
+      })),
+    );
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "thedayboard-academic-dates.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  const importCsv = async (file: File) => {
+    const Papa = (await import("papaparse")).default;
+    Papa.parse<Record<string, unknown>>(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (result) => setCsvPreview(validateCsvDateRows(result.data)),
+      error: (error) => setMessage(`Could not read that CSV: ${error.message}`),
+    });
+  };
+  const applyCsv = async () => {
+    if (!csvPreview?.valid.length) return;
+    if (
+      !(await confirm(
+        `Add ${csvPreview.valid.length} new date${csvPreview.valid.length === 1 ? "" : "s"}? Existing dates are not changed or deleted.`,
+      ))
+    )
+      return;
+    setCsvBusy(true);
+    try {
+      for (const row of csvPreview.valid) {
+        await saveAcademicDate({
+          title: row.title,
+          dateType: row.dateType,
+          startsOn: row.startsOn,
+          endsOn: row.endsOn || null,
+          details: row.details || null,
+          sourceUrl: row.sourceUrl || null,
+        });
+      }
+      setCsvPreview(null);
+      setMessage(`Imported ${csvPreview.valid.length} dates.`);
+      await dates.refetch();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Import failed partway — check the list.");
+      await dates.refetch();
+    } finally {
+      setCsvBusy(false);
+    }
+  };
 
   const reset = () => {
     setForm(EMPTY_DATE_FORM);
@@ -474,18 +539,18 @@ export function DatesPanel() {
               </select>
             </Field>
             <Field label="Start date">
-              <Input
-                type="date"
+              <DatePickerField
+                label="Start date"
                 required
                 value={form.startsOn}
-                onChange={(event) => setForm({ ...form, startsOn: event.target.value })}
+                onChange={(startsOn) => setForm({ ...form, startsOn })}
               />
             </Field>
             <Field label="End date (optional)">
-              <Input
-                type="date"
+              <DatePickerField
+                label="End date (optional)"
                 value={form.endsOn}
-                onChange={(event) => setForm({ ...form, endsOn: event.target.value })}
+                onChange={(endsOn) => setForm({ ...form, endsOn })}
               />
             </Field>
             <Field label="Details">
@@ -523,6 +588,68 @@ export function DatesPanel() {
             <StatusMessage text={message} />
           </div>
         </form>
+
+        <div className="grid gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-4 shadow-depth-inner">
+          <div>
+            <h3 className="text-base font-extrabold tracking-tight text-cobalt-text">CSV import / export</h3>
+            <p className="text-sm text-cobalt-muted">
+              Columns: title, date_type, starts_on, ends_on, details, source_url. Import shows a preview first
+              and only adds new dates — it never overwrites or deletes existing ones.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => void exportCsv()}>
+              Export dates CSV
+            </Button>
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border bg-[image:var(--glass-fill)] px-5 text-sm font-extrabold shadow-depth-control hover:border-cobalt-cta">
+              Choose CSV to import
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                className="sr-only"
+                aria-label="Choose CSV to import"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void importCsv(file);
+                  event.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+          {csvPreview ? (
+            <div className="grid gap-2" aria-live="polite">
+              <p className="text-sm font-bold">
+                Preview: {csvPreview.valid.length} valid, {csvPreview.errors.length} with errors. Nothing is
+                saved yet.
+              </p>
+              {csvPreview.valid.slice(0, 8).map((row) => (
+                <p key={`${row.title}-${row.startsOn}`} className="text-sm text-cobalt-muted">
+                  {row.startsOn} · {row.title} ({row.dateType})
+                </p>
+              ))}
+              {csvPreview.valid.length > 8 ? (
+                <p className="text-sm text-cobalt-muted">…and {csvPreview.valid.length - 8} more.</p>
+              ) : null}
+              {csvPreview.errors.map((error) => (
+                <p key={`${error.row}-${error.message}`} className="text-sm font-semibold text-cobalt-error">
+                  Row {error.row}: {error.message}
+                </p>
+              ))}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  disabled={!csvPreview.valid.length || csvBusy}
+                  onClick={() => void applyCsv()}
+                >
+                  {csvBusy ? "Importing…" : `Add ${csvPreview.valid.length} new dates`}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => setCsvPreview(null)}>
+                  Discard preview
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
 
         <Collapsible summary="Published dates" defaultOpen>
           <QueryState query={dates} loadingLabel="Loading dates…">

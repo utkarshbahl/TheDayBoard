@@ -8,6 +8,14 @@ const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then
   ssr: false,
   loading: () => <div aria-hidden className="h-[128px]" />,
 });
+const PlacementsCompare = dynamic(
+  () => import("./placements-compare").then((m) => m.PlacementsCompare),
+  { ssr: false },
+);
+const CtcBrushChart = dynamic(
+  () => import("@/components/placements/ctc-brush-chart").then((m) => m.CtcBrushChart),
+  { ssr: false },
+);
 
 // Placements (legacy placements.html + scripts/placements.js):
 // Batch 2027 headline stats and company records from the live
@@ -200,7 +208,53 @@ export function PlacementsPage() {
       </header>
 
       {placements.data ? (
-        <StatsGrid stats={placements.data.stats} />
+        <>
+          <StatsGrid stats={placements.data.stats} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="compact"
+              onClick={() => {
+                void (async () => {
+                  const Papa = (await import("papaparse")).default;
+                  const csv = Papa.unparse(
+                    (records ?? []).map((item) => ({
+                      company: item.companyName,
+                      role: item.role,
+                      ctc_lpa: item.ctc ?? "",
+                      stipend: item.stipend ?? "",
+                      status: item.status,
+                      type: item.type ?? "",
+                      branches: item.eligibleBranches?.join("; ") ?? "",
+                    })),
+                  );
+                  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = "thedayboard-placements.csv";
+                  link.click();
+                  URL.revokeObjectURL(url);
+                })();
+              }}
+            >
+              Export companies CSV
+            </Button>
+          </div>
+          {(records ?? []).some((item) => (item.ctc ?? 0) > 0) ? (
+            <Card className="glass">
+              <CardContent className="grid gap-2">
+                <h2 className="text-lg font-extrabold tracking-tight">CTC explorer</h2>
+                <CtcBrushChart
+                  data={(records ?? []).map((item) => ({
+                    label: item.companyName,
+                    value: item.ctc ?? 0,
+                  }))}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
+        </>
       ) : (
         <Card className="glass">
           <CardContent className="">
@@ -266,52 +320,7 @@ export function PlacementsPage() {
       </div>
 
       {compared.length >= 2 ? (
-        <Card className="glass">
-          <CardContent className="grid gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-extrabold tracking-tight">Compare companies</h2>
-              <Button type="button" variant="secondary" size="compact" onClick={() => setCompareKeys([])}>
-                Clear compare
-              </Button>
-            </div>
-            <div
-              role="img"
-              aria-label={`CTC comparison: ${compared.map((item) => `${item.companyName} ${formatLpa(item.ctc)}`).join(", ")}`}
-            >
-              <LazyBarChart
-                height={128}
-                valueSuffix=" LPA"
-                data={compared.map((item) => ({ label: item.companyName, value: item.ctc ?? 0 }))}
-              />
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-[length:var(--type-caption)] [&_td]:py-1.5 [&_td]:pr-3 [&_th]:py-1.5 [&_th]:pr-3">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th scope="col">Company</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">CTC</th>
-                    <th scope="col">Stipend</th>
-                    <th scope="col">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {compared.map((item) => (
-                    <tr key={recordKey(item)} className="border-b border-border/60 last:border-0">
-                      <th scope="row" className="font-extrabold">
-                        {item.companyName}
-                      </th>
-                      <td>{item.role}</td>
-                      <td>{formatLpa(item.ctc)}</td>
-                      <td>{formatStipend(item.stipend)}</td>
-                      <td>{item.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+        <PlacementsCompare compared={compared} onClear={() => setCompareKeys([])} />
       ) : compareKeys.length === 1 ? (
         <p className="font-medium text-cobalt-muted" aria-live="polite">
           Pick one more company to compare.

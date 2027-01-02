@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip-radix";
 import { ROUTES } from "@/lib/config/routes";
 import { SEARCH_PAGES } from "@/lib/config/site";
 import { isSectionVisible, useNavConfig } from "@/lib/data/nav-config";

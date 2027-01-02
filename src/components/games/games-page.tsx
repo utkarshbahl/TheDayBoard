@@ -4,7 +4,8 @@
 // pick a game, start/end overlay over it, daily streak + personal
 // bests as plain text on the hub and cards. Nine games, all local
 // play; scores persist to localStorage bests + game_events.
-import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { type ComponentType, useCallback, useEffect, useRef, useState } from "react";
 import { Annotate } from "@/components/ui/annotate";
 import { AnimatedList } from "@/components/ui/auto-animate";
 import { Badge } from "@/components/ui/badge";
@@ -40,12 +41,62 @@ import {
 } from "@/lib/data/games";
 import { lockScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
-import { MergeGame, MinesGame, SnakeGame } from "./merge-snake-mines";
-import { type GameEnd, GameOverlay, type GameProps, type OverlayState } from "./shared";
-import { ReactionGame, StopGame, TypingGame } from "./typing-reaction-stop";
-import { MemoryGame, TriviaGame, WordGame } from "./word-trivia-memory";
+import type { GameEnd, GameProps, OverlayState } from "./shared";
 
-const GAME_COMPONENTS: Record<GameId, (props: GameProps) => React.JSX.Element> = {
+// Games load on selection, not with the hub (2027-01-02 first-load
+// trim): the hub first paint needs none of the nine game bodies,
+// the doodle stage shell or the sound toggle's Tone wiring.
+const gameLoading = () => (
+  <div aria-hidden className="glass min-h-[var(--dimension-panel-sm)] rounded-[var(--radius)]" />
+);
+const MergeGame = dynamic(() => import("./merge-snake-mines").then((m) => m.MergeGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const SnakeGame = dynamic(() => import("./merge-snake-mines").then((m) => m.SnakeGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const MinesGame = dynamic(() => import("./merge-snake-mines").then((m) => m.MinesGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const TypingGame = dynamic(() => import("./typing-reaction-stop").then((m) => m.TypingGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const ReactionGame = dynamic(() => import("./typing-reaction-stop").then((m) => m.ReactionGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const StopGame = dynamic(() => import("./typing-reaction-stop").then((m) => m.StopGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const WordGame = dynamic(() => import("./word-trivia-memory").then((m) => m.WordGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const TriviaGame = dynamic(() => import("./word-trivia-memory").then((m) => m.TriviaGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const MemoryGame = dynamic(() => import("./word-trivia-memory").then((m) => m.MemoryGame), {
+  ssr: false,
+  loading: gameLoading,
+});
+const KonvaDoodle = dynamic(() => import("./konva-doodle").then((m) => m.KonvaDoodle), {
+  ssr: false,
+});
+const GameSoundToggle = dynamic(() => import("./game-sound").then((m) => m.GameSoundToggle), {
+  ssr: false,
+});
+// Start/end overlay loads when a game opens, not with the hub.
+const GameOverlay = dynamic(() => import("./shared").then((m) => m.GameOverlay), {
+  ssr: false,
+});
+
+const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   typing: TypingGame,
   reaction: ReactionGame,
   stop: StopGame,
@@ -243,9 +294,12 @@ export function GamesPage() {
         <h1 className="mt-1 text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
           <Annotate>Games</Annotate>
         </h1>
-        <p className="mt-1 max-w-2xl text-[length:var(--type-body)] font-medium text-cobalt-muted">
-          Pick your game — nine ways to waste a perfectly good break.
-        </p>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-2xl text-[length:var(--type-body)] font-medium text-cobalt-muted">
+            Pick your game — nine ways to waste a perfectly good break.
+          </p>
+          <GameSoundToggle />
+        </div>
       </header>
 
       {current === "hub" ? (
@@ -317,6 +371,7 @@ export function GamesPage() {
               );
             })}
           </AnimatedList>
+          <KonvaDoodle />
           <WeeklyAndAchievements
             optIn={weeklyOptIn}
             entries={weeklyEntries}

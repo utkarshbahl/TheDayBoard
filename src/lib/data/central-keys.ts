@@ -65,6 +65,10 @@ export const STORAGE_KEYS = {
   homeWidgets: "thedayboard-home-widgets",
   messFavourites: "thedayboard-mess-favourites-v1",
   swReloadGuard: "thedayboard-sw-reloaded-v1",
+  tourSeen: "thedayboard-tour-seen-v1",
+  gamesSound: "thedayboard-games-sound-v1",
+  compareSplit: "thedayboard-compare-split-v1",
+  clubOfflineNote: "thedayboard-club-offline-note-v1",
 } as const;
 
 /** Caches Admin System Health can clear (legacy list, centralised). */
@@ -122,6 +126,11 @@ export const SITE_SETTING_KEYS = {
   siteCredit: "site_credit",
   siteName: "site_name",
   themeEnabled: "theme_enabled",
+  tourEnabled: "tour_enabled",
+  homeParticlesEnabled: "home_particles_enabled",
+  jamAmbientEnabled: "jam_ambient_enabled",
+  gamesSoundEnabled: "games_sound_enabled",
+  clubsBoardsEnabled: "clubs_boards_enabled",
 } as const;
 
 /**

@@ -4,8 +4,29 @@
 // layout restored per screenshot (2027-01-01) — stat cards + banner
 // row, equal filter pills, shown/group counts derived from data,
 // grouped directory. No interest/share buttons.
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { ReportButton } from "@/components/lost/content-report";
+
+const ClubGraph = dynamic(() => import("@/components/clubs/club-graph").then((m) => m.ClubGraph), {
+  ssr: false,
+});
+// Board buttons load after first paint (2027-01-02 first-load trim):
+// the Dialog shell must not weigh every club card's first load. The
+// placeholder is the same button row, so nothing shifts.
+const ClubBoards = dynamic(() => import("@/components/clubs/club-boards").then((m) => m.ClubBoards), {
+  ssr: false,
+  loading: () => (
+    <div className="flex flex-wrap gap-1.5" aria-hidden>
+      {["Sketch", "Whiteboard", "Live notes", "Offline note"].map((label) => (
+        <Button key={label} type="button" variant="secondary" size="compact" disabled>
+          {label}
+        </Button>
+      ))}
+    </div>
+  ),
+});
+
 import { Annotate } from "@/components/ui/annotate";
 import { AnimatedList } from "@/components/ui/auto-animate";
 import { Button } from "@/components/ui/button";
@@ -32,6 +53,7 @@ const FILTERS: { id: ClubFilter; label: string }[] = [
 export function ClubsPage() {
   const userId = useAuthUserId();
   const [filter, setFilter] = useState<ClubFilter>("all");
+  const [graphOpen, setGraphOpen] = useState(false);
   const [notes, setNotes] = useState<ClubNotes>({});
   const groups = useMemo(() => groupClubs(filter), [filter]);
   // Admin club notes (site_settings club_notes); a failed load simply
@@ -111,7 +133,24 @@ export function ClubsPage() {
         <p className="text-[length:var(--type-caption)] font-bold text-cobalt-muted">
           {groups.reduce((total, group) => total + group.clubs.length, 0)} clubs shown
         </p>
+        <Button
+          type="button"
+          variant="secondary"
+          size="compact"
+          aria-expanded={graphOpen}
+          onClick={() => setGraphOpen((value) => !value)}
+        >
+          {graphOpen ? "Hide club map" : "Club map"}
+        </Button>
       </div>
+      {graphOpen ? (
+        <section aria-label="Club map" className="grid gap-2">
+          <p className="text-sm font-medium text-cobalt-muted">
+            Every category connected to its clubs — drag to pan, pinch or scroll to zoom.
+          </p>
+          <ClubGraph />
+        </section>
+      ) : null}
 
       {groups.length === 0 ? (
         <Card className="glass">
@@ -167,9 +206,12 @@ export function ClubsPage() {
                           <RichTextView doc={notes[club.name]} className="mt-1" />
                         </div>
                       ) : null}
-                      <p className="mt-auto pt-4 font-mono text-[length:var(--type-caption)] font-bold tracking-wide uppercase">
-                        {club.focus}
-                      </p>
+                      <div className="mt-auto grid gap-2 pt-4">
+                        <ClubBoards clubName={club.name} />
+                        <p className="font-mono text-[length:var(--type-caption)] font-bold tracking-wide uppercase">
+                          {club.focus}
+                        </p>
+                      </div>
                     </CardContent>
                   </Card>
                 </ListItem>

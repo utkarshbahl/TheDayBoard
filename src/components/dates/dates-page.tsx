@@ -6,12 +6,37 @@
 // today/special days win, tooltip lists every entry that day,
 // upcoming holidays + source PDFs.
 import { ChevronDown, ExternalLink } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { AlertsPanel } from "@/components/dates/alerts-panel";
+// Alerts panel sits at the page foot: chunk loads after first paint.
+const AlertsPanel = dynamic(
+  () => import("@/components/dates/alerts-panel").then((m) => m.AlertsPanel),
+  { ssr: false },
+);
 import { Annotate } from "@/components/ui/annotate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+// FullCalendar chunk loads only when the Calendar view opens.
+const DatesFullCalendar = dynamic(
+  () => import("@/components/dates/full-calendar").then((m) => m.DatesFullCalendar),
+  { ssr: false },
+);
+// Date field shell (Dialog) loads after first paint; placeholder is
+// the same full-width secondary button so nothing shifts.
+const DatePickerField = dynamic(
+  () => import("@/components/ui/date-picker").then((m) => m.DatePickerField),
+  {
+    ssr: false,
+    loading: () => (
+      <Button type="button" variant="secondary" className="w-full justify-start" disabled>
+        Pick a day to jump to
+      </Button>
+    ),
+  },
+);
+
+import { ControlledTooltip } from "@/components/ui/tooltip";
 import {
   formatIstIsoDayMonthYear,
   formatUtcDayMonthShort,
@@ -116,8 +141,12 @@ function DayCell({
     );
   }
   return (
-    <Tooltip open={pinned || hovered} onOpenChange={setHovered}>
-      <TooltipTrigger asChild>
+    <ControlledTooltip
+      open={pinned || hovered}
+      onOpenChange={setHovered}
+      content={descriptions.join("\n")}
+      contentClassName="max-w-[var(--popover-width)] rounded-[var(--radius-inner)] whitespace-pre-line"
+    >
         <button
           type="button"
           className={cn(
@@ -133,11 +162,7 @@ function DayCell({
         >
           {day}
         </button>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-[var(--popover-width)] rounded-[var(--radius-inner)] whitespace-pre-line">
-        {descriptions.join("\n")}
-      </TooltipContent>
-    </Tooltip>
+    </ControlledTooltip>
   );
 }
 
@@ -210,7 +235,8 @@ function MonthGrid({
 export function DatesPage() {
   const datesQuery = useAcademicDates();
   const [pinnedKey, setPinnedKey] = useState<string | null>(null);
-  const [view, setView] = useState<"month" | "week" | "list">("month");
+  const [view, setView] = useState<"month" | "week" | "list" | "calendar">("month");
+  const [focusDate, setFocusDate] = useState<string | null>(null);
   const year = displayedCalendarYear();
   const rows = datesQuery.data ?? [];
   const yearRows = useMemo(() => rowsForYear(rows, year), [rows, year]);
@@ -298,8 +324,8 @@ export function DatesPage() {
         </CardContent>
       </Card>
 
-      <fieldset className="m-0 grid min-w-0 grid-cols-3 gap-1.5 border-0 p-0" aria-label="Calendar view">
-        {(["month", "week", "list"] as const).map((option) => (
+      <fieldset className="m-0 grid min-w-0 grid-cols-4 gap-1.5 border-0 p-0" aria-label="Calendar view">
+        {(["month", "week", "list", "calendar"] as const).map((option) => (
           <Button
             key={option}
             type="button"
@@ -312,6 +338,21 @@ export function DatesPage() {
           </Button>
         ))}
       </fieldset>
+
+      <div className="grid max-w-sm gap-1.5">
+        <span className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+          Jump to a date
+        </span>
+        <DatePickerField
+          label="Jump to a date"
+          value={focusDate ?? ""}
+          placeholder="Pick a day to jump to"
+          onChange={(iso) => {
+            setFocusDate(iso || null);
+            if (iso) setView("calendar");
+          }}
+        />
+      </div>
 
       {upcomingBreak || longWeekends.length ? (
         <section aria-label="Break countdown and long weekends" className="grid gap-3 medium:grid-cols-2">
@@ -384,7 +425,9 @@ export function DatesPage() {
         </p>
       ) : null}
 
-      {view === "week" ? (
+      {view === "calendar" ? (
+        <DatesFullCalendar rows={rows} focusDate={focusDate} />
+      ) : view === "week" ? (
         <section aria-label="This week" className="grid grid-cols-1 gap-2 min701:grid-cols-7">
           {week.map((day) => (
             <Card key={day.iso} className={cn("glass", day.isToday && "border-cobalt-cta/60")}>

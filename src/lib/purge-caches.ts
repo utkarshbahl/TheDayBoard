@@ -9,6 +9,8 @@ import { PWA } from "@/lib/config/pwa";
  * Cache names come from the central PWA config the worker uses.
  */
 export async function purgePersonalCaches(): Promise<void> {
+  // Dexie offline copies + offline club note go too (sign-out).
+  await import("@/lib/data/offline-db").then(({ clearOfflineData }) => clearOfflineData()).catch(() => {});
   try {
     const registration = await navigator.serviceWorker?.getRegistration();
     registration?.active?.postMessage({ type: PWA.messages.purgePersonalCaches });

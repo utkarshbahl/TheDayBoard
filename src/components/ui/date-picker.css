@@ -1,0 +1,23 @@
+/* Central Cobalt styling for this lazy library surface — imported
+   only when the library loads, never with first paint (2027-01-02). */
+/* React Day Picker */
+.dayboard-daypicker {
+  --rdp-accent-color: var(--cobalt-cta);
+  --rdp-accent-background-color: color-mix(in srgb, var(--cobalt-cta) 18%, transparent);
+  --rdp-day-height: 44px;
+  --rdp-day-width: 44px;
+  --rdp-day_button-height: 42px;
+  --rdp-day_button-width: 42px;
+  color: var(--cobalt-text);
+  font-weight: 600;
+}
+.dayboard-daypicker .rdp-selected .rdp-day_button {
+  background: var(--cobalt-cta);
+  color: var(--cobalt-cta-ink);
+  border-color: var(--cobalt-cta);
+  font-weight: 800;
+}
+.dayboard-daypicker .rdp-today:not(.rdp-selected) .rdp-day_button {
+  border: 2px solid var(--cobalt-cta);
+  font-weight: 800;
+}

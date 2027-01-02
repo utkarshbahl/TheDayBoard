@@ -8,7 +8,7 @@
 import { Download, Share, X } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip-radix";
 import { usePrefs } from "@/lib/store/prefs";
 
 export const INSTALL_MIN_VISITS = 3;

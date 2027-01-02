@@ -70,7 +70,7 @@ export function ThreeHero() {
               vMix = clamp(position.y / 3.8 + 0.5, 0.0, 1.0);
               vec4 mv = modelViewMatrix * vec4(position, 1.0);
               float pulse = 1.0 + 0.35 * sin(uTime * 1.6 + position.x * 2.0 + position.y * 3.0);
-              gl_PointSize = 26.0 * pulse / -mv.z;
+              gl_PointSize = 34.0 * pulse / -mv.z;
               gl_Position = projectionMatrix * mv;
             }`,
           fragmentShader: `
@@ -79,9 +79,15 @@ export function ThreeHero() {
             varying float vMix;
             void main() {
               vec2 uv = gl_PointCoord - 0.5;
-              float alpha = smoothstep(0.5, 0.12, length(uv)) * 0.95;
+              float d = length(uv);
+              // Bloom-style glow in the existing shader (soft halo +
+              // bright core) — no second renderer/post chain needed.
+              float halo = smoothstep(0.5, 0.0, d) * 0.35;
+              float core = smoothstep(0.22, 0.05, d) * 0.85;
+              float alpha = clamp(halo + core, 0.0, 1.0);
               if (alpha < 0.01) discard;
-              gl_FragColor = vec4(mix(uBadge, uCta, vMix), alpha);
+              vec3 colour = mix(uBadge, uCta, vMix) * (1.0 + core * 0.6);
+              gl_FragColor = vec4(colour, alpha);
             }`,
         });
         const points = new THREE.Points(geometry, material);

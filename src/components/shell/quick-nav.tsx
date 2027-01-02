@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { FrostGlass } from "@/components/ui/liquid-glass";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { IconTooltip } from "@/components/ui/tooltip";
 import { DOCK_ITEMS, isActivePath } from "@/lib/config/site";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +35,13 @@ export function QuickNav() {
         const Icon = item.icon;
         const active = isActivePath(pathname, item.path);
         return (
-          <Tooltip key={item.id}>
-            <TooltipTrigger asChild>
+          <IconTooltip
+            key={item.id}
+            label={item.label}
+            side="right"
+            sideOffset={13}
+            contentClassName="rounded-full px-3 py-[var(--space-md)] text-[length:var(--type-meta)] font-extrabold uppercase max900:hidden"
+          >
               <Link
                 href={item.path}
                 aria-label={item.label}
@@ -54,15 +59,7 @@ export function QuickNav() {
                   {item.label}
                 </span>
               </Link>
-            </TooltipTrigger>
-            <TooltipContent
-              side="right"
-              sideOffset={13}
-              className="rounded-full px-3 py-[var(--space-md)] text-[length:var(--type-meta)] font-extrabold uppercase max900:hidden"
-            >
-              {item.label}
-            </TooltipContent>
-          </Tooltip>
+          </IconTooltip>
         );
       })}
     </FrostGlass>

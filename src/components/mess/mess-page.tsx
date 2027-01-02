@@ -3,7 +3,11 @@
 import { ChevronDown, Star } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { AlertsPanel } from "@/components/dates/alerts-panel";
+// Alerts panel sits at the page foot: chunk loads after first paint.
+const AlertsPanel = dynamic(
+  () => import("@/components/dates/alerts-panel").then((m) => m.AlertsPanel),
+  { ssr: false },
+);
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Annotate } from "@/components/ui/annotate";
 import { Badge } from "@/components/ui/badge";
@@ -250,26 +254,69 @@ export function MessPage() {
             </h2>
           </div>
           {shareEnabled.data !== false ? (
-            <Button
-              type="button"
-              variant="ghost"
-              className="share-text-btn shadow-none hover:border-transparent hover:bg-transparent"
-              onClick={() =>
-                void share.share(
-                  `Mess <Annotate>menu</Annotate> — ${todayName}`,
-                  buildMessShareText(
-                    menu,
-                    todayDayIndex(ist.day),
-                    todayName,
-                    istDateLabel(ist),
-                    `${window.location.origin}${ROUTES.mess}`,
-                  ),
-                  () => recordShare(RPCS.recordMessMenuShare),
-                )
-              }
-            >
-              {share.label}
-            </Button>
+            <span className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                className="share-text-btn shadow-none hover:border-transparent hover:bg-transparent"
+                onClick={() =>
+                  void share.share(
+                    `Mess menu — ${todayName}`,
+                    buildMessShareText(
+                      menu,
+                      todayDayIndex(ist.day),
+                      todayName,
+                      istDateLabel(ist),
+                      `${window.location.origin}${ROUTES.mess}`,
+                    ),
+                    () => recordShare(RPCS.recordMessMenuShare),
+                  )
+                }
+              >
+                {share.label}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="compact"
+                onClick={() =>
+                  void import("@/lib/data/share-actions").then(({ shareImageAction }) =>
+                    shareImageAction(
+                      `${todayName}'s mess menu`,
+                      istDateLabel(ist),
+                      today.map((meal) => ({
+                        label: `${meal.name} · ${formatTime12(meal.timing.start)}–${formatTime12(meal.timing.end)}`,
+                        text: [meal.items, meal.shared].filter(Boolean).join(" · "),
+                      })),
+                      "mess-menu.png",
+                      () => recordShare(RPCS.recordMessMenuShare),
+                    ),
+                  )
+                }
+              >
+                Share image
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="compact"
+                onClick={() =>
+                  void import("@/lib/data/share-actions").then(({ downloadPdfAction }) =>
+                    downloadPdfAction(
+                      `${todayName}'s mess menu`,
+                      istDateLabel(ist),
+                      today.map((meal) => ({
+                        label: `${meal.name} · ${formatTime12(meal.timing.start)}–${formatTime12(meal.timing.end)}`,
+                        text: [meal.items, meal.shared].filter(Boolean).join(" · "),
+                      })),
+                      "mess-menu.pdf",
+                    ),
+                  )
+                }
+              >
+                Download PDF
+              </Button>
+            </span>
           ) : null}
         </div>
 

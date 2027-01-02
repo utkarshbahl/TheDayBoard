@@ -6,7 +6,7 @@
 // a failed refresh keeps the old data and only sets `error`, and
 // time-based answers re-derive on a 30s tick so next meal / next
 // bus never sits stale or in the past while a page stays open.
-import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, type UseQueryResult, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { fetchBusSchedule, parseBusSchedule } from "./bus";
 import { QUERY_KEYS, QUERY_TIMING } from "./central-keys";
@@ -20,6 +20,21 @@ import { type IstParts, istParts } from "./time";
 import { fetchWeather, WEATHER } from "./weather";
 
 const LIVE_TICK_MS = 30_000; // legacy LIVE.homeTickMs
+
+// Dexie offline store loads on first use, never in the initial chunk
+// (2027-01-02 first-load trim): the shell code itself is deferred too,
+// not just the Dexie library inside it.
+async function readOfflineCopy<T>(
+  key: "mess-menu" | "bus-schedule",
+  parse: (raw: unknown) => T | null,
+): Promise<{ data: T; savedAt: number } | null> {
+  const { readOfflineCopy: read } = await import("./offline-db");
+  return read(key, parse);
+}
+
+function saveOfflineCopy(key: "mess-menu" | "bus-schedule", data: unknown): void {
+  void import("./offline-db").then(({ saveOfflineCopy: save }) => save(key, data));
+}
 
 /** IST clock that ticks so countdowns stay honest. */
 export function useIstNow(tickMs: number = LIVE_TICK_MS): IstParts {
@@ -47,11 +62,29 @@ function cachedInitial<T>(key: string, parse: (raw: unknown) => T | null, fallba
 }
 
 export function useMessMenu(): UseQueryResult<MessMenu> {
+  const queryClient = useQueryClient();
+  // Dexie owns the saved copy: hydrate once (with its real saved-at
+  // time, so "updated X ago" stays honest offline), live fetch wins.
+  useEffect(() => {
+    let cancelled = false;
+    void readOfflineCopy("mess-menu", parseMessMenu).then((record) => {
+      if (cancelled || !record) return;
+      const state = queryClient.getQueryState(QUERY_KEYS.messMenu);
+      if (!state || state.dataUpdatedAt < record.savedAt) {
+        queryClient.setQueryData(QUERY_KEYS.messMenu, record.data, {
+          updatedAt: record.savedAt || undefined,
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [queryClient]);
   return useQuery({
     queryKey: QUERY_KEYS.messMenu,
     queryFn: async () => {
       const menu = await fetchMessMenu();
-      writeCache(STORAGE_KEYS.messMenuCache, menu);
+      saveOfflineCopy("mess-menu", menu);
       return menu;
     },
     // Built-in/cached menu paints first (legacy), live replaces it.
@@ -66,11 +99,27 @@ export function useMessMenu(): UseQueryResult<MessMenu> {
 }
 
 export function useBusSchedule(): UseQueryResult<BusSchedule> {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    let cancelled = false;
+    void readOfflineCopy("bus-schedule", parseBusSchedule).then((record) => {
+      if (cancelled || !record) return;
+      const state = queryClient.getQueryState(QUERY_KEYS.busSchedule);
+      if (!state || state.dataUpdatedAt < record.savedAt) {
+        queryClient.setQueryData(QUERY_KEYS.busSchedule, record.data, {
+          updatedAt: record.savedAt || undefined,
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [queryClient]);
   return useQuery({
     queryKey: QUERY_KEYS.busSchedule,
     queryFn: async () => {
       const schedule = await fetchBusSchedule();
-      writeCache(STORAGE_KEYS.busScheduleCache, schedule);
+      saveOfflineCopy("bus-schedule", schedule);
       return schedule;
     },
     initialData: () => cachedInitial(STORAGE_KEYS.busScheduleCache, parseBusSchedule, DEFAULT_BUS_SCHEDULE),
@@ -131,6 +180,11 @@ export const useLaundryNotifyEnabled = () => useSettingFlag(SITE_SETTING_KEYS.la
 export const useMessShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.messMenuShareEnabled);
 export const useBusShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busShareEnabled);
 export const useBusLeaveByEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busLeaveByEnabled);
+export const useTourEnabled = () => useSettingFlag(SITE_SETTING_KEYS.tourEnabled);
+export const useHomeParticlesEnabled = () => useSettingFlag(SITE_SETTING_KEYS.homeParticlesEnabled);
+export const useJamAmbientEnabled = () => useSettingFlag(SITE_SETTING_KEYS.jamAmbientEnabled);
+export const useGamesSoundEnabled = () => useSettingFlag(SITE_SETTING_KEYS.gamesSoundEnabled);
+export const useClubsBoardsEnabled = () => useSettingFlag(SITE_SETTING_KEYS.clubsBoardsEnabled);
 
 /** Honest push-alerts state; "loading" until the device is checked. */
 export function usePushState(): [PushState, (state: PushState) => void] {

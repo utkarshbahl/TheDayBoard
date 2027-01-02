@@ -22,14 +22,51 @@ import {
   SkipForward,
   Trash2,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QrCode } from "@/components/jam/qr-code";
+
+// Emoji Mart picker: chunk loads only when "More" is pressed.
+const JamEmojiPicker = dynamic(() => import("@/components/jam/emoji-picker").then((m) => m.JamEmojiPicker), {
+  ssr: false,
+});
+// Ambient visual shell loads with the room, not the Jam first paint.
+const JamAmbientVisual = dynamic(
+  () => import("@/components/jam/ambient-visual").then((m) => m.JamAmbientVisual),
+  { ssr: false },
+);
+// Join-code boxes + QR scanner load after first paint; placeholders
+// keep the same layout so nothing shifts.
+const CodeInput = dynamic(() => import("@/components/ui/code-input").then((m) => m.CodeInput), {
+  ssr: false,
+  loading: () => (
+    <div aria-hidden className="flex min-w-0 flex-1 items-center gap-1.5">
+      {[0, 1, 2, 3, 4, 5].map((slot) => (
+        <span
+          key={slot}
+          className="grid h-12 min-w-0 flex-1 place-items-center rounded-[var(--radius-inner)] border border-border bg-cobalt-inner shadow-depth-inner"
+        />
+      ))}
+    </div>
+  ),
+});
+const QrScannerButton = dynamic(
+  () => import("@/components/ui/qr-scanner").then((m) => m.QrScannerButton),
+  {
+    ssr: false,
+    loading: () => (
+      <Button type="button" variant="secondary" disabled>
+        Scan room QR
+      </Button>
+    ),
+  },
+);
+
 import { Surround } from "@/components/jam/surround";
 import { ReportButton } from "@/components/lost/content-report";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CodeInput } from "@/components/ui/code-input";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +76,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { QrScannerButton } from "@/components/ui/qr-scanner";
+import { SimpleScroll } from "@/components/ui/simple-scroll";
 import { Slider } from "@/components/ui/slider";
 import { SortableList } from "@/components/ui/sortable-list";
 import { ROUTES } from "@/lib/config/routes";
@@ -1279,7 +1316,9 @@ export function JamPage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: messages is the scroll trigger
   useEffect(() => {
     const el = chatListRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    // SimpleBar owns the scroller on desktop; native ul on mobile.
+    const scroller = el?.closest<HTMLElement>(".simplebar-content-wrapper") ?? el;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }, [messages]);
 
   const sendChat = async (event: React.FormEvent) => {
@@ -1837,6 +1876,68 @@ export function JamPage() {
                       {playbackStatus}
                     </span>
                   </div>
+                  <JamAmbientVisual
+                    playing={Boolean(room.is_playing)}
+                    progress={knownDuration ? Math.min(1, position / knownDuration) : 0}
+                  />
+                  {knownDuration ? (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="compact"
+                        aria-label="Back 15 seconds"
+                        onClick={() => void setState({ position_seconds: Math.max(0, position - 15) })}
+                      >
+                        −15s
+                      </Button>
+                      <button
+                        type="button"
+                        aria-label={`Tap to seek, currently ${fmtTime(position)} of ${fmtTime(knownDuration)}`}
+                        className="relative h-11 min-w-0 flex-1 overflow-hidden rounded-full border border-border bg-cobalt-inner shadow-depth-inner"
+                        onClick={(event) => {
+                          const rect = event.currentTarget.getBoundingClientRect();
+                          const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+                          void setState({ position_seconds: fraction * knownDuration });
+                        }}
+                      >
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-0 left-0 bg-cobalt-cta/25"
+                          style={{
+                            width: `${Math.min(100, (position / knownDuration) * 100)}%`,
+                          }}
+                        />
+                        {Array.from(
+                          { length: Math.max(0, Math.floor(knownDuration / 60)) },
+                          (_, minute) => minute + 1,
+                        ).map((minute) => (
+                          <span
+                            key={minute}
+                            aria-hidden
+                            className="absolute inset-y-2 w-px bg-cobalt-muted/50"
+                            style={{ left: `${(minute * 60 * 100) / knownDuration}%` }}
+                          />
+                        ))}
+                        <span className="relative text-xs font-extrabold text-cobalt-muted">
+                          Tap anywhere to jump there · lines are minutes
+                        </span>
+                      </button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="compact"
+                        aria-label="Forward 15 seconds"
+                        onClick={() =>
+                          void setState({
+                            position_seconds: Math.min(knownDuration, position + 15),
+                          })
+                        }
+                      >
+                        +15s
+                      </Button>
+                    </div>
+                  ) : null}
                   {flags.sleepTimer && (
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="flex items-center gap-1.5 text-sm font-extrabold">
@@ -2392,37 +2493,38 @@ export function JamPage() {
 
             <section aria-label="Room chat" className="flex flex-col gap-3">
               <h3 className="text-base font-extrabold tracking-tight">Room chat</h3>
-              <ul
-                ref={chatListRef}
-                className="flex max-h-64 flex-col gap-2 overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
-              >
-                {messages.map((message) => (
-                  <li key={message.id} className="flex min-w-0 flex-wrap items-center gap-x-2">
-                    <span className="min-w-0">
-                      <strong className="text-sm">{safeLabel(message.sender_name)}</strong>{" "}
-                      <span
-                        className={
-                          isReactionMessage(message.body)
-                            ? "text-xl leading-none"
-                            : "font-medium break-words text-cobalt-muted"
-                        }
-                      >
-                        {message.body}
+              <SimpleScroll className="max-h-64 overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
+                <ul ref={chatListRef} className="flex flex-col gap-2">
+                  {messages.map((message) => (
+                    <li key={message.id} className="flex min-w-0 flex-wrap items-center gap-x-2">
+                      <span className="min-w-0">
+                        <strong className="text-sm">{safeLabel(message.sender_name)}</strong>{" "}
+                        <span
+                          className={
+                            isReactionMessage(message.body)
+                              ? "text-xl leading-none"
+                              : "font-medium break-words text-cobalt-muted"
+                          }
+                        >
+                          {message.body}
+                        </span>
                       </span>
-                    </span>
-                    {message.sender_id !== userId ? (
-                      <ReportButton
-                        kind="jam-message"
-                        targetId={message.id}
-                        targetLabel={`Jam chat message by ${safeLabel(message.sender_name)}`}
-                        signedIn={Boolean(userId)}
-                        className="ml-auto min-h-8 py-1 text-xs"
-                      />
-                    ) : null}
-                  </li>
-                ))}
-                {messages.length === 0 && <li className="font-medium text-cobalt-muted">No messages yet.</li>}
-              </ul>
+                      {message.sender_id !== userId ? (
+                        <ReportButton
+                          kind="jam-message"
+                          targetId={message.id}
+                          targetLabel={`Jam chat message by ${safeLabel(message.sender_name)}`}
+                          signedIn={Boolean(userId)}
+                          className="ml-auto min-h-8 py-1 text-xs"
+                        />
+                      ) : null}
+                    </li>
+                  ))}
+                  {messages.length === 0 && (
+                    <li className="font-medium text-cobalt-muted">No messages yet.</li>
+                  )}
+                </ul>
+              </SimpleScroll>
               {chatStatus && (
                 <p className="text-sm font-semibold text-cobalt-muted" role="status">
                   {chatStatus}
@@ -2447,6 +2549,26 @@ export function JamPage() {
                     </Button>
                   );
                 })}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <JamEmojiPicker onPick={(emoji) => void sendReaction(emoji)} />
+                {reactionCounts(messages)
+                  .filter((entry) => !(JAM_REACTIONS as readonly string[]).includes(entry.emoji))
+                  .map((entry) => (
+                    <Button
+                      key={entry.emoji}
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      aria-label={`React with ${entry.emoji}`}
+                      onClick={() => void sendReaction(entry.emoji)}
+                    >
+                      <span aria-hidden className="text-base leading-none">
+                        {entry.emoji}
+                      </span>
+                      <span className="tabular-nums">{entry.count}</span>
+                    </Button>
+                  ))}
               </div>
               <form className="flex gap-2" onSubmit={(event) => void sendChat(event)}>
                 <Input

@@ -1,0 +1,32 @@
+/* Central Cobalt styling for this lazy library surface — imported
+   only when the library loads, never with first paint (2027-01-02). */
+/* Driver.js tour popover */
+.driver-popover.dayboard-tour {
+  background: var(--cobalt-card);
+  color: var(--cobalt-text);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--depth-shadow);
+  max-width: min(92vw, 360px);
+}
+.driver-popover.dayboard-tour .driver-popover-title {
+  font-weight: 800;
+}
+.driver-popover.dayboard-tour .driver-popover-description {
+  color: var(--cobalt-muted);
+  font-weight: 500;
+}
+.driver-popover.dayboard-tour button {
+  background: var(--button-bg, #2a2a30);
+  color: var(--cobalt-text);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  font-weight: 800;
+  min-height: 40px;
+  padding: 0 16px;
+  text-shadow: none;
+}
+.driver-popover.dayboard-tour button:hover {
+  background: var(--cobalt-cta);
+  color: var(--cobalt-cta-ink);
+}

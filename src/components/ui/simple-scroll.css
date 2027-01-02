@@ -1,0 +1,10 @@
+/* Central Cobalt styling for this lazy library surface — imported
+   only when the library loads, never with first paint (2027-01-02). */
+/* SimpleBar thin scrollbar (desktop inner areas only) */
+.simplebar-scrollbar::before {
+  background: var(--cobalt-muted);
+  border-radius: 999px;
+}
+.simplebar-track.simplebar-vertical {
+  width: 8px;
+}

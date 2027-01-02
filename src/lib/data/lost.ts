@@ -74,6 +74,7 @@ export const lostFoundItemSchema = z.object({
   description: z.string().catch(""),
   contact: z.string().catch(""),
   photo_url: z.string().nullable().catch(null),
+  photo_blurhash: z.string().nullable().catch(null).optional(),
   created_at: z.string(),
 });
 export type LostFoundItem = z.infer<typeof lostFoundItemSchema>;
@@ -124,7 +125,7 @@ export async function fetchLostFoundItems(): Promise<LostFoundItem[]> {
     (from, to) =>
       supabase
         .from(LOST_FOUND_TABLES.items)
-        .select("id,item_type,title,description,contact,photo_url,created_at")
+        .select("id,item_type,title,description,contact,photo_url,photo_blurhash,created_at")
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .range(from, to),
@@ -270,8 +271,12 @@ export const useLostFoundWatchEnabled = () => useSettingFlag(LOST_FOUND_SETTING_
 export async function submitLostFoundReport(values: LostFoundReportValues): Promise<void> {
   const supabase = await getSupabaseBrowserClient();
   let photoUrl: string | null = null;
-  const photo = values.photo;
+  let photoBlurhash: string | null = null;
+  const original = values.photo;
+  // Crop already happened in the form; compress + hash before upload.
+  const photo = original?.size ? await (await import("./photo-pipeline")).compressPhoto(original) : original;
   if (photo?.size) {
+    photoBlurhash = await (await import("./photo-pipeline")).blurhashForPhoto(photo);
     const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const)[
       photo.type as "image/jpeg" | "image/png" | "image/webp"
     ];
@@ -288,6 +293,7 @@ export async function submitLostFoundReport(values: LostFoundReportValues): Prom
     description: values.description.trim(),
     contact: values.contact.trim(),
     photo_url: photoUrl,
+    photo_blurhash: photoBlurhash,
   });
   if (error) throw error;
 }

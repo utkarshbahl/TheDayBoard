@@ -1,6 +1,8 @@
 "use client";
 
 // Merge 2048, Sky Snake and Minefield (legacy scripts/games.js).
+import { useDrag } from "@use-gesture/react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UI_CONSTANTS } from "@/lib/config/site";
@@ -17,8 +19,35 @@ import {
   useDirectionKeys,
   useReducedMotion,
   useStartSignal,
-  useSwipe,
 } from "./shared";
+
+const MergePhysics = dynamic(() => import("./merge-physics").then((m) => m.MergePhysics), {
+  ssr: false,
+});
+const PixiSnakeBoard = dynamic(() => import("./pixi-snake").then((m) => m.PixiSnakeBoard), {
+  ssr: false,
+});
+
+/**
+ * Swipe -> direction via @use-gesture/react: velocity-aware,
+ * axis-locked, taps filtered, and the board keeps touch-none so
+ * native scroll/pull-to-refresh around it is untouched. Same 24px
+ * threshold as legacy. Lives here (not shared) so the gesture
+ * library loads with these games, not with the hub first paint.
+ */
+function useSwipe(onDirection: (dir: Direction) => void) {
+  const ref = useRef(onDirection);
+  ref.current = onDirection;
+  return useDrag(
+    ({ last, movement: [dx, dy], velocity: [vx, vy] }) => {
+      if (!last) return;
+      const fast = Math.max(vx, vy) > 0.45;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < (fast ? 12 : 24)) return;
+      ref.current(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
+    },
+    { filterTaps: true, axis: undefined, pointer: { touch: true } },
+  )();
+}
 
 /* ---------------- Merge 2048 ---------------- */
 
@@ -58,6 +87,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
   const [over, setOver] = useState(false);
   const [best, setBestState] = useState<number | null>(() => readBest("merge"));
   const [status, setStatus] = useState("Reach 2048.");
+  const [physicsDrops, setPhysicsDrops] = useState<number[]>([]);
   const stateRef = useRef({ tiles, score, moves, over });
   stateRef.current = { tiles, score, moves, over };
 
@@ -171,6 +201,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
               },
             ];
           });
+          if (pending.length) setPhysicsDrops((prev) => [...prev, ...pending.map((merge) => merge.value)]);
           settled = spawn(settled);
           animating.current = false;
           setTiles(settled);
@@ -275,6 +306,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
           })}
         </div>
       </div>
+      <MergePhysics drops={physicsDrops} />
       <DPad label="Move tiles" onDirection={move} />
       <GameStatus>{status}</GameStatus>
     </div>
@@ -319,7 +351,6 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
   const [paused, setPaused] = useState(false);
   const [best, setBestState] = useState<number | null>(() => readBest("snake"));
   const [status, setStatus] = useState("Press Start.");
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const dirRef = useRef<Point>([1, 0]);
   const nextDirRef = useRef<Point>([1, 0]);
   const stateRef = useRef({ body, food, score });
@@ -329,54 +360,6 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
     GAMES_CONFIG.snakeMinMs,
     GAMES_CONFIG.snakeStartMs - score * GAMES_CONFIG.snakeSpeedUpMs,
   );
-
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const n = GAMES_CONFIG.snakeCells;
-    const cell = canvas.width / n;
-    const styles = getComputedStyle(document.documentElement);
-    const token = (name: string) =>
-      styles.getPropertyValue(name).trim() || styles.getPropertyValue("--cobalt-text").trim();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = token("--hairline");
-    ctx.lineWidth = 1;
-    for (let i = 1; i < n; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * cell, 0);
-      ctx.lineTo(i * cell, canvas.height);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, i * cell);
-      ctx.lineTo(canvas.width, i * cell);
-      ctx.stroke();
-    }
-    const { body: currentBody, food: currentFood } = stateRef.current;
-    if (currentFood[0] >= 0) {
-      ctx.fillStyle = token("--cobalt-error");
-      ctx.beginPath();
-      ctx.arc((currentFood[0] + 0.5) * cell, (currentFood[1] + 0.5) * cell, cell * 0.36, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    currentBody.forEach(([x, y], i) => {
-      ctx.globalAlpha = i === 0 ? 1 : 0.62;
-      ctx.fillStyle = token("--cobalt-cta");
-      ctx.beginPath();
-      ctx.roundRect(x * cell + 2, y * cell + 2, cell - 4, cell - 4, cell * 0.3);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-  }, []);
-
-  // Redraw whenever the snake or food moves (draw reads the latest state).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: body/food are the redraw trigger
-  useEffect(draw, [draw, body, food]);
-  useEffect(() => {
-    const observer = new MutationObserver(draw);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, [draw]);
 
   const start = useCallback(() => {
     const fresh = initialSnake();
@@ -471,16 +454,15 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
           { value: `${(GAMES_CONFIG.snakeStartMs / speedMs).toFixed(1)}×`, label: "speed" },
         ]}
       />
-      <canvas
-        ref={canvasRef}
-        width={600}
-        height={600}
-        aria-label="Snake board"
+      <PixiSnakeBoard
+        body={body}
+        food={food}
+        cells={GAMES_CONFIG.snakeCells}
+        swipeProps={swipe as Record<string, unknown>}
         className={cn(
           stageClassName,
-          "mx-auto aspect-square w-full max-w-[var(--dimension-modal-lg)] touch-none",
+          "mx-auto aspect-square w-full max-w-[var(--dimension-modal-lg)] touch-none overflow-hidden",
         )}
-        {...swipe}
       />
       <DPad label="Steer snake" onDirection={steer} />
       <GameStatus>{status}</GameStatus>

@@ -6,9 +6,12 @@
  * grids/lists (Clubs, Placements, Lost, Games, Jam queue) — one
  * wrapper, same timing everywhere, reduced-motion respected by the
  * library's own check plus our duration token.
+ *
+ * The library is dynamic-imported after mount (2027-01-02 first-load
+ * trim): the list itself renders immediately with identical markup,
+ * animation attaches as soon as the chunk lands.
  */
-import { useAutoAnimate } from "@formkit/auto-animate/react";
-import type * as React from "react";
+import * as React from "react";
 
 export function AnimatedList({
   children,
@@ -20,9 +23,28 @@ export function AnimatedList({
   className?: string;
   as?: "div" | "section" | "ul" | "ol";
 } & React.HTMLAttributes<HTMLElement>) {
-  const [parent] = useAutoAnimate<HTMLElement>({ duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  const parentRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (!parentRef.current) return;
+    let cancelled = false;
+    let controller: { destroy?: () => void; disable: () => void } | undefined;
+    void import("@formkit/auto-animate").then(({ default: autoAnimate }) => {
+      if (cancelled || !parentRef.current) return;
+      controller = autoAnimate(parentRef.current, {
+        duration: 320,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      });
+    });
+    return () => {
+      cancelled = true;
+      if (controller?.destroy) controller.destroy();
+      else controller?.disable();
+    };
+  }, []);
+
   return (
-    <Tag ref={parent as never} className={className} {...props}>
+    <Tag ref={parentRef as never} className={className} {...props}>
       {children}
     </Tag>
   );

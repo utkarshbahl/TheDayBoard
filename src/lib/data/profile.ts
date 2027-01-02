@@ -254,11 +254,15 @@ async function uploadAvatarIfPending(input: SaveProfileInput): Promise<string> {
   const { pendingAvatar, profile } = input;
   if (!pendingAvatar) return input.avatarUrl;
   const supabase = await getSupabaseBrowserClient();
-  const ext = pendingAvatar.blob.type === "image/webp" ? "webp" : "jpg";
+  // Compress the cropped avatar before upload (lazy, fallback original).
+  const compressed = await (await import("./photo-pipeline")).compressPhoto(
+    new File([pendingAvatar.blob], "avatar", { type: pendingAvatar.blob.type || "image/jpeg" }),
+  );
+  const ext = compressed.type === "image/webp" ? "webp" : "jpg";
   const path = `${profile.userId}/avatar-${Date.now()}.${ext}`;
-  const upload = await supabase.storage.from(PROFILE_BUCKETS.avatars).upload(path, pendingAvatar.blob, {
+  const upload = await supabase.storage.from(PROFILE_BUCKETS.avatars).upload(path, compressed, {
     upsert: true,
-    contentType: pendingAvatar.blob.type || "image/webp",
+    contentType: compressed.type || "image/webp",
     cacheControl: "3600",
   });
   if (!upload.error) {

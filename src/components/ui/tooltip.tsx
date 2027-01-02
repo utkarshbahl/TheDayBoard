@@ -1,55 +1,96 @@
 "use client";
 
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+/**
+ * Central icon-button tooltip shell. The Radix implementation
+ * (tooltip-radix) idle-loads after first paint (2027-01-02
+ * first-load trim) so its floating/focus machinery never weighs
+ * every page's initial bundle; the control itself renders
+ * immediately with its aria-label, and hover/focus tooltips work
+ * exactly as before once the chunk lands (well before a first
+ * deliberate hover in practice). Touch taps activate directly.
+ */
+import dynamic from "next/dynamic";
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+const RadixIconTooltip = dynamic(() => import("./tooltip-radix").then((m) => m.IconTooltip), { ssr: false });
+const RadixControlledTooltip = dynamic(() => import("./tooltip-radix").then((m) => m.ControlledTooltip), {
+  ssr: false,
+});
 
-const TooltipProvider = TooltipPrimitive.Provider;
-const Tooltip = TooltipPrimitive.Root;
-const TooltipTrigger = TooltipPrimitive.Trigger;
+function useIdleReady(): boolean {
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) setReady(true);
+    };
+    let cancel: () => void;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 1500 });
+      cancel = () => window.cancelIdleCallback(id);
+    } else {
+      const id = window.setTimeout(start, 600);
+      cancel = () => window.clearTimeout(id);
+    }
+    return () => {
+      cancelled = true;
+      cancel();
+    };
+  }, []);
+  return ready;
+}
 
-const TooltipContent = React.forwardRef<
-  React.ElementRef<typeof TooltipPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
->(({ className, sideOffset = 10, ...props }, ref) => (
-  <TooltipPrimitive.Portal>
-    <TooltipPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        "animate-pop motion-reduce:animate-none z-[var(--z-dropdown)] rounded-full border border-cobalt-cta bg-[image:var(--glass-fill)] px-3.5 py-2 text-[length:var(--type-small)] font-extrabold whitespace-nowrap text-popover-foreground shadow-depth-raised backdrop-filter-[var(--glass-blur)]",
-        className,
-      )}
-      {...props}
-    />
-  </TooltipPrimitive.Portal>
-));
-TooltipContent.displayName = TooltipPrimitive.Content.displayName;
-
-/**
- * Central icon-button tooltip (existing Radix system, enhanced —
- * Tippy would duplicate it): wrap any icon-only control, label
- * shows on hover/focus, aria-label on the control stays the
- * accessible name. Touch taps still activate the control directly.
- */
 export function IconTooltip({
   label,
   side = "bottom",
+  sideOffset,
+  contentClassName,
   children,
 }: {
   label: string;
   side?: "top" | "bottom" | "left" | "right";
+  sideOffset?: number;
+  contentClassName?: string;
   children: React.ReactNode;
 }) {
+  const ready = useIdleReady();
+
+  if (!ready) return <>{children}</>;
   return (
-    <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side={side}>{label}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <RadixIconTooltip label={label} side={side} sideOffset={sideOffset} contentClassName={contentClassName}>
+      {children}
+    </RadixIconTooltip>
   );
 }
 
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };
+/**
+ * Controlled tooltip shell (Dates day cells): same idle-load as
+ * IconTooltip; the trigger renders immediately, pinned/hovered
+ * state is honoured as soon as the Radix chunk lands.
+ */
+export function ControlledTooltip({
+  open,
+  onOpenChange,
+  content,
+  contentClassName,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  content: React.ReactNode;
+  contentClassName?: string;
+  children: React.ReactNode;
+}) {
+  const ready = useIdleReady();
+  if (!ready) return <>{children}</>;
+  return (
+    <RadixControlledTooltip
+      open={open}
+      onOpenChange={onOpenChange}
+      content={content}
+      contentClassName={contentClassName}
+    >
+      {children}
+    </RadixControlledTooltip>
+  );
+}
