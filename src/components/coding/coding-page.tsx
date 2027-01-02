@@ -47,11 +47,11 @@ const BrandIcon = dynamic(() => import("@/components/ui/brand-icon").then((m) =>
 });
 const CompareChart = dynamic(() => import("./coding-charts").then((m) => m.CompareChart), {
   ssr: false,
-  loading: () => <div aria-hidden className="h-[176px]" />,
+  loading: () => <div aria-hidden className="h-[var(--dimension-chart-md)]" />,
 });
 const RatingHistoryChart = dynamic(
   () => import("./coding-charts").then((m) => m.RatingHistoryChart),
-  { ssr: false, loading: () => <div aria-hidden className="h-[200px]" /> },
+  { ssr: false, loading: () => <div aria-hidden className="h-[var(--dimension-chart-lg)]" /> },
 );
 const compareLabels = CODING.compare.labels;
 

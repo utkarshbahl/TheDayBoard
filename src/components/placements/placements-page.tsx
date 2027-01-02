@@ -6,7 +6,7 @@ import { AnimatedList } from "@/components/ui/auto-animate";
 
 const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart), {
   ssr: false,
-  loading: () => <div aria-hidden className="h-[128px]" />,
+  loading: () => <div aria-hidden className="h-[var(--dimension-compare)]" />,
 });
 const PlacementsCompare = dynamic(
   () => import("./placements-compare").then((m) => m.PlacementsCompare),

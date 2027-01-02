@@ -64,7 +64,7 @@ export function ClubGraph() {
   const { nodes, edges } = React.useMemo(buildClubGraph, []);
   return (
     <div
-      className="h-[480px] w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner max700:h-[380px]"
+      className="h-[var(--dimension-graph)] w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner max700:h-[var(--dimension-graph-mobile)]"
       role="img"
       aria-label={`Club map: ${CLUB_CATEGORIES.length} categories connected to ${CLUBS.length} clubs. Drag to pan, pinch or scroll to zoom.`}
     >

@@ -360,6 +360,12 @@
   --dimension-content: 650px;
   --dimension-content-lg: 860px;
   --dimension-container: 1360px;
+  --dimension-chart-sm: 132px;
+  --dimension-chart-md: 176px;
+  --dimension-chart-lg: 200px;
+  --dimension-compare: 128px;
+  --dimension-graph: 480px;
+  --dimension-graph-mobile: 380px;
   /* shadcn variables mapped to Cobalt. */
   --background: var(--cobalt-bg);
   --foreground: var(--cobalt-text);

@@ -12,7 +12,7 @@ import { formatLpa, formatStipend, type PlacementRecord } from "@/lib/data/place
 
 const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart), {
   ssr: false,
-  loading: () => <div aria-hidden className="h-[128px]" />,
+  loading: () => <div aria-hidden className="h-[var(--dimension-compare)]" />,
 });
 const ResizableCompare = dynamic(
   () => import("@/components/ui/resizable-compare").then((m) => m.ResizableCompare),

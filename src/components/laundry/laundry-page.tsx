@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart), {
   ssr: false,
-  loading: () => <div aria-hidden className="h-[132px]" />,
+  loading: () => <div aria-hidden className="h-[var(--dimension-chart-sm)]" />,
 });
 
 // Laundry (legacy laundry.html + script.js + laundry-watcher.js):
